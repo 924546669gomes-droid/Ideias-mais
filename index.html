@@ -42,6 +42,7 @@ button.on{border-color:var(--accent);color:var(--accent)}
 .form input{margin-top:8px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--accent);color:#06231d;font-weight:700;padding:11px 16px;border-radius:30px;max-width:90vw;z-index:9}
 .video{width:100%;aspect-ratio:16/9;border:0;border-radius:11px;background:#000}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{display:block;text-align:center;padding:14px 8px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:800}
 </style>
 </head>
 <body>
@@ -52,6 +53,7 @@ button.on{border-color:var(--accent);color:var(--accent)}
 <button class="active" data-tab="feed">Explorar</button><button id="videosBtn">🎬 Vídeos</button><button data-tab="publish">Publicar ideia</button><button data-tab="profile">Meu espaço</button>
 </nav>
 <section id="feed">
+<div class="card"><h2>Vídeos e lives</h2><p class="muted">Abrem no YouTube.</p><div class="tiles"><a class="tile" href="https://www.youtube.com/" target="_blank" rel="noopener">📺 Todos os vídeos</a><a class="tile" href="https://www.youtube.com/results?search_query=videoaulas" target="_blank" rel="noopener">🎓 Videoaulas</a><a class="tile" href="https://www.youtube.com/live" target="_blank" rel="noopener">🔴 Ver ao vivo</a><a class="tile" href="https://support.google.com/youtube/answer/9228390?hl=pt" target="_blank" rel="noopener">📡 Como fazer live</a></div></div>
 <div class="layout"><div><div class="card"><h2>Ideias da comunidade</h2><p class="muted">Descobre propostas e apoia as que consideras úteis.</p><select id="filter"><option value="Todas">Todas as áreas</option><option>Educação</option><option>Negócios</option><option>Comunidade</option><option>Tecnologia</option></select><label for="search">Pesquisar</label><input id="search" type="search" placeholder="Palavra ou autor"><label for="sort">Ordenar por</label><select id="sort"><option value="new">Mais recentes</option><option value="top">Mais apoiadas</option></select></div><div id="ideas"></div></div>
 <aside><div class="card"><h2>Comunidade em números</h2><div class="stat" id="ideaCount">0</div><div class="meta">ideias neste dispositivo</div><hr style="border-color:var(--line);margin:15px 0"><div class="stat" id="voteCount">0</div><div class="meta">apoios registados neste dispositivo</div></div>
 <div class="card"><h2>Como participar</h2><p class="muted">1. Publica uma ideia clara.<br>2. Explica o problema.<br>3. Partilha uma possível solução.<br>4. Respeita as opiniões dos outros.</p></div>
