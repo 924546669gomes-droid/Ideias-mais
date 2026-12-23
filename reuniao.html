@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IDEIA+ · Reunião</title>
+<style>
+body{margin:0;background:#0b1220;color:#fff;font:15px system-ui,sans-serif;padding:14px 14px 150px}
+a{color:#57d6b2}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+video{width:100%;aspect-ratio:3/4;object-fit:cover;background:#000;border-radius:12px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px;background:#121d30;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{border:0;border-radius:10px;padding:13px;font:inherit;font-weight:800;background:#192740;color:#fff}
+#go{grid-column:1/-1;background:#57d6b2;color:#06231d}
+</style>
+</head>
+<body>
+<a href="./index.html">← Voltar</a><h2>Reunião IDEIA+</h2><p id="msg" role="status">A abrir a câmara…</p>
+<div id="grid"><video id="me" autoplay playsinline muted></video></div>
+<div class="bar">
+<button id="go" disabled>Criar reunião</button>
+<button id="mic">🎤 Microfone ligado</button><button id="cam">📷 Câmara ligada</button>
+<button id="share" hidden>🔗 Convidar</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),say=m=>$('msg').textContent=m;
+const room=location.hash.slice(1),guests=new Map(),tiles=new Map(),MAX=3;
+let stream,peer,id=room;
+function drop(p){const t=tiles.get(p);if(t){t.remove();tiles.delete(p)}}
+function attach(call){
+call.on('stream',s=>{let v=tiles.get(call.peer);if(!v){v=document.createElement('video');v.autoplay=v.playsInline=true;tiles.set(call.peer,v);$('grid').append(v)}v.srcObject=s;v.play().catch(()=>{})});
+call.on('close',()=>drop(call.peer));
+call.peerConnection.addEventListener('connectionstatechange',()=>{if(['failed','closed'].includes(call.peerConnection.connectionState))drop(call.peer)})}
+function joined(){$('go').textContent='Sair da reunião';$('go').disabled=false;$('share').hidden=false;say('Estás na reunião.')}
+function start(){
+if(!window.Peer)return say('Sem ligação ao serviço. Verifica a internet.');
+$('go').disabled=true;say('A ligar…');
+if(!room)id='ideiamais-r-'+Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join('');
+peer=room?new Peer():new Peer(id);
+peer.on('call',c=>{c.answer(stream);attach(c)});
+peer.on('error',()=>{say('Não foi possível ligar. A reunião pode já ter terminado.');$('go').disabled=false;$('go').textContent='Sair'});
+peer.on('open',()=>{
+if(!room){joined();return}
+const h=peer.connect(room);
+h.on('data',d=>{if(d.full)return say('A reunião está cheia (máximo de '+(MAX+1)+' pessoas).');
+if(d.left)return drop(d.left);
+if(d.peers){joined();[room,...d.peers].forEach(p=>attach(peer.call(p,stream)))}});
+h.on('close',()=>{drop(room);say('O organizador saiu da reunião.')})});
+if(!room)peer.on('connection',c=>c.on('open',()=>{
+if(guests.size>=MAX){c.send({full:true});return}
+c.send({peers:[...guests.keys()]});guests.set(c.peer,c);
+c.on('close',()=>{guests.delete(c.peer);drop(c.peer);guests.forEach(g=>g.send({left:c.peer}))})}))}
+function leave(){if(peer)peer.destroy();if(stream)stream.getTracks().forEach(t=>t.stop())}
+$('go').onclick=()=>{if(peer){leave();location.href='./index.html'}else start()};
+function toggle(button,kind,label){$(button).onclick=()=>{if(!stream)return;const t=stream.getTracks().find(t=>t.kind===kind);t.enabled=!t.enabled;$(button).textContent=label+(t.enabled?'':' (desligado)')}}
+toggle('mic','audio','🎤 Microfone');toggle('cam','video','📷 Câmara');
+$('share').onclick=async()=>{const url=location.href.split('#')[0]+'#'+id;try{if(navigator.share)await navigator.share({title:'Reunião na IDEIA+',url});else{await navigator.clipboard.writeText(url);say('Link copiado.')}}catch(e){}};
+addEventListener('pagehide',leave);
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+if(room)$('go').textContent='Entrar na reunião';
+(async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});$('me').srcObject=stream;$('go').disabled=false;say('Tudo pronto.')}catch(e){say('Autoriza a câmara e o microfone nas definições do navegador.')}})();
+</script>
+</body>
+</html>
