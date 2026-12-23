@@ -10,7 +10,9 @@ export function toast(m){document.querySelector('#toast')?.remove();const t=h('d
 export function avatar(name,photo,cls=''){return photo?h('img',{className:'avatar '+cls,src:safe(photo),alt:'',referrerPolicy:'no-referrer'}):h('span',{className:'avatar '+cls,textContent:(name||'?')[0].toUpperCase()})}
 export function sheet(...kids){const d=h('dialog',{},btn('close','',()=>d.close(),'x'),...kids);d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
 export async function login(){if(!ready)return toast('O Firebase ainda não está configurado (ver GUIA.md).');
-try{await A.signInWithPopup(auth,new A.GoogleAuthProvider())}catch(e){toast('Não foi possível entrar. Tenta novamente.')}}
+try{await A.signInWithPopup(auth,new A.GoogleAuthProvider())}catch(e){const c=e.code||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
+const why={'auth/unauthorized-domain':'Falta autorizar o domínio '+location.hostname+' no Firebase.','auth/popup-blocked':'O navegador bloqueou a janela do Google. Abre o site no Chrome.','auth/operation-not-supported-in-this-environment':'Este navegador não permite entrar. Abre o site no Chrome.','auth/network-request-failed':'Verifica a tua internet.'}[c]||'Abre o site no Chrome e tenta de novo.';
+sheet(h('h2',{textContent:'Não foi possível entrar'}),h('p',{textContent:why}),h('p',{className:'meta',textContent:'Código: '+(c||e.message)}),btn('login','Tentar de novo',login,'wide'))}}
 export const logout=()=>A.signOut(auth);
 export function need(){if(user)return user;const d=sheet(h('img',{src:'./logo.svg',className:'biglogo',alt:''}),h('h2',{textContent:'Entra para continuar'}),h('p',{className:'muted',textContent:'Usa a tua conta Google para participar.'}),btn('login','Entrar com o Google',()=>{d.close();login()},'wide'));return null}
 export const onUser=f=>{subs.push(f);f(user)};
