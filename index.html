@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220"><meta name="description" content="IDEIA+ — comunidade gratuita para partilhar ideias e soluções.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>IDEIA+ 2.0</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#192740;--text:#f3f6fb;--muted:#a9b7cc;--accent:#57d6b2;--line:#2a3a55;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#0b1220,#10233a);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:#0b1220ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.head{max-width:1050px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-weight:950;font-size:1.35rem;letter-spacing:.5px}.logo span{color:var(--accent)}
+.pill{border:1px solid var(--line);border-radius:30px;padding:6px 10px;color:var(--muted);font-size:.75rem}
+main{max-width:1050px;margin:auto;padding:22px 18px 90px}
+.hero{padding:22px 0 16px}.eyebrow{color:var(--accent);font-weight:800;letter-spacing:1.5px;font-size:.75rem}
+h1{font-size:clamp(2rem,6vw,3.3rem);line-height:1.04;margin:10px 0}.muted{color:var(--muted);line-height:1.55}
+.tabs{display:flex;gap:8px;overflow:auto;padding:10px 0 18px}
+.tabs button{width:auto;white-space:nowrap;margin:0;background:var(--panel2);color:var(--muted);border:1px solid var(--line);padding:10px 14px}
+.tabs button.active{background:var(--accent);color:#06231d;border-color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,.8fr);gap:15px}
+.card{background:rgba(18,29,48,.96);border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:13px}
+h2{font-size:1.15rem;margin:0 0 12px}h3{font-size:1rem;margin:0 0 7px}
+label{display:block;font-weight:700;margin:12px 0 7px}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;background:#0b1628;color:var(--text);padding:12px;font:inherit}
+textarea{min-height:90px;resize:vertical}
+button{border:0;border-radius:11px;background:var(--accent);color:#06231d;font:inherit;font-weight:850;padding:11px 14px;cursor:pointer;margin-top:12px}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button.danger{background:#42222c;color:#ffd9df}
+button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.actions button{margin-top:10px}.meta{color:var(--muted);font-size:.78rem}
+.idea{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0}
+.idea p{line-height:1.5;white-space:pre-wrap}.category{font-size:.72rem;color:var(--accent);font-weight:800;text-transform:uppercase}
+.comment{border-top:1px solid var(--line);padding:9px 0;color:#d7e0ed;font-size:.9rem}
+.hidden{display:none!important}.stat{font-size:1.7rem;font-weight:900;color:var(--accent)}
+.notice{background:#1c3040;border:1px solid #31516a;border-radius:12px;padding:12px;color:#c9d8e9;font-size:.85rem;line-height:1.5}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:20px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.head{padding:11px 14px}main{padding:15px 13px 85px}}
+button.on{border-color:var(--accent);color:var(--accent)}
+.form input{margin-top:8px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--accent);color:#06231d;font-weight:700;padding:11px 16px;border-radius:30px;max-width:90vw;z-index:9}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="logo">IDEIA<span>+</span></div><div class="pill">VERSÃO 2.0 · GRATUITA</div></div></header>
+<main>
+<section class="hero"><div class="eyebrow">APRENDER · PARTILHAR · TRANSFORMAR</div><h1>As tuas ideias<br>podem mudar o mundo.</h1><p class="muted">Uma comunidade para apresentar ideias, conversar sobre soluções e descobrir oportunidades.</p></section>
+<nav class="tabs">
+<button class="active" data-tab="feed">Explorar</button><button data-tab="publish">Publicar ideia</button><button data-tab="profile">Meu espaço</button>
+</nav>
+<section id="feed">
+<div class="layout"><div><div class="card"><h2>Ideias da comunidade</h2><p class="muted">Descobre propostas e apoia as que consideras úteis.</p><select id="filter"><option value="Todas">Todas as áreas</option><option>Educação</option><option>Negócios</option><option>Comunidade</option><option>Tecnologia</option></select><label for="search">Pesquisar</label><input id="search" type="search" placeholder="Palavra ou autor"><label for="sort">Ordenar por</label><select id="sort"><option value="new">Mais recentes</option><option value="top">Mais apoiadas</option></select></div><div id="ideas"></div></div>
+<aside><div class="card"><h2>Comunidade em números</h2><div class="stat" id="ideaCount">0</div><div class="meta">ideias neste dispositivo</div><hr style="border-color:var(--line);margin:15px 0"><div class="stat" id="voteCount">0</div><div class="meta">apoios registados neste dispositivo</div></div>
+<div class="card"><h2>Como participar</h2><p class="muted">1. Publica uma ideia clara.<br>2. Explica o problema.<br>3. Partilha uma possível solução.<br>4. Respeita as opiniões dos outros.</p></div>
+<div class="notice">Esta versão guarda os dados apenas neste navegador. Para criar uma comunidade online real, com contas e partilha entre telemóveis, será necessário ligar um servidor e uma base de dados.</div></aside></div>
+</section>
+<section id="publish" class="hidden"><div class="card"><h2>Publicar uma ideia</h2><p class="muted">Partilha uma proposta útil. Não publiques números de telefone, moradas ou dados pessoais.</p>
+<label for="author">Nome ou pseudónimo</label><input id="author" maxlength="35" placeholder="Como queres aparecer?">
+<label for="title">Título da ideia</label><input id="title" maxlength="75" placeholder="Ex.: Clube de estudo comunitário">
+<label for="category">Área</label><select id="category"><option>Educação</option><option>Negócios</option><option>Comunidade</option><option>Tecnologia</option></select>
+<label for="problem">Que problema queres resolver?</label><textarea id="problem" maxlength="700" placeholder="Explica o problema..."></textarea>
+<label for="solution">Qual é a tua solução?</label><textarea id="solution" maxlength="700" placeholder="Descreve a tua ideia..."></textarea>
+<button id="publishBtn">Publicar ideia</button><p class="meta">Ao publicar, a ideia fica guardada neste dispositivo nesta demonstração.</p></div></section>
+<section id="profile" class="hidden"><div class="card"><h2>Meu espaço</h2><p class="muted">As tuas publicações e os teus apoios neste dispositivo.</p><div id="myIdeas"></div></div><div class="card"><h2>Sobre a IDEIA+</h2><p class="muted">A IDEIA+ é um protótipo comunitário gratuito. Ainda não tem autenticação, sincronização online nem moderação central.</p><button class="secondary" id="installBtn" hidden>Instalar no Android</button></div></section>
+<footer>IDEIA+ · Uma ideia de cada vez. · <a href="./painel.html" style="color:inherit">Área de controlo</a></footer>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>
+const KEY='ideiamais_v2_data';
+const seed=[
+{id:'sample1',author:'Equipa IDEIA+',title:'Grupo de estudo entre estudantes',category:'Educação',problem:'Alguns estudantes não têm um espaço para esclarecer dúvidas depois das aulas.',solution:'Organizar encontros de estudo em grupo, com exercícios e explicações entre colegas.',votes:3,comments:[{author:'Visitante',text:'Uma iniciativa que pode ajudar muitos alunos.'}],mine:false},
+{id:'sample2',author:'Equipa IDEIA+',title:'Catálogo digital para pequenos vendedores',category:'Negócios',problem:'Pequenos vendedores têm dificuldade em mostrar os produtos a novos clientes.',solution:'Criar um catálogo simples com fotografias, descrições e contactos comerciais publicados com autorização.',votes:2,comments:[],mine:false}
+];
+let data=load();
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v:seed}catch(e){return seed}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast('Não foi possível guardar neste navegador.')}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tab(name){document.querySelectorAll('main>section[id]').forEach(x=>x.classList.toggle('hidden',x.id!==name));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));if(name==='profile')renderMine();if(name==='feed')render()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+const $=id=>document.getElementById(id);
+const open=new Set(),drafts={};
+let timer;
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2800)}
+function render(){
+const f=$('filter').value,q=$('search').value.trim().toLowerCase();
+const list=data.filter(x=>(f==='Todas'||x.category===f)&&[x.title,x.author,x.problem,x.solution].join(' ').toLowerCase().includes(q)).reverse();
+if($('sort').value==='top')list.sort((a,b)=>b.votes-a.votes);
+$('ideas').innerHTML=list.length?list.map(x=>`<article class="idea"><div class="category">${esc(x.category)}</div><h3>${esc(x.title)}</h3><div class="meta">Por ${esc(x.author)}</div><p><b>Problema:</b> ${esc(x.problem)}</p><p><b>Solução:</b> ${esc(x.solution)}</p><div class="actions"><button class="secondary ${x.supported?'on':''}" aria-pressed="${!!x.supported}" onclick="vote('${x.id}')">👍 ${x.supported?'Apoiada':'Apoiar'} (${x.votes})</button><button class="secondary" onclick="toggle('${x.id}')">💬 ${x.comments.length}</button><button class="secondary" onclick="share('${x.id}')">Partilhar</button>${x.mine?`<button class="danger" onclick="removeIdea('${x.id}')">Apagar</button>`:''}</div>${open.has(x.id)?`${x.comments.map(c=>`<div class="comment"><b>${esc(c.author)}:</b> ${esc(c.text)}</div>`).join('')}<div class="form"><input id="n-${x.id}" maxlength="35" placeholder="O teu nome (opcional)" value="${esc(drafts['n'+x.id]||'')}" oninput="drafts['n${x.id}']=this.value"><input id="c-${x.id}" maxlength="300" placeholder="Escreve um comentário" value="${esc(drafts['c'+x.id]||'')}" oninput="drafts['c${x.id}']=this.value"><button onclick="comment('${x.id}')">Enviar</button></div>`:''}</article>`).join(''):'<div class="empty">Nenhuma ideia encontrada.</div>';
+$('ideaCount').textContent=data.length;
+$('voteCount').textContent=data.reduce((a,b)=>a+b.votes,0)}
+function vote(id){const x=data.find(i=>i.id===id);if(!x)return;x.supported=!x.supported;x.votes=Math.max(0,x.votes+(x.supported?1:-1));save();render()}
+function toggle(id){open.has(id)?open.delete(id):open.add(id);render()}
+function comment(id){const x=data.find(i=>i.id===id),text=(drafts['c'+id]||'').trim();if(!x||!text)return toast('Escreve um comentário primeiro.');x.comments.push({author:(drafts['n'+id]||'').trim()||'Visitante',text});delete drafts['c'+id];save();render()}
+async function share(id){const x=data.find(i=>i.id===id),text=`${x.title}\n\nProblema: ${x.problem}\n\nSolução: ${x.solution}\n\n— ${x.author}, na IDEIA+`;try{if(navigator.share)await navigator.share({title:x.title,text});else{await navigator.clipboard.writeText(text);toast('Ideia copiada.')}}catch(e){if(e.name!=='AbortError')toast('Não foi possível partilhar.')}}
+function removeIdea(id){if(!confirm('Apagar esta ideia deste dispositivo?'))return;data=data.filter(x=>x.id!==id);save();render();renderMine()}
+document.getElementById('filter').addEventListener('change',render);
+$('sort').addEventListener('change',render);
+$('search').addEventListener('input',render);
+document.getElementById('publishBtn').addEventListener('click',()=>{const author=document.getElementById('author').value.trim(),title=document.getElementById('title').value.trim(),problem=document.getElementById('problem').value.trim(),solution=document.getElementById('solution').value.trim();if(!author||!title||!problem||!solution){toast('Preenche todos os campos antes de publicar.');return}data.push({id:'i'+Date.now(),author,title,category:document.getElementById('category').value,problem,solution,votes:0,comments:[],mine:true});save();['author','title','problem','solution'].forEach(id=>document.getElementById(id).value='');toast('A tua ideia foi publicada neste dispositivo!');$('filter').value='Todas';$('search').value='';$('sort').value='new';tab('feed')});
+function renderMine(){const mine=data.filter(x=>x.mine);document.getElementById('myIdeas').innerHTML=mine.length?mine.map(x=>`<div class="idea"><div class="category">${esc(x.category)}</div><h3>${esc(x.title)}</h3><div class="meta">${x.votes} apoio(s) · ${x.comments.length} comentário(s)</div><button class="danger" onclick="removeIdea('${x.id}')">Apagar publicação</button></div>`).join(''):'<p class="muted">Ainda não publicaste nenhuma ideia neste navegador.</p>'}
+const FIELDS=['author','title','category','problem','solution'],DRAFT='ideiamais_draft';
+try{const d=JSON.parse(localStorage.getItem(DRAFT))||{};FIELDS.forEach(k=>{if(d[k])$(k).value=d[k]})}catch(e){}
+function saveDraft(){try{localStorage.setItem(DRAFT,JSON.stringify(Object.fromEntries(FIELDS.map(k=>[k,$(k).value]))))}catch(e){}}
+FIELDS.forEach(k=>$(k).addEventListener('input',saveDraft));
+$('publishBtn').addEventListener('click',saveDraft);
+render();
+let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const b=document.getElementById('installBtn');b.hidden=false;b.onclick=async()=>{deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;b.hidden=true}});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

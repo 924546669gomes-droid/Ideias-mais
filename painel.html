@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IDEIA+ · Área de controlo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f3f6fb;font:15px system-ui,sans-serif}
+main{max-width:800px;margin:auto;padding:18px}
+a{color:#57d6b2}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card{background:#121d30;border:1px solid #2a3a55;border-radius:14px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere}
+.n{font-size:1.7rem;font-weight:900;color:#57d6b2}.meta{color:#a9b7cc;font-size:.8rem}
+input{width:100%;padding:12px;border-radius:11px;border:1px solid #2a3a55;background:#0b1628;color:inherit;font:inherit;margin:8px 0 14px}
+button{border:0;border-radius:9px;padding:8px 12px;font:inherit;font-weight:700;background:#57d6b2;color:#06231d;cursor:pointer}
+button.del{background:#42222c;color:#ffd9df}.c{border-top:1px solid #2a3a55;padding-top:8px;margin-top:8px}
+</style>
+</head>
+<body>
+<main id="lock">
+<a href="./index.html">← Voltar ao app</a>
+<h1>Área de controlo</h1>
+<p id="hint" class="meta"></p>
+<input id="pw" type="password" placeholder="Senha">
+<input id="pw2" type="password" placeholder="Repete a senha" hidden>
+<button id="go">Entrar</button>
+<p id="msg" role="alert"></p>
+</main>
+<main id="panel" hidden>
+<a href="./index.html">← Voltar ao app</a>
+<h1>Área de controlo</h1>
+<p class="meta">Mostra os dados guardados neste navegador.</p>
+<div class="stats" id="stats"></div>
+<input id="q" type="search" placeholder="Pesquisar ideia, autor ou comentário">
+<button id="exp">Guardar cópia dos dados</button>
+<div id="list" style="margin-top:14px"></div>
+</main>
+<script>
+const KEY='ideiamais_v2_data',$=id=>document.getElementById(id);
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v:[]}catch(e){return []}}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function delButton(label,question,change){const b=el('button',label,'del');b.onclick=()=>{if(!confirm(question))return;const data=load();change(data);localStorage.setItem(KEY,JSON.stringify(data));render()};return b}
+function render(){
+const data=load(),q=$('q').value.toLowerCase();
+$('stats').replaceChildren(...[['Ideias',data.length],['Apoios',data.reduce((a,x)=>a+x.votes,0)],['Comentários',data.reduce((a,x)=>a+x.comments.length,0)]].map(([l,n])=>{const c=el('div',null,'card');c.append(el('div',n,'n'),el('div',l,'meta'));return c}));
+const list=data.filter(x=>JSON.stringify([x.title,x.author,x.problem,x.solution,x.comments]).toLowerCase().includes(q)).reverse();
+$('list').replaceChildren(...list.map(x=>{const c=el('div',null,'card');
+c.append(el('b',x.title),el('div',`${x.category} · ${x.author} · ${x.votes} apoio(s)`,'meta'),el('p','Problema: '+x.problem),el('p','Solução: '+x.solution),delButton('Apagar ideia','Apagar esta ideia?',d=>d.splice(d.findIndex(i=>i.id===x.id),1)));
+x.comments.forEach((m,n)=>{const r=el('div',null,'c');r.append(el('p',`${m.author}: ${m.text}`),delButton('Apagar comentário','Apagar este comentário?',d=>d.find(i=>i.id===x.id).comments.splice(n,1)));c.append(r)});
+return c}));
+if(!list.length)$('list').append(el('p','Sem dados para mostrar.','meta'))}
+$('q').oninput=render;
+$('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(load(),null,2)],{type:'application/json'}));a.download='ideiamais-copia.json';a.click();URL.revokeObjectURL(a.href)};
+const PASS='ideiamais_painel_senha';
+let saved=null,unlocked=false;
+try{saved=JSON.parse(localStorage.getItem(PASS))}catch(e){}
+function setup(){$('pw2').hidden=!!saved;$('hint').textContent=saved?'Escreve a tua senha.':'Primeira entrada: cria uma senha com 6 caracteres ou mais.';$('go').textContent=saved?'Entrar':'Criar senha'}
+async function hash(text){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}
+async function enter(){
+const pw=$('pw').value,say=m=>$('msg').textContent=m;
+if(!window.crypto||!crypto.subtle)return say('Abre o app por um endereço https para usar a senha.');
+if(saved){if(await hash(saved.salt+pw)!==saved.hash)return say('Senha errada.')}
+else{if(pw.length<6)return say('A senha precisa de 6 caracteres ou mais.');if(pw!==$('pw2').value)return say('As senhas não são iguais.');
+const salt=crypto.randomUUID();saved={salt,hash:await hash(salt+pw)};localStorage.setItem(PASS,JSON.stringify(saved))}
+unlocked=true;$('pw').value=$('pw2').value='';say('');$('lock').hidden=true;$('panel').hidden=false;render()}
+$('go').onclick=enter;
+$('pw').onkeydown=$('pw2').onkeydown=e=>{if(e.key==='Enter')enter()};
+addEventListener('storage',()=>{if(unlocked)render()});
+setup();
+</script>
+</body>
+</html>
