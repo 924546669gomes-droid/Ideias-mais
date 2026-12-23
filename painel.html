@@ -2,35 +2,25 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IDEIA+ · Área de controlo</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f3f6fb;font:15px system-ui,sans-serif}
-main{max-width:800px;margin:auto;padding:18px}
-a{color:#57d6b2}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.card{background:#121d30;border:1px solid #2a3a55;border-radius:14px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere}
-.n{font-size:1.7rem;font-weight:900;color:#57d6b2}.meta{color:#a9b7cc;font-size:.8rem}
-input{width:100%;padding:12px;border-radius:11px;border:1px solid #2a3a55;background:#0b1628;color:inherit;font:inherit;margin:8px 0 14px}
-button{border:0;border-radius:9px;padding:8px 12px;font:inherit;font-weight:700;background:#57d6b2;color:#06231d;cursor:pointer}
-button.del{background:#42222c;color:#ffd9df}.c{border-top:1px solid #2a3a55;padding-top:8px;margin-top:8px}
-</style>
+<title>VIBELY · Área de controlo</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add_circle,arrow_back,call_end,cameraswitch,chat_bubble,chevron_left,chevron_right,close,delete,download,favorite,grid_view,home,install_mobile,library_books,lock,mic,mic_off,person,person_add,play_circle,record_voice_over,school,send,sensors,share,splitscreen,video_call,videocam,videocam_off,volume_up&display=block" rel="stylesheet"><link rel="stylesheet" href="vibely.css">
 </head>
 <body>
 <main id="lock">
-<a href="./index.html">← Voltar ao app</a>
-<h1>Área de controlo</h1>
+<a href="./index.html"><span class="ms" aria-hidden="true">arrow_back</span> Voltar</a>
+<div class="head"><span class="ms" aria-hidden="true">lock</span><div><h1>Área de controlo</h1><p>Acesso com senha.</p></div></div>
 <p id="hint" class="meta"></p>
 <input id="pw" type="password" placeholder="Senha">
 <input id="pw2" type="password" placeholder="Repete a senha" hidden>
-<button id="go">Entrar</button>
+<button id="go" class="wide">Entrar</button>
 <p id="msg" role="alert"></p>
 </main>
 <main id="panel" hidden>
-<a href="./index.html">← Voltar ao app</a>
-<h1>Área de controlo</h1>
-<p class="meta">Mostra os dados guardados neste navegador.</p>
+<a href="./index.html"><span class="ms" aria-hidden="true">arrow_back</span> Voltar</a>
+<div class="head"><span class="ms" aria-hidden="true">lock</span><div><h1>Área de controlo</h1><p>Dados guardados neste navegador.</p></div></div>
 <div class="stats" id="stats"></div>
 <input id="q" type="search" placeholder="Pesquisar ideia, autor ou comentário">
-<button id="exp">Guardar cópia dos dados</button>
+<button id="exp"><span class="ms" aria-hidden="true">download</span> Guardar cópia</button>
 <div id="list" style="margin-top:14px"></div>
 </main>
 <script>
@@ -48,7 +38,7 @@ x.comments.forEach((m,n)=>{const r=el('div',null,'c');r.append(el('p',`${m.autho
 return c}));
 if(!list.length)$('list').append(el('p','Sem dados para mostrar.','meta'))}
 $('q').oninput=render;
-$('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(load(),null,2)],{type:'application/json'}));a.download='ideiamais-copia.json';a.click();URL.revokeObjectURL(a.href)};
+$('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(load(),null,2)],{type:'application/json'}));a.download='vibely-copia.json';a.click();URL.revokeObjectURL(a.href)};
 const PASS='ideiamais_painel_senha';
 let saved=null,unlocked=false;
 try{saved=JSON.parse(localStorage.getItem(PASS))}catch(e){}

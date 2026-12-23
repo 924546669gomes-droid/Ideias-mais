@@ -2,80 +2,34 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1220"><meta name="description" content="IDEIA+ — comunidade gratuita para partilhar ideias e soluções.">
+<meta name="theme-color" content="#f5f4ff"><meta name="description" content="VIBELY — comunidade gratuita para partilhar ideias e soluções.">
 <link rel="manifest" href="manifest.webmanifest">
-<title>IDEIA+ 2.0</title>
-<style>
-:root{--bg:#0b1220;--panel:#121d30;--panel2:#192740;--text:#f3f6fb;--muted:#a9b7cc;--accent:#57d6b2;--line:#2a3a55;--red:#ff8585}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#0b1220,#10233a);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-header{position:sticky;top:0;z-index:5;background:#0b1220ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
-.head{max-width:1050px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.logo{font-weight:950;font-size:1.35rem;letter-spacing:.5px}.logo span{color:var(--accent)}
-.pill{border:1px solid var(--line);border-radius:30px;padding:6px 10px;color:var(--muted);font-size:.75rem}
-main{max-width:1050px;margin:auto;padding:22px 18px 90px}
-.hero{padding:22px 0 16px}.eyebrow{color:var(--accent);font-weight:800;letter-spacing:1.5px;font-size:.75rem}
-h1{font-size:clamp(2rem,6vw,3.3rem);line-height:1.04;margin:10px 0}.muted{color:var(--muted);line-height:1.55}
-.tabs{display:flex;gap:8px;overflow:auto;padding:10px 0 18px}
-.tabs button{width:auto;white-space:nowrap;margin:0;background:var(--panel2);color:var(--muted);border:1px solid var(--line);padding:10px 14px}
-.tabs button.active{background:var(--accent);color:#06231d;border-color:var(--accent)}
-.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,.8fr);gap:15px}
-.card{background:rgba(18,29,48,.96);border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:13px}
-h2{font-size:1.15rem;margin:0 0 12px}h3{font-size:1rem;margin:0 0 7px}
-label{display:block;font-weight:700;margin:12px 0 7px}
-input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;background:#0b1628;color:var(--text);padding:12px;font:inherit}
-textarea{min-height:90px;resize:vertical}
-button{border:0;border-radius:11px;background:var(--accent);color:#06231d;font:inherit;font-weight:850;padding:11px 14px;cursor:pointer;margin-top:12px}
-button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
-button.danger{background:#42222c;color:#ffd9df}
-button:disabled{opacity:.45;cursor:not-allowed}
-.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.actions button{margin-top:10px}.meta{color:var(--muted);font-size:.78rem}
-.idea{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0}
-.idea p{line-height:1.5;white-space:pre-wrap}.category{font-size:.72rem;color:var(--accent);font-weight:800;text-transform:uppercase}
-.comment{border-top:1px solid var(--line);padding:9px 0;color:#d7e0ed;font-size:.9rem}
-.hidden{display:none!important}.stat{font-size:1.7rem;font-weight:900;color:var(--accent)}
-.notice{background:#1c3040;border:1px solid #31516a;border-radius:12px;padding:12px;color:#c9d8e9;font-size:.85rem;line-height:1.5}
-.empty{padding:22px;text-align:center;color:var(--muted)}
-footer{text-align:center;color:var(--muted);font-size:.78rem;padding:20px}
-@media(max-width:700px){.layout{grid-template-columns:1fr}.head{padding:11px 14px}main{padding:15px 13px 85px}}
-button.on{border-color:var(--accent);color:var(--accent)}
-.form input{margin-top:8px}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--accent);color:#06231d;font-weight:700;padding:11px 16px;border-radius:30px;max-width:90vw;z-index:9}
-.video{width:100%;aspect-ratio:16/9;border:0;border-radius:11px;background:#000}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{display:block;text-align:center;padding:14px 8px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:800}
-</style>
+<title>VIBELY</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add_circle,arrow_back,call_end,cameraswitch,chat_bubble,chevron_left,chevron_right,close,delete,download,favorite,grid_view,home,install_mobile,library_books,lock,mic,mic_off,person,person_add,play_circle,record_voice_over,school,send,sensors,share,splitscreen,video_call,videocam,videocam_off,volume_up&display=block" rel="stylesheet"><link rel="stylesheet" href="vibely.css">
 </head>
 <body>
-<header><div class="head"><div class="logo">IDEIA<span>+</span></div><div class="pill">VERSÃO 2.0 · GRATUITA</div></div></header>
+<header class="top"><div class="logo">VIBELY</div></header>
 <main>
-<section class="hero"><div class="eyebrow">APRENDER · PARTILHAR · TRANSFORMAR</div><h1>As tuas ideias<br>podem mudar o mundo.</h1><p class="muted">Uma comunidade para apresentar ideias, conversar sobre soluções e descobrir oportunidades.</p></section>
-<nav class="tabs">
-<button class="active" data-tab="feed">Explorar</button><button onclick="location.href='./grupos.html'">🏫 Grupos escolares</button><button onclick="location.href='./biblioteca.html'">📚 Biblioteca</button><button id="videosBtn">🎬 Vídeos</button><button data-tab="publish">Publicar ideia</button><button data-tab="profile">Meu espaço</button>
-</nav>
-<section id="feed">
-<div class="card"><h2>Vídeos e encontros</h2><p class="muted">Pesquisas no YouTube por área.</p><div class="tiles"><a class="tile" href="https://www.youtube.com/results?search_query=aulas+educativas" target="_blank" rel="noopener">🎓 Educação</a><a class="tile" href="https://www.youtube.com/results?search_query=aulas+de+tecnologia" target="_blank" rel="noopener">💻 Tecnologia</a><a class="tile" href="https://www.youtube.com/results?search_query=como+gerir+um+negocio" target="_blank" rel="noopener">💼 Negócios</a><a class="tile" href="https://www.youtube.com/results?search_query=projetos+comunitarios" target="_blank" rel="noopener">🤝 Comunidade</a><a class="tile" href="./live.html">📡 Fazer live</a><a class="tile" href="./reuniao.html">👥 Reunião</a></div></div>
-<div class="layout"><div><div class="card"><h2>Ideias da comunidade</h2><p class="muted">Descobre propostas e apoia as que consideras úteis.</p><select id="filter"><option value="Todas">Todas as áreas</option><option>Educação</option><option>Negócios</option><option>Comunidade</option><option>Tecnologia</option></select><label for="search">Pesquisar</label><input id="search" type="search" placeholder="Palavra ou autor"><label for="sort">Ordenar por</label><select id="sort"><option value="new">Mais recentes</option><option value="top">Mais apoiadas</option></select></div><div id="ideas"></div></div>
-<aside><div class="card"><h2>Comunidade em números</h2><div class="stat" id="ideaCount">0</div><div class="meta">ideias neste dispositivo</div><hr style="border-color:var(--line);margin:15px 0"><div class="stat" id="voteCount">0</div><div class="meta">apoios registados neste dispositivo</div></div>
-<div class="card"><h2>Como participar</h2><p class="muted">1. Publica uma ideia clara.<br>2. Explica o problema.<br>3. Partilha uma possível solução.<br>4. Respeita as opiniões dos outros.</p></div>
-<div class="notice">Esta versão guarda os dados apenas neste navegador. Para criar uma comunidade online real, com contas e partilha entre telemóveis, será necessário ligar um servidor e uma base de dados.</div></aside></div>
-</section>
-<section id="publish" class="hidden"><div class="card"><h2>Publicar uma ideia</h2><p class="muted">Partilha uma proposta útil. Não publiques números de telefone, moradas ou dados pessoais.</p>
-<label for="author">Nome ou pseudónimo</label><input id="author" maxlength="35" placeholder="Como queres aparecer?">
+<section id="feed"><h1>O que vais criar hoje?</h1><nav class="quick"><a href="./grupos.html"><span class="ms" aria-hidden="true">school</span>Grupos</a><a href="./biblioteca.html"><span class="ms" aria-hidden="true">library_books</span>Biblioteca</a><a href="./reuniao.html"><span class="ms" aria-hidden="true">video_call</span>Reunião</a><a href="./live.html"><span class="ms" aria-hidden="true">sensors</span>Live</a></nav>
+<input id="search" type="search" placeholder="Pesquisar ideias" aria-label="Pesquisar ideias">
+<div class="chips"><button data-cat="Todas" class=active>Todas</button><button data-cat="Educação">Educação</button><button data-cat="Negócios">Negócios</button><button data-cat="Comunidade">Comunidade</button><button data-cat="Tecnologia">Tecnologia</button></div><select id="filter" hidden aria-label="Área"><option value="Todas">Todas as áreas</option><option>Educação</option><option>Negócios</option><option>Comunidade</option><option>Tecnologia</option></select><select id="sort" aria-label="Ordenar"><option value="new">Mais recentes</option><option value="top">Mais apoiadas</option></select><div id="ideas"></div></section>
+<section id="publish" class="hidden"><div class="head"><span class="ms" aria-hidden="true">add_circle</span><div><h1>Nova ideia</h1><p>Não publiques telefones nem moradas.</p></div></div><div class="card"><label for="author">Nome ou pseudónimo</label><input id="author" maxlength="35" placeholder="Como queres aparecer?">
 <label for="title">Título da ideia</label><input id="title" maxlength="75" placeholder="Ex.: Clube de estudo comunitário">
 <label for="category">Área</label><select id="category"><option>Educação</option><option>Negócios</option><option>Comunidade</option><option>Tecnologia</option></select>
 <label for="problem">Que problema queres resolver?</label><textarea id="problem" maxlength="700" placeholder="Explica o problema..."></textarea>
 <label for="solution">Qual é a tua solução?</label><textarea id="solution" maxlength="700" placeholder="Descreve a tua ideia..."></textarea>
 <label for="video">Vídeo do YouTube (opcional)</label><input id="video" type="url" placeholder="Cola aqui o link do vídeo">
-<button id="publishBtn">Publicar ideia</button><p class="meta">Ao publicar, a ideia fica guardada neste dispositivo nesta demonstração.</p></div></section>
-<section id="profile" class="hidden"><div class="card"><h2>Meu espaço</h2><p class="muted">As tuas publicações e os teus apoios neste dispositivo.</p><div id="myIdeas"></div></div><div class="card"><h2>Sobre a IDEIA+</h2><p class="muted">A IDEIA+ é um protótipo comunitário gratuito. Ainda não tem autenticação, sincronização online nem moderação central.</p><button class="secondary" id="installBtn" hidden>Instalar no Android</button></div></section>
-<footer>IDEIA+ · Uma ideia de cada vez. · <a href="./painel.html" style="color:inherit">Área de controlo</a></footer>
+<button id="publishBtn" class="wide"><span class="ms" aria-hidden="true">send</span> Publicar ideia</button><p class="meta">Ao publicar, a ideia fica guardada neste dispositivo nesta demonstração.</p></div></section>
+<section id="profile" class="hidden"><div class="head"><span class="ms" aria-hidden="true">person</span><div><h1>O meu espaço</h1><p>As tuas ideias e apoios.</p></div></div><div class="card"><p><b class="stat" id="ideaCount">0</b> ideias e <b class="stat" id="voteCount">0</b> apoios neste dispositivo</p><div id="myIdeas"></div></div><div class="card"><h2>Sobre o VIBELY</h2><p class="muted">O VIBELY é um protótipo comunitário gratuito. Os dados ficam apenas neste navegador. Ainda não tem autenticação, sincronização online nem moderação central.</p><button class="secondary" id="installBtn" hidden>Instalar no Android</button></div></section>
+<a href="./painel.html"><span class="ms" aria-hidden="true">lock</span> Área de controlo</a>
 </main>
+<nav class="dock"><button class="active" data-tab="feed"><span class="ms" aria-hidden="true">home</span>Explorar</button><button id="videosBtn"><span class="ms" aria-hidden="true">play_circle</span>Vídeos</button><button data-tab="publish"><span class="ms" aria-hidden="true">add_circle</span>Publicar</button><button data-tab="profile"><span class="ms" aria-hidden="true">person</span>Eu</button></nav>
 <div id="toast" role="status" hidden></div>
 <script>
 const KEY='ideiamais_v2_data';
 const seed=[
-{id:'sample1',author:'Equipa IDEIA+',title:'Grupo de estudo entre estudantes',category:'Educação',problem:'Alguns estudantes não têm um espaço para esclarecer dúvidas depois das aulas.',solution:'Organizar encontros de estudo em grupo, com exercícios e explicações entre colegas.',votes:3,comments:[{author:'Visitante',text:'Uma iniciativa que pode ajudar muitos alunos.'}],mine:false},
-{id:'sample2',author:'Equipa IDEIA+',title:'Catálogo digital para pequenos vendedores',category:'Negócios',problem:'Pequenos vendedores têm dificuldade em mostrar os produtos a novos clientes.',solution:'Criar um catálogo simples com fotografias, descrições e contactos comerciais publicados com autorização.',votes:2,comments:[],mine:false}
+{id:'sample1',author:'Equipo VIBELY',title:'Grupo de estudo entre estudantes',category:'Educação',problem:'Alguns estudantes não têm um espaço para esclarecer dúvidas depois das aulas.',solution:'Organizar encontros de estudo em grupo, com exercícios e explicações entre colegas.',votes:3,comments:[{author:'Visitante',text:'Uma iniciativa que pode ajudar muitos alunos.'}],mine:false},
+{id:'sample2',author:'Equipo VIBELY',title:'Catálogo digital para pequenos vendedores',category:'Negócios',problem:'Pequenos vendedores têm dificuldade em mostrar os produtos a novos clientes.',solution:'Criar um catálogo simples com fotografias, descrições e contactos comerciais publicados com autorização.',votes:2,comments:[],mine:false}
 ];
 let data=load();
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v:seed}catch(e){return seed}}
@@ -90,22 +44,24 @@ function videoId(u){const m=String(u).match(/^(?:https?:\/\/)?(?:www\.|m\.)?(?:y
 function player(v){return /^[\w-]{11}$/.test(v||'')?`<iframe class="video" src="https://www.youtube-nocookie.com/embed/${v}" title="Vídeo da ideia" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>`:''}
 let timer;
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2800)}
+function avatar(n){return `<span class="avatar">${esc([...String(n).trim()][0]||'?').toUpperCase()}</span>`}
+document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{document.getElementById('filter').value=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x===b));render()});
 function render(){
 const f=$('filter').value,q=$('search').value.trim().toLowerCase();
 const list=data.filter(x=>(f==='Todas'||x.category===f)&&(!onlyVideos||x.video)&&[x.title,x.author,x.problem,x.solution].join(' ').toLowerCase().includes(q)).reverse();
 if($('sort').value==='top')list.sort((a,b)=>b.votes-a.votes);
-$('ideas').innerHTML=list.length?list.map(x=>`<article class="idea"><div class="category">${esc(x.category)}</div><h3>${esc(x.title)}</h3><div class="meta">Por ${esc(x.author)}</div>${player(x.video)}<p><b>Problema:</b> ${esc(x.problem)}</p><p><b>Solução:</b> ${esc(x.solution)}</p><div class="actions"><button class="secondary ${x.supported?'on':''}" aria-pressed="${!!x.supported}" onclick="vote('${x.id}')">👍 ${x.supported?'Apoiada':'Apoiar'} (${x.votes})</button><button class="secondary" onclick="toggle('${x.id}')">💬 ${x.comments.length}</button><button class="secondary" onclick="share('${x.id}')">Partilhar</button>${x.mine?`<button class="danger" onclick="removeIdea('${x.id}')">Apagar</button>`:''}</div>${open.has(x.id)?`${x.comments.map(c=>`<div class="comment"><b>${esc(c.author)}:</b> ${esc(c.text)}</div>`).join('')}<div class="form"><input id="n-${x.id}" maxlength="35" placeholder="O teu nome (opcional)" value="${esc(drafts['n'+x.id]||'')}" oninput="drafts['n${x.id}']=this.value"><input id="c-${x.id}" maxlength="300" placeholder="Escreve um comentário" value="${esc(drafts['c'+x.id]||'')}" oninput="drafts['c${x.id}']=this.value"><button onclick="comment('${x.id}')">Enviar</button></div>`:''}</article>`).join(''):'<div class="empty">Nenhuma ideia encontrada.</div>';
+$('ideas').innerHTML=list.length?list.map(x=>`<article class="idea"><div class="who">${avatar(x.author)}<div><b>${esc(x.author)}</b></div><span class="category">${esc(x.category)}</span></div><h3>${esc(x.title)}</h3>${player(x.video)}<p>${esc(x.problem)}</p><p class="sol"><b>Solução:</b> ${esc(x.solution)}</p><div class="actions"><button class="secondary ${x.supported?'on':''}" aria-pressed="${!!x.supported}" onclick="vote('${x.id}')"><span class="ms" aria-hidden="true">favorite</span> ${x.votes}</button><button class="secondary" aria-label="Comentários" onclick="toggle('${x.id}')"><span class="ms" aria-hidden="true">chat_bubble</span> ${x.comments.length}</button><button class="secondary" aria-label="Partilhar" onclick="share('${x.id}')"><span class="ms" aria-hidden="true">share</span></button>${x.mine?`<button class="danger" aria-label="Apagar" onclick="removeIdea('${x.id}')"><span class="ms" aria-hidden="true">delete</span></button>`:''}</div>${open.has(x.id)?`${x.comments.map(c=>`<div class="comment"><b>${esc(c.author)}</b><div>${esc(c.text)}</div></div>`).join('')}<div class="form"><input id="n-${x.id}" maxlength="35" placeholder="O teu nome (opcional)" value="${esc(drafts['n'+x.id]||'')}" oninput="drafts['n${x.id}']=this.value"><div class="send"><input id="c-${x.id}" maxlength="300" placeholder="Escreve um comentário" value="${esc(drafts['c'+x.id]||'')}" oninput="drafts['c${x.id}']=this.value"><button aria-label="Enviar" onclick="comment('${x.id}')"><span class="ms" aria-hidden="true">send</span></button></div></div>`:''}</article>`).join(''):'<div class="empty">Nenhuma ideia encontrada.</div>';
 $('ideaCount').textContent=data.length;
 $('voteCount').textContent=data.reduce((a,b)=>a+b.votes,0)}
 function vote(id){const x=data.find(i=>i.id===id);if(!x)return;x.supported=!x.supported;x.votes=Math.max(0,x.votes+(x.supported?1:-1));save();render()}
 function toggle(id){open.has(id)?open.delete(id):open.add(id);render()}
 function comment(id){const x=data.find(i=>i.id===id),text=(drafts['c'+id]||'').trim();if(!x||!text)return toast('Escreve um comentário primeiro.');x.comments.push({author:(drafts['n'+id]||'').trim()||'Visitante',text});delete drafts['c'+id];save();render()}
-async function share(id){const x=data.find(i=>i.id===id),text=`${x.title}\n\nProblema: ${x.problem}\n\nSolução: ${x.solution}\n\n— ${x.author}, na IDEIA+${x.video?'\nhttps://youtu.be/'+x.video:''}`;try{if(navigator.share)await navigator.share({title:x.title,text});else{await navigator.clipboard.writeText(text);toast('Ideia copiada.')}}catch(e){if(e.name!=='AbortError')toast('Não foi possível partilhar.')}}
+async function share(id){const x=data.find(i=>i.id===id),text=`${x.title}\n\nProblema: ${x.problem}\n\nSolução: ${x.solution}\n\n— ${x.author}, no VIBELY${x.video?'\nhttps://youtu.be/'+x.video:''}`;try{if(navigator.share)await navigator.share({title:x.title,text});else{await navigator.clipboard.writeText(text);toast('Ideia copiada.')}}catch(e){if(e.name!=='AbortError')toast('Não foi possível partilhar.')}}
 function removeIdea(id){if(!confirm('Apagar esta ideia deste dispositivo?'))return;data=data.filter(x=>x.id!==id);save();render();renderMine()}
 document.getElementById('filter').addEventListener('change',render);
 $('sort').addEventListener('change',render);
 $('search').addEventListener('input',render);
-document.getElementById('publishBtn').addEventListener('click',()=>{const author=document.getElementById('author').value.trim(),title=document.getElementById('title').value.trim(),problem=document.getElementById('problem').value.trim(),solution=document.getElementById('solution').value.trim();const link=$('video').value.trim(),video=videoId(link);if(link&&!video){toast('Esse link do YouTube não é válido.');return}if(!author||!title||!problem||!solution){toast('Preenche todos os campos antes de publicar.');return}data.push({id:'i'+Date.now(),author,title,category:document.getElementById('category').value,problem,solution,video,votes:0,comments:[],mine:true});save();['author','title','problem','solution','video'].forEach(id=>document.getElementById(id).value='');toast('A tua ideia foi publicada neste dispositivo!');$('filter').value='Todas';$('search').value='';$('sort').value='new';tab('feed')});
+document.getElementById('publishBtn').addEventListener('click',()=>{const author=document.getElementById('author').value.trim(),title=document.getElementById('title').value.trim(),problem=document.getElementById('problem').value.trim(),solution=document.getElementById('solution').value.trim();const link=$('video').value.trim(),video=videoId(link);if(link&&!video){toast('Esse link do YouTube não é válido.');return}if(!author||!title||!problem||!solution){toast('Preenche todos os campos antes de publicar.');return}data.push({id:'i'+Date.now(),author,title,category:document.getElementById('category').value,problem,solution,video,votes:0,comments:[],mine:true});save();['author','title','problem','solution','video'].forEach(id=>document.getElementById(id).value='');toast('A tua ideia foi publicada neste dispositivo!');document.querySelector('[data-cat="Todas"]').click();$('search').value='';$('sort').value='new';tab('feed')});
 function renderMine(){const mine=data.filter(x=>x.mine);document.getElementById('myIdeas').innerHTML=mine.length?mine.map(x=>`<div class="idea"><div class="category">${esc(x.category)}</div><h3>${esc(x.title)}</h3><div class="meta">${x.votes} apoio(s) · ${x.comments.length} comentário(s)</div><button class="danger" onclick="removeIdea('${x.id}')">Apagar publicação</button></div>`).join(''):'<p class="muted">Ainda não publicaste nenhuma ideia neste navegador.</p>'}
 const FIELDS=['author','title','category','problem','solution','video'],DRAFT='ideiamais_draft';
 try{const d=JSON.parse(localStorage.getItem(DRAFT))||{};FIELDS.forEach(k=>{if(d[k])$(k).value=d[k]})}catch(e){}

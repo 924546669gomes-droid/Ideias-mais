@@ -1,10 +1,10 @@
 {
-  "name": "IDEIA+",
-  "short_name": "IDEIA+",
+  "name": "VIBELY",
+  "short_name": "VIBELY",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#0b1220",
+  "background_color": "#5b3df5",
+  "theme_color": "#5b3df5",
   "description": "Comunidade gratuita para partilhar ideias e soluções.",
   "icons": [
     {
