@@ -22,7 +22,6 @@ button{border:0;border-radius:10px;padding:15px;font:inherit;font-weight:800;col
 <button id="flip">📷 Virar câmara</button>
 <button id="start">Iniciar uma LIVE</button>
 <button id="share" hidden>🔗 Enviar link da live</button>
-<button id="group">👥 Sala em grupo (Jitsi)</button>
 <button id="sound" hidden>🔊 Ligar o som</button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
@@ -49,7 +48,7 @@ $('share').onclick=async()=>{const url=location.href.split('#')[0]+'#'+id;try{if
 }
 function end(){stop();if(peer)peer.destroy();location.href='./index.html'}
 function watch(){
-$('flip').hidden=$('start').hidden=$('group').hidden=true;$('cam').muted=true;
+$('flip').hidden=$('start').hidden=true;$('cam').muted=true;
 if(!window.Peer)return say('Sem ligação ao serviço de live. Verifica a internet.');
 say('A entrar na live…');peer=new Peer();
 const off=()=>say('A live terminou ou não está disponível.');
@@ -58,7 +57,6 @@ peer.on('call',call=>{call.answer();call.on('stream',s=>{$('cam').srcObject=s;$(
 peer.on('error',off);
 $('sound').onclick=()=>{$('cam').muted=false;$('cam').play();$('sound').hidden=true};
 }
-$('group').onclick=()=>{stop();if(peer)peer.destroy();location.href='https://meet.jit.si/IDEIAmais-'+Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join('')};
 addEventListener('pagehide',()=>{stop();if(peer)peer.destroy()});
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 if(room)watch();else{camera();$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';camera()};$('start').onclick=()=>live?end():host()}
