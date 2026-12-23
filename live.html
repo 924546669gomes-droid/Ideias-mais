@@ -21,19 +21,47 @@ button{border:0;border-radius:10px;padding:15px;font:inherit;font-weight:800;col
 <p id="msg" role="status">A abrir a câmara…</p>
 <button id="flip">📷 Virar câmara</button>
 <button id="start">Iniciar uma LIVE</button>
+<button id="share" hidden>🔗 Enviar link da live</button>
+<button id="group">👥 Sala em grupo (Jitsi)</button>
+<button id="sound" hidden>🔊 Ligar o som</button>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-let stream,facing='user';
+const $=id=>document.getElementById(id),say=m=>$('msg').textContent=m;
+const room=location.hash.slice(1),calls=new Map();
+let stream,peer,facing='user',live=false;
 function stop(){if(stream)stream.getTracks().forEach(t=>t.stop())}
+function count(){say('🔴 EM DIRETO · '+calls.size+' a assistir')}
+async function media(){return navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true})}
+function show(){$('cam').srcObject=stream;$('cam').muted=true;$('cam').style.transform=facing==='user'?'scaleX(-1)':''}
 async function camera(){
-stop();
-try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});$('cam').srcObject=stream;$('cam').style.transform=facing==='user'?'scaleX(-1)':'';$('msg').textContent='Prepara-te e toca em Iniciar.'}
-catch(e){$('msg').textContent='Não consegui abrir a câmara. Autoriza a câmara nas definições do navegador.'}}
-$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';camera()};
-$('start').onclick=()=>{stop();location.href='https://meet.jit.si/IDEIAmais-'+Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join('')};
-addEventListener('pageshow',camera);
-addEventListener('pagehide',stop);
+try{stop();stream=await media();show();if(!live)say('Prepara-te e toca em Iniciar.');else{count();calls.forEach(c=>c.peerConnection.getSenders().forEach(s=>{const t=stream.getTracks().find(t=>s.track&&t.kind===s.track.kind);if(t)s.replaceTrack(t)}))}}
+catch(e){say('Autoriza a câmara e o microfone nas definições do navegador.')}}
+function host(){
+if(!stream||peer)return;
+if(!window.Peer)return say('Sem ligação ao serviço de live. Verifica a internet.');
+const id='ideiamais-'+Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join('');
+say('A iniciar…');peer=new Peer(id);
+peer.on('open',()=>{live=true;$('start').textContent='Terminar LIVE';$('share').hidden=false;count()});
+peer.on('connection',c=>c.on('open',()=>{const call=peer.call(c.peer,stream);calls.set(c.peer,call);count();c.on('close',()=>{call.close();calls.delete(c.peer);count()})}));
+peer.on('error',()=>say('Falha na ligação. Termina e tenta de novo.'));
+$('share').onclick=async()=>{const url=location.href.split('#')[0]+'#'+id;try{if(navigator.share)await navigator.share({title:'Live na IDEIA+',url});else{await navigator.clipboard.writeText(url);say('Link copiado.')}}catch(e){}};
+}
+function end(){stop();if(peer)peer.destroy();location.href='./index.html'}
+function watch(){
+$('flip').hidden=$('start').hidden=$('group').hidden=true;$('cam').muted=true;
+if(!window.Peer)return say('Sem ligação ao serviço de live. Verifica a internet.');
+say('A entrar na live…');peer=new Peer();
+const off=()=>say('A live terminou ou não está disponível.');
+peer.on('open',()=>{const c=peer.connect(room);c.on('close',off)});
+peer.on('call',call=>{call.answer();call.on('stream',s=>{$('cam').srcObject=s;$('cam').play().catch(()=>{});$('sound').hidden=false;say('🔴 EM DIRETO')});call.on('close',off)});
+peer.on('error',off);
+$('sound').onclick=()=>{$('cam').muted=false;$('cam').play();$('sound').hidden=true};
+}
+$('group').onclick=()=>{stop();if(peer)peer.destroy();location.href='https://meet.jit.si/IDEIAmais-'+Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join('')};
+addEventListener('pagehide',()=>{stop();if(peer)peer.destroy()});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+if(room)watch();else{camera();$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';camera()};$('start').onclick=()=>live?end():host()}
 </script>
 </body>
 </html>
