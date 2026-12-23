@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>VIBELY · Reunião</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add_circle,arrow_back,call_end,cameraswitch,chat_bubble,chevron_left,chevron_right,close,delete,download,favorite,grid_view,home,install_mobile,library_books,lock,mic,mic_off,person,person_add,play_circle,record_voice_over,school,send,sensors,share,splitscreen,video_call,videocam,videocam_off,volume_up&display=block" rel="stylesheet"><link rel="stylesheet" href="vibely.css">
+<link rel="icon" href="logo.svg"><title>VIBELY · Reunião</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add_circle,arrow_back,call_end,cameraswitch,chat_bubble,chevron_left,chevron_right,close,delete,download,favorite,grid_view,home,install_mobile,library_books,lock,mic,mic_off,person,person_add,play_circle,record_voice_over,school,send,sensors,share,splitscreen,video_call,videocam,videocam_off,volume_up&display=block" rel="stylesheet"><link rel="stylesheet" href="vibely.css">
 <style>
 body{background:#120d2b;color:#fff;height:100dvh;display:flex;flex-direction:column;padding:10px;gap:8px}
-header,.bar,.views{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}a{color:#fff}
+.bar,.views{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.bar-top{color:#fff;padding:0}.bar-top .back{background:#2c2456;color:#fff}#count{background:#2c2456;border-radius:20px;padding:6px 12px}.tag{display:flex;gap:4px;align-items:center}.off img{width:96px;height:96px;border-radius:50%}
 button{margin:0}.views button,.bar button,.nav{background:#2c2456}.views button.active{background:var(--pri)}
 #stage{flex:1;min-height:0;position:relative}#grid{height:100%;display:grid;gap:8px;grid-auto-rows:1fr}
 .tile{position:relative;min-height:0;min-width:0;border-radius:20px;overflow:hidden;background:#221b47;border:3px solid transparent;cursor:pointer}.tile.talk{border-color:#3ee6a8}
@@ -13,19 +13,21 @@ video{width:100%;height:100%;object-fit:cover}.tile>.off{position:absolute;inset
 .bar button{width:54px;height:54px;padding:0}.bar button.off{background:#fff;color:#120d2b}.bar #leave{background:var(--pink)}
 #go{align-self:center}input{max-width:320px;align-self:center;margin:0}#msg{margin:0;text-align:center;font-size:.9rem}
 </style></head><body>
-<header><a href="./index.html"><span class="ms" aria-hidden="true">arrow_back</span> Voltar</a><b id="count">1/20</b></header>
+<header class="bar-top"><a class="back" href="./index.html" aria-label="Voltar"><span class="ms" aria-hidden="true">arrow_back</span></a><b>Reunião</b><span id="count">1/20</span></header>
 <div class="views"><button data-v="1"><span class="ms" aria-hidden="true">person</span> 1</button><button data-v="2"><span class="ms" aria-hidden="true">splitscreen</span> 2</button><button data-v="4" class="active"><span class="ms" aria-hidden="true">grid_view</span> 4</button><button data-v="talk"><span class="ms" aria-hidden="true">record_voice_over</span> A falar</button></div>
 <div id="stage"><button class="nav" id="prev" aria-label="Anteriores"><span class="ms" aria-hidden="true">chevron_left</span></button><div id="grid"></div><button class="nav" id="next" aria-label="Seguintes"><span class="ms" aria-hidden="true">chevron_right</span></button></div>
 <p id="msg" role="status">A abrir a câmara…</p>
-<input id="name" maxlength="20" placeholder="O teu nome" aria-label="O teu nome">
+
 <button id="go" disabled>Criar reunião</button>
 <div class="bar"><button id="mic" aria-label="Microfone"><span class="ms" aria-hidden="true">mic</span></button><button id="cam" aria-label="Câmara"><span class="ms" aria-hidden="true">videocam</span></button><button id="share" aria-label="Convidar" hidden><span class="ms" aria-hidden="true">person_add</span></button><button id="leave" aria-label="Sair da reunião"><span class="ms" aria-hidden="true">call_end</span></button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
-<script>
+<script src="config.js"></script>
+<script type="module">
+import {need,onUser,log,safe} from './app.js';
 const $=id=>document.getElementById(id),say=m=>$('msg').textContent=m;
 const room=location.hash.slice(1),guests=new Map(),tiles=new Map(),states=new Map(),calls=new Map(),MAX=19;
 let stream,peer,host,id=room,view='4',page=0;
-const me={name:'Eu',mic:true,cam:true};
+const me={name:'Eu',photo:'',mic:true,cam:true};
 function tile(key){let t=tiles.get(key);if(t)return t;
 const el=document.createElement('div');el.className='tile';
 el.innerHTML='<video autoplay playsinline></video><span class="ms off">videocam_off</span><span class="tag"><span class="ms">mic_off</span> <b></b></span>';
@@ -33,7 +35,7 @@ t={el,video:el.querySelector('video'),spoke:0};tiles.set(key,t);$('grid').append
 el.onclick=()=>{const one=view==='1';setView(one?'4':'1');page=one?0:[...tiles.keys()].indexOf(key);layout()};
 paint(key);layout();return t}
 function paint(key){const t=tiles.get(key),s=key==='me'?me:states.get(key)||{name:'Aluno',mic:true,cam:true};if(!t)return;
-t.el.querySelector('b').textContent=s.name;t.el.classList.toggle('nocam',!s.cam);t.el.classList.toggle('nomic',!s.mic)}
+t.el.querySelector('b').textContent=s.name;const off=t.el.querySelector('.off');if(s.photo&&off.dataset.p!==s.photo){off.dataset.p=s.photo;const i=new Image();i.referrerPolicy='no-referrer';i.src=safe(s.photo);i.alt='';off.replaceChildren(i)}t.el.classList.toggle('nocam',!s.cam);t.el.classList.toggle('nomic',!s.mic)}
 function layout(){const all=[...tiles.values()],n=view==='talk'?2:+view,pages=Math.max(1,Math.ceil(all.length/n));
 page=Math.min(Math.max(page,0),pages-1);
 const show=view==='talk'?[...all].sort((a,b)=>b.spoke-a.spoke).slice(0,2):all.slice(page*n,page*n+n);
@@ -51,10 +53,11 @@ call.on('stream',s=>{const v=tile(call.peer).video;v.srcObject=s;v.play().catch(
 call.on('close',()=>drop(call.peer));
 pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='connected')limit(pc);if(['failed','closed'].includes(pc.connectionState))drop(call.peer)})}
 function setState(k,s){states.set(k,s);paint(k)}
-function tell(){if(!peer)return;const m={state:[peer.id,{...me,name:$('name').value.trim()||(room?'Aluno':'Organizador')}]};
+function tell(){if(!peer)return;const m={state:[peer.id,{...me}]};
 if(room)host?.open&&host.send(m);else{setState(...m.state);guests.forEach(g=>g.send(m))}}
-function joined(){$('go').hidden=$('name').hidden=true;$('share').hidden=false;say('Toca numa pessoa para a ver em grande.')}
+function joined(){$('go').hidden=true;log(room?'entrou numa reunião':'criou uma reunião',new Date().toLocaleString('pt'));$('share').hidden=false;say('Toca numa pessoa para a ver em grande.')}
 function start(){
+if(!need())return;
 if(!window.Peer)return say('Sem ligação ao serviço. Verifica a internet.');
 $('go').disabled=true;say('A ligar…');
 if(!room)id='vibely-r-'+Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join('');
@@ -73,7 +76,7 @@ if(guests.size>=MAX){c.send({full:true});return}
 c.send({peers:[...guests.keys()]});states.forEach((s,k)=>c.send({state:[k,s]}));guests.set(c.peer,c);
 c.on('data',d=>{if(!d.state)return;const s=d.state[1];setState(c.peer,s);guests.forEach(g=>g!==c&&g.send({state:[c.peer,s]}))});
 c.on('close',()=>{guests.delete(c.peer);drop(c.peer);guests.forEach(g=>g.send({left:c.peer}))})}))}
-function end(){peer?.destroy();stream?.getTracks().forEach(t=>t.stop())}
+function end(){if(peer)log('saiu da reunião',new Date().toLocaleString('pt'));peer?.destroy();stream?.getTracks().forEach(t=>t.stop())}
 $('go').onclick=start;$('leave').onclick=()=>{end();location.href='./index.html'};
 function toggle(key,kind,on,off){$(key).onclick=()=>{const t=stream?.getTracks().find(t=>t.kind===kind);if(!t)return;t.enabled=me[key]=!t.enabled;
 $(key).firstChild.textContent=t.enabled?on:off;$(key).classList.toggle('off',!t.enabled);paint('me');tell()}}
@@ -84,5 +87,6 @@ const talking=(r?.getSynchronizationSources?.()[0]?.audioLevel||0)>.02;t.el.clas
 addEventListener('pagehide',end);addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 if(room)$('go').textContent='Entrar na reunião';
 const mine=tile('me');mine.video.muted=true;
+onUser(u=>{me.name=u?.displayName||'Eu';me.photo=u?.photoURL||'';paint('me');tell()});
 (async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240},frameRate:{max:15}},audio:true});mine.video.srcObject=stream;$('go').disabled=false;say('Tudo pronto.')}catch(e){say('Autoriza a câmara e o microfone nas definições do navegador.')}})();
 </script></body></html>

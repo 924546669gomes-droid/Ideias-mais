@@ -1,28 +1,19 @@
 <!doctype html>
-<html lang="pt">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VIBELY · Grupos escolares</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add_circle,arrow_back,call_end,cameraswitch,chat_bubble,chevron_left,chevron_right,close,delete,download,favorite,grid_view,home,install_mobile,library_books,lock,mic,mic_off,person,person_add,play_circle,record_voice_over,school,send,sensors,share,splitscreen,video_call,videocam,videocam_off,volume_up&display=block" rel="stylesheet"><link rel="stylesheet" href="vibely.css">
-</head>
-<body><main><a href="./index.html"><span class="ms" aria-hidden="true">arrow_back</span> Voltar</a><div class="head"><span class="ms" aria-hidden="true">school</span><div><h1>Grupos escolares</h1><p>Estudem juntos.</p></div></div>
-<details class="card"><summary><span class="ms" aria-hidden="true">add_circle</span> Novo grupo</summary><input id="name" maxlength="50" placeholder="Nome do grupo (ex.: Matemática 10.ª)"><input id="school" maxlength="60" placeholder="Escola"><input id="link" type="url" placeholder="Link do WhatsApp ou da reunião (opcional)"><button id="add"><span class="ms" aria-hidden="true">add_circle</span> Criar grupo</button><p id="msg" role="status"></p></details>
-<div id="list"></div></main>
-<script>
-const $=id=>document.getElementById(id);
-function load(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return []}}
-function el(t,x,c){const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
-function btn(t,f){const b=el('button',t);b.onclick=f;return b}
-function danger(b){b.className='danger';return b}
-const AREAS=['Educação','Tecnologia','Negócios','Comunidade'];
-const K='ideiamais_grupos';
-function render(){const d=load(K);$('list').replaceChildren(...d.map((g,i)=>{const c=el('div',null,'card');c.append(el('h3',g.name),el('p',g.school,'muted'));
-if(g.link){const a=el('a','Entrar no grupo');a.href=g.link;a.target='_blank';a.rel='noopener';c.append(a,el('br'))}
-c.append(btn('Partilhar',async()=>{const text=`${g.name} · ${g.school} ${g.link}`;try{if(navigator.share)await navigator.share({text});else await navigator.clipboard.writeText(text)}catch(e){}}),danger(btn('Apagar',()=>{if(confirm('Apagar este grupo?')){d.splice(i,1);localStorage.setItem(K,JSON.stringify(d));render()}})));return c}));
-if(!d.length)$('list').append(el('p','Ainda não há grupos. Cria o primeiro.','empty'))}
-$('add').onclick=()=>{const name=$('name').value.trim(),school=$('school').value.trim(),link=$('link').value.trim();
-if(!name||!school)return $('msg').textContent='Escreve o nome do grupo e a escola.';
-if(link&&!/^https:\/\//i.test(link))return $('msg').textContent='O link deve começar por https://';
-localStorage.setItem(K,JSON.stringify([{name,school,link},...load(K)]));$('name').value=$('school').value=$('link').value=$('msg').textContent='';render()};
-render();
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5b3df5">
+<title>VIBELY · Grupos</title><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add_circle,add_photo_alternate,arrow_back,call_end,cameraswitch,chat_bubble,chevron_left,chevron_right,close,delete,download,edit,favorite,grid_view,history,home,install_mobile,library_books,lock,login,logout,mic,mic_off,movie,person,person_add,photo_library,picture_as_pdf,play_circle,record_voice_over,school,send,sensors,share,splitscreen,upload_file,video_call,videocam,videocam_off,volume_up&display=block" rel="stylesheet"><link rel="stylesheet" href="vibely.css"></head><body>
+<header class="bar-top"><a class="back" href="./index.html" aria-label="Voltar"><span class="ms" aria-hidden="true">arrow_back</span></a><b>Grupos</b></header><main><div id="list"></div><button id="add" class="wide"><span class="ms" aria-hidden="true">add_circle</span> Novo grupo</button></main>
+<script src="config.js"></script>
+<script type="module">
+import {$,h,icon,btn,safe,toast,sheet,need,onUser,log,stamp,user,db,F,ready} from './app.js';
+let groups=[];
+function render(){$('list').replaceChildren(...groups.map(g=>h('div',{className:'card row'},icon('school'),h('div',{className:'grow'},h('b',{textContent:g.title}),h('div',{className:'meta',textContent:g.school+', criado por '+g.name})),
+g.link?h('a',{className:'pill',href:safe(g.link),target:'_blank',rel:'noopener',textContent:'Entrar',onclick:e=>{if(!need())e.preventDefault()}}):null,
+user?.uid===g.uid?btn('delete','',()=>{if(confirm('Apagar este grupo?'))F.deleteDoc(F.doc(db,'groups',g.id))},'danger'):null)));
+if(!groups.length)$('list').append(h('div',{className:'empty',textContent:'Ainda não há grupos.'}))}
+$('add').onclick=()=>{if(!need())return;const title=h('input',{maxLength:50,placeholder:'Nome do grupo'}),school=h('input',{maxLength:60,placeholder:'Escola'}),link=h('input',{type:'url',placeholder:'Link https (opcional)'});
+const d=sheet(h('h2',{textContent:'Novo grupo'}),title,school,link,btn('add_circle','Criar grupo',async()=>{const t=title.value.trim(),s=school.value.trim(),l=link.value.trim();
+if(!t||!s||(l&&!l.startsWith('https://')))return toast('Verifica o nome, a escola e o link.');
+try{await F.addDoc(F.collection(db,'groups'),{...stamp(),title:t,school:s,link:l});log('criou o grupo',t);d.close()}catch(e){toast('Não foi possível criar.')}},'wide'))};
+onUser(render);
+if(ready)F.onSnapshot(F.query(F.collection(db,'groups'),F.orderBy('at','desc')),s=>{groups=s.docs.map(d=>({id:d.id,...d.data()}));render()});
 </script></body></html>

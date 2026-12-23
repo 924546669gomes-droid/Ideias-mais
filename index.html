@@ -1,78 +1,75 @@
 <!doctype html>
-<html lang="pt">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f4ff"><meta name="description" content="VIBELY — comunidade gratuita para partilhar ideias e soluções.">
-<link rel="manifest" href="manifest.webmanifest">
-<title>VIBELY</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add_circle,arrow_back,call_end,cameraswitch,chat_bubble,chevron_left,chevron_right,close,delete,download,favorite,grid_view,home,install_mobile,library_books,lock,mic,mic_off,person,person_add,play_circle,record_voice_over,school,send,sensors,share,splitscreen,video_call,videocam,videocam_off,volume_up&display=block" rel="stylesheet"><link rel="stylesheet" href="vibely.css">
-</head>
-<body>
-<header class="top"><div class="logo">VIBELY</div></header>
-<main>
-<section id="feed"><h1>O que vais criar hoje?</h1><nav class="quick"><a href="./grupos.html"><span class="ms" aria-hidden="true">school</span>Grupos</a><a href="./biblioteca.html"><span class="ms" aria-hidden="true">library_books</span>Biblioteca</a><a href="./reuniao.html"><span class="ms" aria-hidden="true">video_call</span>Reunião</a><a href="./live.html"><span class="ms" aria-hidden="true">sensors</span>Live</a></nav>
-<input id="search" type="search" placeholder="Pesquisar ideias" aria-label="Pesquisar ideias">
-<div class="chips"><button data-cat="Todas" class=active>Todas</button><button data-cat="Educação">Educação</button><button data-cat="Negócios">Negócios</button><button data-cat="Comunidade">Comunidade</button><button data-cat="Tecnologia">Tecnologia</button></div><select id="filter" hidden aria-label="Área"><option value="Todas">Todas as áreas</option><option>Educação</option><option>Negócios</option><option>Comunidade</option><option>Tecnologia</option></select><select id="sort" aria-label="Ordenar"><option value="new">Mais recentes</option><option value="top">Mais apoiadas</option></select><div id="ideas"></div></section>
-<section id="publish" class="hidden"><div class="head"><span class="ms" aria-hidden="true">add_circle</span><div><h1>Nova ideia</h1><p>Não publiques telefones nem moradas.</p></div></div><div class="card"><label for="author">Nome ou pseudónimo</label><input id="author" maxlength="35" placeholder="Como queres aparecer?">
-<label for="title">Título da ideia</label><input id="title" maxlength="75" placeholder="Ex.: Clube de estudo comunitário">
-<label for="category">Área</label><select id="category"><option>Educação</option><option>Negócios</option><option>Comunidade</option><option>Tecnologia</option></select>
-<label for="problem">Que problema queres resolver?</label><textarea id="problem" maxlength="700" placeholder="Explica o problema..."></textarea>
-<label for="solution">Qual é a tua solução?</label><textarea id="solution" maxlength="700" placeholder="Descreve a tua ideia..."></textarea>
-<label for="video">Vídeo do YouTube (opcional)</label><input id="video" type="url" placeholder="Cola aqui o link do vídeo">
-<button id="publishBtn" class="wide"><span class="ms" aria-hidden="true">send</span> Publicar ideia</button><p class="meta">Ao publicar, a ideia fica guardada neste dispositivo nesta demonstração.</p></div></section>
-<section id="profile" class="hidden"><div class="head"><span class="ms" aria-hidden="true">person</span><div><h1>O meu espaço</h1><p>As tuas ideias e apoios.</p></div></div><div class="card"><p><b class="stat" id="ideaCount">0</b> ideias e <b class="stat" id="voteCount">0</b> apoios neste dispositivo</p><div id="myIdeas"></div></div><div class="card"><h2>Sobre o VIBELY</h2><p class="muted">O VIBELY é um protótipo comunitário gratuito. Os dados ficam apenas neste navegador. Ainda não tem autenticação, sincronização online nem moderação central.</p><button class="secondary" id="installBtn" hidden>Instalar no Android</button></div></section>
-<a href="./painel.html"><span class="ms" aria-hidden="true">lock</span> Área de controlo</a>
-</main>
-<nav class="dock"><button class="active" data-tab="feed"><span class="ms" aria-hidden="true">home</span>Explorar</button><button id="videosBtn"><span class="ms" aria-hidden="true">play_circle</span>Vídeos</button><button data-tab="publish"><span class="ms" aria-hidden="true">add_circle</span>Publicar</button><button data-tab="profile"><span class="ms" aria-hidden="true">person</span>Eu</button></nav>
-<div id="toast" role="status" hidden></div>
-<script>
-const KEY='ideiamais_v2_data';
-const seed=[
-{id:'sample1',author:'Equipo VIBELY',title:'Grupo de estudo entre estudantes',category:'Educação',problem:'Alguns estudantes não têm um espaço para esclarecer dúvidas depois das aulas.',solution:'Organizar encontros de estudo em grupo, com exercícios e explicações entre colegas.',votes:3,comments:[{author:'Visitante',text:'Uma iniciativa que pode ajudar muitos alunos.'}],mine:false},
-{id:'sample2',author:'Equipo VIBELY',title:'Catálogo digital para pequenos vendedores',category:'Negócios',problem:'Pequenos vendedores têm dificuldade em mostrar os produtos a novos clientes.',solution:'Criar um catálogo simples com fotografias, descrições e contactos comerciais publicados com autorização.',votes:2,comments:[],mine:false}
-];
-let data=load();
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v:seed}catch(e){return seed}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast('Não foi possível guardar neste navegador.')}}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function tab(name){document.querySelectorAll('main>section[id]').forEach(x=>x.classList.toggle('hidden',x.id!==name));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));if(name==='profile')renderMine();if(name==='feed')render()}
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
-const $=id=>document.getElementById(id);
-const open=new Set(),drafts={};
-let onlyVideos=false;
-function videoId(u){const m=String(u).match(/^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/);return m?m[1]:''}
-function player(v){return /^[\w-]{11}$/.test(v||'')?`<iframe class="video" src="https://www.youtube-nocookie.com/embed/${v}" title="Vídeo da ideia" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>`:''}
-let timer;
-function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2800)}
-function avatar(n){return `<span class="avatar">${esc([...String(n).trim()][0]||'?').toUpperCase()}</span>`}
-document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{document.getElementById('filter').value=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x===b));render()});
-function render(){
-const f=$('filter').value,q=$('search').value.trim().toLowerCase();
-const list=data.filter(x=>(f==='Todas'||x.category===f)&&(!onlyVideos||x.video)&&[x.title,x.author,x.problem,x.solution].join(' ').toLowerCase().includes(q)).reverse();
-if($('sort').value==='top')list.sort((a,b)=>b.votes-a.votes);
-$('ideas').innerHTML=list.length?list.map(x=>`<article class="idea"><div class="who">${avatar(x.author)}<div><b>${esc(x.author)}</b></div><span class="category">${esc(x.category)}</span></div><h3>${esc(x.title)}</h3>${player(x.video)}<p>${esc(x.problem)}</p><p class="sol"><b>Solução:</b> ${esc(x.solution)}</p><div class="actions"><button class="secondary ${x.supported?'on':''}" aria-pressed="${!!x.supported}" onclick="vote('${x.id}')"><span class="ms" aria-hidden="true">favorite</span> ${x.votes}</button><button class="secondary" aria-label="Comentários" onclick="toggle('${x.id}')"><span class="ms" aria-hidden="true">chat_bubble</span> ${x.comments.length}</button><button class="secondary" aria-label="Partilhar" onclick="share('${x.id}')"><span class="ms" aria-hidden="true">share</span></button>${x.mine?`<button class="danger" aria-label="Apagar" onclick="removeIdea('${x.id}')"><span class="ms" aria-hidden="true">delete</span></button>`:''}</div>${open.has(x.id)?`${x.comments.map(c=>`<div class="comment"><b>${esc(c.author)}</b><div>${esc(c.text)}</div></div>`).join('')}<div class="form"><input id="n-${x.id}" maxlength="35" placeholder="O teu nome (opcional)" value="${esc(drafts['n'+x.id]||'')}" oninput="drafts['n${x.id}']=this.value"><div class="send"><input id="c-${x.id}" maxlength="300" placeholder="Escreve um comentário" value="${esc(drafts['c'+x.id]||'')}" oninput="drafts['c${x.id}']=this.value"><button aria-label="Enviar" onclick="comment('${x.id}')"><span class="ms" aria-hidden="true">send</span></button></div></div>`:''}</article>`).join(''):'<div class="empty">Nenhuma ideia encontrada.</div>';
-$('ideaCount').textContent=data.length;
-$('voteCount').textContent=data.reduce((a,b)=>a+b.votes,0)}
-function vote(id){const x=data.find(i=>i.id===id);if(!x)return;x.supported=!x.supported;x.votes=Math.max(0,x.votes+(x.supported?1:-1));save();render()}
-function toggle(id){open.has(id)?open.delete(id):open.add(id);render()}
-function comment(id){const x=data.find(i=>i.id===id),text=(drafts['c'+id]||'').trim();if(!x||!text)return toast('Escreve um comentário primeiro.');x.comments.push({author:(drafts['n'+id]||'').trim()||'Visitante',text});delete drafts['c'+id];save();render()}
-async function share(id){const x=data.find(i=>i.id===id),text=`${x.title}\n\nProblema: ${x.problem}\n\nSolução: ${x.solution}\n\n— ${x.author}, no VIBELY${x.video?'\nhttps://youtu.be/'+x.video:''}`;try{if(navigator.share)await navigator.share({title:x.title,text});else{await navigator.clipboard.writeText(text);toast('Ideia copiada.')}}catch(e){if(e.name!=='AbortError')toast('Não foi possível partilhar.')}}
-function removeIdea(id){if(!confirm('Apagar esta ideia deste dispositivo?'))return;data=data.filter(x=>x.id!==id);save();render();renderMine()}
-document.getElementById('filter').addEventListener('change',render);
-$('sort').addEventListener('change',render);
-$('search').addEventListener('input',render);
-document.getElementById('publishBtn').addEventListener('click',()=>{const author=document.getElementById('author').value.trim(),title=document.getElementById('title').value.trim(),problem=document.getElementById('problem').value.trim(),solution=document.getElementById('solution').value.trim();const link=$('video').value.trim(),video=videoId(link);if(link&&!video){toast('Esse link do YouTube não é válido.');return}if(!author||!title||!problem||!solution){toast('Preenche todos os campos antes de publicar.');return}data.push({id:'i'+Date.now(),author,title,category:document.getElementById('category').value,problem,solution,video,votes:0,comments:[],mine:true});save();['author','title','problem','solution','video'].forEach(id=>document.getElementById(id).value='');toast('A tua ideia foi publicada neste dispositivo!');document.querySelector('[data-cat="Todas"]').click();$('search').value='';$('sort').value='new';tab('feed')});
-function renderMine(){const mine=data.filter(x=>x.mine);document.getElementById('myIdeas').innerHTML=mine.length?mine.map(x=>`<div class="idea"><div class="category">${esc(x.category)}</div><h3>${esc(x.title)}</h3><div class="meta">${x.votes} apoio(s) · ${x.comments.length} comentário(s)</div><button class="danger" onclick="removeIdea('${x.id}')">Apagar publicação</button></div>`).join(''):'<p class="muted">Ainda não publicaste nenhuma ideia neste navegador.</p>'}
-const FIELDS=['author','title','category','problem','solution','video'],DRAFT='ideiamais_draft';
-try{const d=JSON.parse(localStorage.getItem(DRAFT))||{};FIELDS.forEach(k=>{if(d[k])$(k).value=d[k]})}catch(e){}
-function saveDraft(){try{localStorage.setItem(DRAFT,JSON.stringify(Object.fromEntries(FIELDS.map(k=>[k,$(k).value]))))}catch(e){}}
-FIELDS.forEach(k=>$(k).addEventListener('input',saveDraft));
-$('publishBtn').addEventListener('click',saveDraft);
-function setVideos(on){onlyVideos=on;$('videosBtn').classList.toggle('active',on)}
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{setVideos(false);render()}));
-$('videosBtn').addEventListener('click',()=>{setVideos(true);tab('feed');document.querySelector('[data-tab="feed"]').classList.remove('active')});
-render();
-let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const b=document.getElementById('installBtn');b.hidden=false;b.onclick=async()=>{deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;b.hidden=true}});
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script>
-</body></html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5b3df5">
+<title>VIBELY</title><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add_circle,add_photo_alternate,arrow_back,call_end,cameraswitch,chat_bubble,chevron_left,chevron_right,close,delete,download,edit,favorite,grid_view,history,home,install_mobile,library_books,lock,login,logout,mic,mic_off,movie,person,person_add,photo_library,picture_as_pdf,play_circle,record_voice_over,school,send,sensors,share,splitscreen,upload_file,video_call,videocam,videocam_off,volume_up&display=block" rel="stylesheet"><link rel="stylesheet" href="vibely.css"></head><body>
+<header class="top"><img src="logo.svg" alt="" width="40" height="40"><div class="logo">VIBELY</div><span id="who"></span></header><main>
+<section id="feed"><nav class="quick"><a href="./grupos.html"><span class="ms" aria-hidden="true">school</span>Grupos</a><a href="./biblioteca.html"><span class="ms" aria-hidden="true">library_books</span>Biblioteca</a><a href="./reuniao.html"><span class="ms" aria-hidden="true">video_call</span>Reunião</a><a href="./live.html"><span class="ms" aria-hidden="true">sensors</span>Live</a></nav>
+<input id="search" type="search" placeholder="Pesquisar" aria-label="Pesquisar"><div class="chips" id="chips"></div><div id="posts"></div></section>
+<section id="publish" hidden><div class="card"><h2>Nova publicação</h2><div id="me"></div><textarea id="text" maxlength="1000" placeholder="Descreve a tua ideia"></textarea><div class="chips" id="cats"></div>
+<div id="prev" class="previews"></div><div class="attach"><label><span class="ms" aria-hidden="true">add_photo_alternate</span> Fotos<input id="photos" type="file" accept="image/*" multiple hidden></label><label><span class="ms" aria-hidden="true">picture_as_pdf</span> PDF<input id="doc" type="file" accept="application/pdf" hidden></label></div>
+<input id="video" type="url" placeholder="Link do YouTube (opcional)"><button id="send" class="wide"><span class="ms" aria-hidden="true">send</span> Publicar</button></div></section>
+<section id="profile" hidden></section></main>
+<nav class="dock"><button class="active" data-tab="feed"><span class="ms" aria-hidden="true">home</span>Explorar</button><button data-tab="videos"><span class="ms" aria-hidden="true">play_circle</span>Vídeos</button><button data-tab="publish"><span class="ms" aria-hidden="true">add_circle</span>Publicar</button><button data-tab="profile"><span class="ms" aria-hidden="true">person</span>Eu</button></nav>
+<script src="config.js"></script>
+<script type="module">
+import {$,h,icon,btn,safe,toast,avatar,sheet,need,login,logout,onUser,log,stamp,upload,gallery,pdf,user,db,F,ready} from './app.js';
+const AREAS=['Educação','Tecnologia','Negócios','Comunidade'];let posts=[],area='Todas',cat=AREAS[0],videos=false,files=[],more=false,doc=null,deferred;
+const ytid=u=>(u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|live\/)([\w-]{11})/)||[])[1]||'';
+const when=t=>t?.toDate?t.toDate().toLocaleDateString('pt',{day:'numeric',month:'short'}):'agora';
+function chips(box,list,get,set){box.replaceChildren(...list.map(a=>h('button',{type:'button',textContent:a,className:get()===a?'active':'',onclick:()=>{set(a);chips(box,list,get,set)}})))}
+chips($('chips'),['Todas',...AREAS],()=>area,a=>{area=a;render()});chips($('cats'),AREAS,()=>cat,a=>cat=a);
+function card(p){const ref=()=>F.doc(db,'posts',p.id),box=h('div'),liked=user&&p.likedBy.includes(user.uid);
+async function comments(){const s=await F.getDocs(F.query(F.collection(ref(),'comments'),F.orderBy('at')));
+const input=h('input',{maxLength:300,placeholder:'Escreve um comentário'});
+box.replaceChildren(...s.docs.map(d=>d.data()).map(c=>h('div',{className:'who comment'},avatar(c.name,c.photo,'sm'),h('div',{},h('b',{textContent:c.name}),h('div',{textContent:c.text})))),
+h('div',{className:'send'},input,btn('send','',async()=>{const text=input.value.trim();if(!text||!need())return;
+try{const b=F.writeBatch(db);b.set(F.doc(F.collection(ref(),'comments')),{...stamp(),text});b.update(ref(),{comments:F.increment(1)});await b.commit();comments()}catch(e){toast('Não foi possível comentar.')}})))}
+return h('article',{className:'idea'},h('div',{className:'who'},avatar(p.name,p.photo),h('div',{},h('b',{textContent:p.name}),h('div',{className:'meta',textContent:when(p.at)})),h('span',{className:'category',textContent:p.category})),
+h('p',{textContent:p.text}),p.photos?.length?gallery(p.photos):null,
+p.video&&/^[\w-]{11}$/.test(p.video)?h('iframe',{className:'video',src:'https://www.youtube-nocookie.com/embed/'+p.video,allowFullscreen:true,title:'Vídeo'}):null,
+p.pdf?btn('picture_as_pdf',p.pdf.name,()=>pdf(p.pdf.url,p.pdf.name),'secondary wide'):null,
+h('div',{className:'actions'},btn('favorite',String(p.likedBy.length),()=>{if(!need())return;F.updateDoc(ref(),{likedBy:(liked?F.arrayRemove:F.arrayUnion)(user.uid)}).catch(()=>toast('Falhou.'))},'secondary'+(liked?' on':'')),
+btn('chat_bubble',String(p.comments),comments,'secondary'),
+btn('share','',()=>{const d={text:p.text,url:location.href.split('#')[0]};navigator.share?navigator.share(d).catch(()=>{}):navigator.clipboard.writeText(d.text+' '+d.url).then(()=>toast('Copiado.'))},'secondary'),
+user?.uid===p.uid?btn('delete','',()=>{if(confirm('Apagar esta publicação?'))F.deleteDoc(ref()).then(()=>log('apagou','publicação'))},'danger'):null),box)}
+function empty(t){return h('div',{className:'empty',textContent:t})}
+function render(){const q=$('search').value.toLowerCase(),list=posts.filter(p=>(area==='Todas'||p.category===area)&&(!videos||p.video)&&(p.text+p.name).toLowerCase().includes(q));
+$('posts').replaceChildren(...(list.length?list.map(card):[empty(ready?'Ainda não há publicações aqui.':'Liga o Firebase para ver as publicações (GUIA.md).')]))}
+$('search').oninput=render;
+function previews(){const show=more?files:files.slice(0,3);
+$('prev').replaceChildren(...show.map(f=>h('div',{},h('img',{src:f.url,alt:''}),btn('close','',()=>{files.splice(files.indexOf(f),1);previews()}))),
+...(files.length>3?[h('button',{type:'button',className:'secondary',textContent:more?'Ver menos':'+'+(files.length-3)+' mais',onclick:()=>{more=!more;previews()}})]:[]),
+...(doc?[btn('close',doc.name,()=>{doc=null;previews()},'secondary')]:[]))}
+$('photos').onchange=e=>{const add=[...e.target.files];if(files.length+add.length>10)toast('No máximo 10 fotografias.');files.push(...add.slice(0,10-files.length).map(file=>({file,url:URL.createObjectURL(file)})));e.target.value='';previews()};
+$('doc').onchange=e=>{doc=e.target.files[0]||null;e.target.value='';previews()};
+$('send').onclick=async()=>{if(!need())return;const text=$('text').value.trim(),link=$('video').value.trim();
+if(!text)return toast('Escreve a descrição.');if(link&&!ytid(link))return toast('Link do YouTube inválido.');
+$('send').disabled=true;toast('A enviar…');
+try{const photos=await Promise.all(files.map(f=>upload(f.file))),p=doc?{name:doc.name,url:await upload(doc)}:null;
+await F.addDoc(F.collection(db,'posts'),{...stamp(),text,category:cat,video:ytid(link),photos,pdf:p,likedBy:[],comments:0});
+log('publicou',text.slice(0,60));files=[];doc=null;$('text').value=$('video').value='';previews();tab('feed')}
+catch(e){toast(e.message||'Não foi possível publicar.')}$('send').disabled=false};
+async function profile(){const box=$('profile');
+if(!user)return box.replaceChildren(h('div',{className:'card center'},h('img',{src:'logo.svg',className:'biglogo',alt:''}),h('h2',{textContent:'O teu perfil'}),h('p',{className:'muted',textContent:'Entra para publicar, reunir e guardar o teu histórico.'}),btn('login','Entrar com o Google',login,'wide')));
+const u=user,[me,mine,act]=await Promise.all([F.getDoc(F.doc(db,'users',u.uid)),F.getDocs(F.query(F.collection(db,'posts'),F.where('uid','==',u.uid))),F.getDocs(F.query(F.collection(db,'activity'),F.where('uid','==',u.uid)))]);
+const own=mine.docs.map(d=>({id:d.id,...d.data()})),photos=own.flatMap(p=>p.photos||[]),content=h('div');
+const views={Publicações:()=>own.length?own.map(card):empty('Ainda não publicaste.'),
+Fotos:()=>photos.length?gallery(photos):empty('Sem fotografias.'),
+Atividade:()=>act.size?h('div',{className:'card'},act.docs.map(d=>d.data()).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0)).slice(0,50).map(a=>h('div',{className:'row'},icon('history'),h('div',{},h('b',{textContent:a.type+' '+a.detail}),h('div',{className:'meta',textContent:when(a.at)}))))):empty('Sem registos.')};
+const tabs=h('div',{className:'chips'});const pick=n=>{tabs.replaceChildren(...Object.keys(views).map(k=>h('button',{textContent:k,className:k===n?'active':'',onclick:()=>pick(k)})));content.replaceChildren(...[views[n]()].flat())};
+const row=(i,t,f)=>h('button',{className:'setting',onclick:f},icon(i),t);
+box.replaceChildren(h('div',{className:'card profile'},h('div',{className:'cover'}),avatar(u.displayName,u.photoURL,'xl'),h('h2',{textContent:u.displayName}),h('div',{className:'meta',textContent:u.email}),h('p',{textContent:me.data()?.bio||'Disponível no VIBELY'}),
+h('div',{className:'stats'},[[own.length,'publicações'],[own.reduce((a,p)=>a+p.likedBy.length,0),'apoios'],[photos.length,'fotos']].map(([n,l])=>h('div',{},h('div',{className:'n',textContent:n}),h('div',{className:'meta',textContent:l}))))),
+h('div',{className:'card'},row('edit','Editar o meu recado',async()=>{const bio=prompt('O teu recado',me.data()?.bio||'');if(bio!=null){await F.setDoc(F.doc(db,'users',u.uid),{bio:bio.slice(0,140)},{merge:true});profile()}}),
+row('share','Convidar amigos',()=>{const url=location.href.split('#')[0];navigator.share?navigator.share({title:'VIBELY',url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>toast('Link copiado.'))}),
+deferred?row('install_mobile','Instalar a app',()=>deferred.prompt()):null,row('logout','Terminar sessão',logout)),tabs,content);pick('Publicações')}
+function tab(n){if(n==='publish'&&!need())return;videos=n==='videos';const s=videos?'feed':n;
+['feed','publish','profile'].forEach(x=>$(x).hidden=x!==s);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===n));
+if(n==='profile')profile().catch(()=>toast('Não foi possível abrir o perfil.'));else render()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+let stop;onUser(u=>{$('who').replaceChildren(u?h('button',{className:'plain',ariaLabel:'Perfil',onclick:()=>tab('profile')},avatar(u.displayName,u.photoURL)):btn('login','Entrar',login));
+$('me').replaceChildren(u?h('div',{className:'who'},avatar(u.displayName,u.photoURL),h('b',{textContent:u.displayName})):'');
+if(!u&&!$('publish').hidden)tab('feed');if(!$('profile').hidden)profile();render()});
+if(ready)stop=F.onSnapshot(F.query(F.collection(db,'posts'),F.orderBy('at','desc'),F.limit(50)),s=>{posts=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>toast('Não foi possível carregar.'));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>

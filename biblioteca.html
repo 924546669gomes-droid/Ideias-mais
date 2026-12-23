@@ -1,27 +1,29 @@
 <!doctype html>
-<html lang="pt">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VIBELY · Biblioteca</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add_circle,arrow_back,call_end,cameraswitch,chat_bubble,chevron_left,chevron_right,close,delete,download,favorite,grid_view,home,install_mobile,library_books,lock,mic,mic_off,person,person_add,play_circle,record_voice_over,school,send,sensors,share,splitscreen,video_call,videocam,videocam_off,volume_up&display=block" rel="stylesheet"><link rel="stylesheet" href="vibely.css">
-</head>
-<body><main><a href="./index.html"><span class="ms" aria-hidden="true">arrow_back</span> Voltar</a><div class="head"><span class="ms" aria-hidden="true">library_books</span><div><h1>Biblioteca</h1><p>Materiais gratuitos para aprender.</p></div></div>
-<div id="list"></div>
-<details class="card"><summary><span class="ms" aria-hidden="true">add_circle</span> Juntar um material</summary><select id="area"><option>Educação</option><option>Tecnologia</option><option>Negócios</option><option>Comunidade</option></select><input id="title" maxlength="80" placeholder="Título"><input id="url" type="url" placeholder="Link (https://...)"><button id="add"><span class="ms" aria-hidden="true">add_circle</span> Guardar</button><p id="msg" role="status"></p></details></main>
-<script>
-const $=id=>document.getElementById(id);
-function load(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return []}}
-function el(t,x,c){const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
-function btn(t,f){const b=el('button',t);b.onclick=f;return b}
-function trash(f){const b=btn('',f);b.className='danger';b.ariaLabel='Apagar';b.append(el('span','delete','ms'));return b}
-const AREAS=['Educação','Tecnologia','Negócios','Comunidade'];
-const K='ideiamais_biblioteca',BASE={"Educação": [["Khan Academy: aulas e exercícios", "https://pt.khanacademy.org/"], ["Wikilivros: livros livres", "https://pt.wikibooks.org/"], ["Portal Domínio Público: obras livres", "http://www.dominiopublico.gov.br/"]], "Tecnologia": [["freeCodeCamp: programação", "https://www.freecodecamp.org/portuguese/"], ["MDN: criação de sites", "https://developer.mozilla.org/pt-BR/"]], "Negócios": [["Sebrae: cursos para negócios", "https://sebrae.com.br/"], ["Escola Virtual: cursos gratuitos", "https://www.escolavirtual.gov.br/"]], "Comunidade": [["ONU: Objetivos de Desenvolvimento Sustentável", "https://brasil.un.org/pt-br/sdgs"], ["Wikiversidade: estudar em conjunto", "https://pt.wikiversity.org/"]]};
-function render(){const d=load(K);$('list').replaceChildren(...AREAS.map(area=>{const c=el('div',null,'card'),u=el('div');c.append(el('h2',area),u);
-const item=(t,url)=>{const li=el('div',null,'row'),a=el('a',t);li.append(el('span','library_books','ms'));a.href=url;a.target='_blank';a.rel='noopener';li.append(a);u.append(li);return li};
-BASE[area].forEach(x=>item(...x));
-d.forEach((m,i)=>{if(m.area===area)item(m.title,m.url).append(trash(()=>{d.splice(i,1);localStorage.setItem(K,JSON.stringify(d));render()}))});return c}))}
-$('add').onclick=()=>{const area=$('area').value,title=$('title').value.trim(),url=$('url').value.trim();
-if(!title||!/^https:\/\//i.test(url))return $('msg').textContent='Escreve o título e um link que comece por https://';
-localStorage.setItem(K,JSON.stringify([...load(K),{area,title,url}]));$('title').value=$('url').value=$('msg').textContent='';render()};
-render();
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5b3df5">
+<title>VIBELY · Biblioteca</title><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add_circle,add_photo_alternate,arrow_back,call_end,cameraswitch,chat_bubble,chevron_left,chevron_right,close,delete,download,edit,favorite,grid_view,history,home,install_mobile,library_books,lock,login,logout,mic,mic_off,movie,person,person_add,photo_library,picture_as_pdf,play_circle,record_voice_over,school,send,sensors,share,splitscreen,upload_file,video_call,videocam,videocam_off,volume_up&display=block" rel="stylesheet"><link rel="stylesheet" href="vibely.css"></head><body>
+<header class="bar-top"><a class="back" href="./index.html" aria-label="Voltar"><span class="ms" aria-hidden="true">arrow_back</span></a><b>Biblioteca</b></header><main><div class="chips" id="kinds"></div><input id="q" type="search" placeholder="Pesquisar na biblioteca" aria-label="Pesquisar"><div class="chips" id="chips"></div><div id="list"></div><button id="add" class="wide"><span class="ms" aria-hidden="true">upload_file</span> Juntar material</button></main>
+<script src="config.js"></script>
+<script type="module">
+import {$,h,icon,btn,safe,toast,sheet,need,onUser,log,stamp,upload,pdf,user,db,F,ready} from './app.js';
+const AREAS=['Educação','Tecnologia','Negócios','Comunidade'];let kind='video',area='Todas',mine=[];
+const BASE=[['video','Tecnologia','Curso completo de HTML5 e CSS3, módulo 1','https://www.youtube.com/playlist?list=PLHz_AreHm4dkZ9-atkcmcBaMZdmLHft8n'],['video','Tecnologia','Começa aqui: HTML5 e CSS3','https://youtu.be/Ejkb_YpuHWs'],['video','Tecnologia','Instalar as ferramentas','https://youtu.be/UForX7ehChM'],
+['pdf','Educação','Guia: estudar melhor','./docs/estudar-melhor.pdf'],['pdf','Negócios','Guia: começar um pequeno negócio','./docs/pequeno-negocio.pdf'],['pdf','Comunidade','Guia: criar um projeto comunitário','./docs/projeto-comunitario.pdf'],['pdf','Tecnologia','Guia: primeiros passos na programação','./docs/programacao.pdf']].map(([kind,area,title,url])=>({kind,area,title,url}));
+function chips(box,list,get,set){box.replaceChildren(...list.map(([v,t])=>h('button',{textContent:t,className:get()===v?'active':'',onclick:()=>{set(v);chips(box,list,get,set);render()}})))}
+chips($('kinds'),[['video','Vídeos'],['pdf','PDF']],()=>kind,v=>kind=v);chips($('chips'),['Todas',...AREAS].map(a=>[a,a]),()=>area,v=>area=v);
+function player(m){const list=m.url.match(/[?&]list=([\w-]+)/),id=m.url.match(/(?:youtu\.be\/|[?&]v=)([\w-]{11})/);
+if(list||id)return h('iframe',{className:'video',loading:'lazy',allowFullscreen:true,title:m.title,src:'https://www.youtube-nocookie.com/embed/'+(list?'videoseries?list='+list[1]:id[1])});
+return h('video',{className:'video',controls:true,preload:'metadata',src:safe(m.url)})}
+function render(){const q=$('q').value.toLowerCase(),list=[...mine,...BASE].filter(m=>m.kind===kind&&(area==='Todas'||m.area===area)&&m.title.toLowerCase().includes(q));
+$('list').replaceChildren(...list.map(m=>h('div',{className:'card'},m.kind==='video'?player(m):null,h('div',{className:'row'},icon(m.kind==='pdf'?'picture_as_pdf':'movie'),h('div',{className:'grow'},h('b',{textContent:m.title}),h('div',{className:'meta',textContent:m.area+(m.name?', enviado por '+m.name:'')})),
+m.kind==='pdf'?btn('play_circle','Ver',()=>pdf(m.url,m.title)):null,
+m.id&&user?.uid===m.uid?btn('delete','',()=>{if(confirm('Apagar este material?'))F.deleteDoc(F.doc(db,'library',m.id)).then(()=>log('apagou',m.title))},'danger'):null))));
+if(!list.length)$('list').append(h('div',{className:'empty',textContent:'Nada encontrado.'}))}
+$('q').oninput=render;
+$('add').onclick=()=>{if(!need())return;const title=h('input',{maxLength:80,placeholder:'Título'}),sel=h('select',{},AREAS.map(a=>h('option',{textContent:a}))),link=h('input',{type:'url',placeholder:'Link do YouTube (ou escolhe um ficheiro)'}),file=h('input',{type:'file',accept:'application/pdf,video/*'});
+const go=btn('upload_file','Guardar',async()=>{const f=file.files[0],t=title.value.trim(),l=link.value.trim();
+if(!t||(!f&&!/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(l)))return toast('Escreve o título e junta um ficheiro ou link do YouTube.');
+go.disabled=true;toast('A enviar…');try{const url=f?await upload(f):l;await F.addDoc(F.collection(db,'library'),{...stamp(),title:t,area:sel.value,url,kind:f?.type==='application/pdf'?'pdf':'video'});log('juntou',t);d.close();toast('Guardado.')}catch(e){go.disabled=false;toast(e.message)}},'wide');
+const d=sheet(h('h2',{textContent:'Juntar material'}),title,sel,link,file,go)};
+onUser(render);
+if(ready)F.onSnapshot(F.query(F.collection(db,'library'),F.orderBy('at','desc'),F.limit(100)),s=>{mine=s.docs.map(d=>({id:d.id,...d.data()}));render()});
 </script></body></html>
