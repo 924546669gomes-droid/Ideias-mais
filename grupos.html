@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IDEIA+ · Grupos escolares</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f3f6fb;font:15px system-ui,sans-serif}
+main{max-width:700px;margin:auto;padding:16px}a{color:#57d6b2}
+.card{background:#121d30;border:1px solid #2a3a55;border-radius:14px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere}
+input,select{width:100%;padding:12px;margin-bottom:8px;border-radius:10px;border:1px solid #2a3a55;background:#0b1628;color:inherit;font:inherit}
+button{border:0;border-radius:9px;padding:10px 12px;margin:4px 4px 0 0;font:inherit;font-weight:700;background:#57d6b2;color:#06231d}
+li{margin:10px 0}
+</style>
+</head>
+<body><main><a href="./index.html">← Voltar</a><h1>Grupos escolares</h1>
+<div class="card"><input id="name" maxlength="50" placeholder="Nome do grupo (ex.: Matemática 10.ª)"><input id="school" maxlength="60" placeholder="Escola"><input id="link" type="url" placeholder="Link do WhatsApp ou da reunião (opcional)"><button id="add">Criar grupo</button><p id="msg" role="status"></p></div>
+<div id="list"></div></main>
+<script>
+const $=id=>document.getElementById(id);
+function load(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return []}}
+function el(t,x,c){const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+function btn(t,f){const b=el('button',t);b.onclick=f;return b}
+const AREAS=['Educação','Tecnologia','Negócios','Comunidade'];
+const K='ideiamais_grupos';
+function render(){const d=load(K);$('list').replaceChildren(...d.map((g,i)=>{const c=el('div',null,'card');c.append(el('b',g.name),el('p',g.school));
+if(g.link){const a=el('a','Entrar no grupo');a.href=g.link;a.target='_blank';a.rel='noopener';c.append(a,el('br'))}
+c.append(btn('Partilhar',async()=>{const text=`${g.name} · ${g.school} ${g.link}`;try{if(navigator.share)await navigator.share({text});else await navigator.clipboard.writeText(text)}catch(e){}}),btn('Apagar',()=>{if(confirm('Apagar este grupo?')){d.splice(i,1);localStorage.setItem(K,JSON.stringify(d));render()}}));return c}));
+if(!d.length)$('list').append(el('p','Ainda não há grupos.'))}
+$('add').onclick=()=>{const name=$('name').value.trim(),school=$('school').value.trim(),link=$('link').value.trim();
+if(!name||!school)return $('msg').textContent='Escreve o nome do grupo e a escola.';
+if(link&&!/^https:\/\//i.test(link))return $('msg').textContent='O link deve começar por https://';
+localStorage.setItem(K,JSON.stringify([{name,school,link},...load(K)]));$('name').value=$('school').value=$('link').value=$('msg').textContent='';render()};
+render();
+</script></body></html>
