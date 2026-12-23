@@ -43,7 +43,7 @@ const data=load(),q=$('q').value.toLowerCase();
 $('stats').replaceChildren(...[['Ideias',data.length],['Apoios',data.reduce((a,x)=>a+x.votes,0)],['Comentários',data.reduce((a,x)=>a+x.comments.length,0)]].map(([l,n])=>{const c=el('div',null,'card');c.append(el('div',n,'n'),el('div',l,'meta'));return c}));
 const list=data.filter(x=>JSON.stringify([x.title,x.author,x.problem,x.solution,x.comments]).toLowerCase().includes(q)).reverse();
 $('list').replaceChildren(...list.map(x=>{const c=el('div',null,'card');
-c.append(el('b',x.title),el('div',`${x.category} · ${x.author} · ${x.votes} apoio(s)`,'meta'),el('p','Problema: '+x.problem),el('p','Solução: '+x.solution),delButton('Apagar ideia','Apagar esta ideia?',d=>d.splice(d.findIndex(i=>i.id===x.id),1)));
+c.append(el('b',x.title),el('div',`${x.category} · ${x.author} · ${x.votes} apoio(s)`,'meta'),el('p','Problema: '+x.problem),el('p','Solução: '+x.solution),...(x.video?[el('p','Vídeo: https://youtu.be/'+x.video)]:[]),delButton('Apagar ideia','Apagar esta ideia?',d=>d.splice(d.findIndex(i=>i.id===x.id),1)));
 x.comments.forEach((m,n)=>{const r=el('div',null,'c');r.append(el('p',`${m.author}: ${m.text}`),delButton('Apagar comentário','Apagar este comentário?',d=>d.find(i=>i.id===x.id).comments.splice(n,1)));c.append(r)});
 return c}));
 if(!list.length)$('list').append(el('p','Sem dados para mostrar.','meta'))}
