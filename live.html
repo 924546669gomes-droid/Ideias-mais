@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IDEIA+ · Live</title>
+<style>
+body{margin:0;background:#000;color:#fff;font:16px system-ui,sans-serif}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+.top{position:fixed;top:0;left:0;right:0;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.top a{color:#fff;text-decoration:none;font-size:1.6rem}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:16px;display:grid;gap:8px;background:linear-gradient(transparent,#000c)}
+button{border:0;border-radius:10px;padding:15px;font:inherit;font-weight:800;color:#fff;background:#ffffff33}
+#start{background:#fe2c55}
+#msg{margin:0;text-align:center}
+</style>
+</head>
+<body>
+<video id="cam" autoplay playsinline muted></video>
+<div class="top"><a href="./index.html" aria-label="Fechar">✕</a><b>IDEIA+ LIVE</b><span></span></div>
+<div class="bottom">
+<p id="msg" role="status">A abrir a câmara…</p>
+<button id="flip">📷 Virar câmara</button>
+<button id="start">Iniciar uma LIVE</button>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let stream,facing='user';
+function stop(){if(stream)stream.getTracks().forEach(t=>t.stop())}
+async function camera(){
+stop();
+try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});$('cam').srcObject=stream;$('cam').style.transform=facing==='user'?'scaleX(-1)':'';$('msg').textContent='Prepara-te e toca em Iniciar.'}
+catch(e){$('msg').textContent='Não consegui abrir a câmara. Autoriza a câmara nas definições do navegador.'}}
+$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';camera()};
+$('start').onclick=()=>{stop();location.href='https://meet.jit.si/IDEIAmais-'+Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join('')};
+addEventListener('pageshow',camera);
+addEventListener('pagehide',stop);
+</script>
+</body>
+</html>
