@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.vibely.app",
+    "sha256_cert_fingerprints": ["07:AD:EC:92:10:0E:87:FC:0B:5C:D2:EC:5B:F5:6B:9C:74:D6:91:35:74:2A:D9:A6:5B:D6:10:30:42:D5:63:1A"]
+  }
+}]
