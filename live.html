@@ -12,7 +12,7 @@ video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
 button{border:0;border-radius:10px;padding:15px;font:inherit;font-weight:800;color:#fff;background:#ffffff33}
 #start{background:#fe2c55}
 #msg{margin:0;text-align:center}
-body{background:#000;color:#fff}.top{max-width:none;position:fixed;inset:0 0 auto;padding:16px;justify-content:space-between;z-index:2}.top a{color:#fff}.bottom{justify-items:center}button{margin:0}#start{background:var(--pink)}
+body{background:#000;color:#fff}.top{max-width:none;position:fixed;inset:0 0 auto;padding:16px;justify-content:space-between;z-index:2}.top a{color:#fff}.bottom{justify-items:center}button{margin:0}#start{background:var(--pink)}.row2{display:flex;justify-content:center;gap:10px}.row2 button{min-width:64px;padding:13px 15px}.row2 button.on{background:var(--pink)}#chat{justify-self:stretch;display:grid;gap:8px}#list{max-height:32vh;overflow-y:auto;text-align:left}#list p{margin:4px 0;background:#0008;border-radius:14px;padding:6px 12px;width:fit-content;max-width:90%;overflow-wrap:anywhere}#form{display:flex;gap:8px}#form input{margin:0;flex:1;min-width:0;border-radius:30px}
 </style>
 </head>
 <body>
@@ -22,16 +22,29 @@ body{background:#000;color:#fff}.top{max-width:none;position:fixed;inset:0 0 aut
 <p id="msg" role="status">A abrir a câmara…</p>
 <button id="flip"><span class="ms" aria-hidden="true">cameraswitch</span> Virar câmara</button>
 <button id="start">Iniciar uma LIVE</button>
-<button id="share" hidden><span class="ms" aria-hidden="true">share</span> Enviar link da live</button>
+<div id="chat" hidden><div id="list"></div><div id="form"><input id="text" maxlength="200" placeholder="Escreve um comentário" aria-label="Comentário"><button id="send" aria-label="Enviar"><span class="ms" aria-hidden="true">send</span></button></div></div>
+<div class="row2" id="actions" hidden><button id="like" aria-label="Curtir"><span class="ms" aria-hidden="true">favorite</span> <b id="likes">0</b></button><button id="comments" aria-label="Comentários"><span class="ms" aria-hidden="true">chat_bubble</span> <b id="total">0</b></button><button id="share" aria-label="Partilhar"><span class="ms" aria-hidden="true">share</span></button></div>
 <button id="sound" hidden><span class="ms" aria-hidden="true">volume_up</span> Ligar o som</button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="config.js"></script>
 <script type="module">
-import {need,log} from './app.js';
+import {need,log,user} from './app.js';
 const $=id=>document.getElementById(id),say=m=>$('msg').textContent=m;
 const room=location.hash.slice(1),calls=new Map();
-let stream,peer,facing='user',live=false;
+let stream,peer,facing='user',live=false,conn,liked=false,total=0;
+const fans=new Set(),history=[],links=new Set();
+function addComment(m){const p=document.createElement('p'),b=document.createElement('b');b.textContent=m.name+': ';p.append(b,m.text);$('list').append(p);if($('list').children.length>100)$('list').firstChild.remove();$('total').textContent=++total;$('list').scrollTop=$('list').scrollHeight}
+const broadcast=m=>links.forEach(c=>c.open&&c.send(m));
+function likes(){$('likes').textContent=fans.size;broadcast({likes:fans.size})}
+function receive(id,d){if(!d)return;if(typeof d.like==='boolean'){d.like?fans.add(id):fans.delete(id);likes()}
+if(typeof d.text==='string'&&d.text.trim()){const m={name:String(d.name||'Convidado').slice(0,40),text:d.text.slice(0,200)};history.push(m);if(history.length>50)history.shift();addComment(m);broadcast({comment:m})}}
+function submit(d){if(room){if(!conn?.open)return false;conn.send(d)}else receive('host',d);return true}
+$('like').onclick=()=>{if(!need())return;if(!submit({like:!liked}))return;liked=!liked;$('like').classList.toggle('on',liked)};
+$('comments').onclick=()=>{$('chat').hidden=!$('chat').hidden};
+function comment(){const text=$('text').value.trim();if(!text||!need())return;if(submit({text,name:user?.displayName||need().displayName}))$('text').value=''}
+$('send').onclick=comment;$('text').onkeydown=e=>{if(e.key==='Enter')comment()};
+function sharing(id){$('actions').hidden=false;$('share').onclick=async()=>{const url=location.href.split('#')[0]+'#'+id;try{if(navigator.share)await navigator.share({title:'Live no VIBELY',url});else{await navigator.clipboard.writeText(url);say('Link copiado.')}}catch(e){}}}
 function stop(){if(stream)stream.getTracks().forEach(t=>t.stop())}
 function count(){say('EM DIRETO · '+calls.size+' a assistir')}
 async function media(){return navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true})}
@@ -44,10 +57,10 @@ if(!stream||peer||!need())return;
 if(!window.Peer)return say('Sem ligação ao serviço de live. Verifica a internet.');
 const id='ideiamais-'+Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join('');
 say('A iniciar…');peer=new Peer(id);
-peer.on('open',()=>{log('fez uma live',new Date().toLocaleString('pt'));live=true;$('start').textContent='Terminar LIVE';$('share').hidden=false;count()});
-peer.on('connection',c=>c.on('open',()=>{const call=peer.call(c.peer,stream);calls.set(c.peer,call);count();c.on('close',()=>{call.close();calls.delete(c.peer);count()})}));
+peer.on('open',()=>{log('fez uma live',new Date().toLocaleString('pt'));live=true;$('start').textContent='Terminar LIVE';sharing(id);count()});
+peer.on('connection',c=>c.on('open',()=>{const call=peer.call(c.peer,stream);calls.set(c.peer,call);links.add(c);count();c.send({likes:fans.size});history.forEach(m=>c.send({comment:m}));c.on('data',d=>receive(c.peer,d));c.on('close',()=>{call.close();calls.delete(c.peer);links.delete(c);fans.delete(c.peer);likes();count()})}));
 peer.on('error',()=>say('Falha na ligação. Termina e tenta de novo.'));
-$('share').onclick=async()=>{const url=location.href.split('#')[0]+'#'+id;try{if(navigator.share)await navigator.share({title:'Live no VIBELY',url});else{await navigator.clipboard.writeText(url);say('Link copiado.')}}catch(e){}};
+
 }
 function end(){stop();if(peer)peer.destroy();location.href='./index.html'}
 function watch(){
@@ -55,7 +68,7 @@ $('flip').hidden=$('start').hidden=true;$('cam').muted=true;
 if(!window.Peer)return say('Sem ligação ao serviço de live. Verifica a internet.');
 say('A entrar na live…');peer=new Peer();
 const off=()=>say('A live terminou ou não está disponível.');
-peer.on('open',()=>{const c=peer.connect(room);c.on('close',off)});
+peer.on('open',()=>{conn=peer.connect(room);conn.on('close',off);conn.on('open',()=>sharing(room));conn.on('data',d=>{if(typeof d.likes==='number')$('likes').textContent=d.likes;if(d.comment)addComment(d.comment)})});
 peer.on('call',call=>{call.answer();call.on('stream',s=>{$('cam').srcObject=s;$('cam').play().catch(()=>{});$('sound').hidden=false;say('EM DIRETO')});call.on('close',off)});
 peer.on('error',off);
 $('sound').onclick=()=>{$('cam').muted=false;$('cam').play();$('sound').hidden=true};
