@@ -15,12 +15,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
       - name: Preparar o projeto Android
-        env:
-          KEY: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          test -n "$KEY" || { echo "::error::Falta o segredo KEYSTORE_BASE64"; exit 1; }
+          test -f vibely.p12 || { echo "::error::Falta o ficheiro vibely.p12"; exit 1; }
           mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values
-          echo "$KEY" | base64 -d > android/app/vibely.p12
+          cp vibely.p12 android/app/vibely.p12
           cp icon-512.png android/app/src/main/res/drawable/ic_launcher.png
           cd android
           cat > settings.gradle <<'EOF'
