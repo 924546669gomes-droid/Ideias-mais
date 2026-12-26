@@ -76,3 +76,4 @@ button.book>span:last-child{flex:1;min-width:0}.book b{display:inline;text-decor
 .bigcover{display:grid;place-items:center;width:150px;aspect-ratio:2/3;object-fit:cover;margin:8px auto;border-radius:8px 16px 16px 8px}
 dialog.full-read{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding:10px}.full-read .reader{height:calc(100dvh - 110px)}
 button.book>.ler{flex:none;align-self:center;background:var(--pri);color:#fff;padding:7px 16px;border-radius:30px;font-weight:600}
+button.book>span.ler:last-child{flex:0 0 auto;min-width:max-content;white-space:nowrap}button.book>span:nth-child(2){flex:1;min-width:0}
