@@ -55,7 +55,8 @@ pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='connec
 function setState(k,s){states.set(k,s);paint(k)}
 function tell(){if(!peer)return;const m={state:[peer.id,{...me}]};
 if(room)host?.open&&host.send(m);else{setState(...m.state);guests.forEach(g=>g.send(m))}}
-function joined(){$('go').hidden=true;log(room?'entrou numa reunião':'criou uma reunião',new Date().toLocaleString('pt'));$('share').hidden=false;say('Toca numa pessoa para a ver em grande.')}
+let t0;
+function joined(){t0=Date.now();$('go').hidden=true;log(room?'entrou numa reunião':'criou uma reunião',new Date().toLocaleString('pt'));$('share').hidden=false;say('Toca numa pessoa para a ver em grande.')}
 function start(){
 if(!need())return;
 if(!window.Peer)return say('Sem ligação ao serviço. Verifica a internet.');
@@ -76,7 +77,7 @@ if(guests.size>=MAX){c.send({full:true});return}
 c.send({peers:[...guests.keys()]});states.forEach((s,k)=>c.send({state:[k,s]}));guests.set(c.peer,c);
 c.on('data',d=>{if(!d.state)return;const s=d.state[1];setState(c.peer,s);guests.forEach(g=>g!==c&&g.send({state:[c.peer,s]}))});
 c.on('close',()=>{guests.delete(c.peer);drop(c.peer);guests.forEach(g=>g.send({left:c.peer}))})}))}
-function end(){if(peer)log('saiu da reunião',new Date().toLocaleString('pt'));peer?.destroy();stream?.getTracks().forEach(t=>t.stop())}
+function end(){if(peer)log('saiu da reunião',new Date().toLocaleString('pt')+(t0?', duração: '+Math.round((Date.now()-t0)/60000)+' min':''));peer?.destroy();stream?.getTracks().forEach(t=>t.stop())}
 $('go').onclick=start;$('leave').onclick=()=>{end();location.href='./index.html'};
 function toggle(key,kind,on,off){$(key).onclick=()=>{const t=stream?.getTracks().find(t=>t.kind===kind);if(!t)return;t.enabled=me[key]=!t.enabled;
 $(key).firstChild.textContent=t.enabled?on:off;$(key).classList.toggle('off',!t.enabled);paint('me');tell()}}

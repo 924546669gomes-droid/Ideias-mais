@@ -6,7 +6,7 @@
 <input id="search" type="search" placeholder="Pesquisar" aria-label="Pesquisar"><div class="chips" id="chips"></div><div id="posts"></div></section>
 <section id="publish" hidden><div class="card"><h2>Nova publicação</h2><div id="me"></div><textarea id="text" maxlength="1000" placeholder="Descreve a tua ideia"></textarea><div class="chips" id="cats"></div>
 <div id="prev" class="previews"></div><div class="attach"><label><span class="ms" aria-hidden="true">add_photo_alternate</span> Fotos<input id="photos" type="file" accept="image/*" multiple hidden></label><label><span class="ms" aria-hidden="true">picture_as_pdf</span> PDF<input id="doc" type="file" accept="application/pdf" hidden></label></div>
-<input id="video" type="url" placeholder="Link do YouTube (opcional)"><button id="send" class="wide"><span class="ms" aria-hidden="true">send</span> Publicar</button></div></section>
+<details><summary>Juntar vídeo do YouTube</summary><input id="video" type="url" placeholder="Cola o link"></details><button id="send" class="wide"><span class="ms" aria-hidden="true">send</span> Publicar</button></div></section>
 <section id="profile" hidden></section></main>
 <nav class="dock"><button class="active" data-tab="feed"><span class="ms" aria-hidden="true">home</span>Explorar</button><button data-tab="videos"><span class="ms" aria-hidden="true">play_circle</span>Vídeos</button><button data-tab="publish"><span class="ms" aria-hidden="true">add_circle</span>Publicar</button><button data-tab="profile"><span class="ms" aria-hidden="true">person</span>Eu</button></nav>
 <script src="config.js"></script>

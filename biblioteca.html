@@ -4,7 +4,7 @@
 <header class="bar-top"><a class="back" href="./index.html" aria-label="Voltar"><span class="ms" aria-hidden="true">arrow_back</span></a><b>Biblioteca</b></header><main><div class="chips" id="kinds"></div><input id="q" type="search" placeholder="Pesquisar na biblioteca" aria-label="Pesquisar"><div class="chips" id="chips"></div><div id="list"></div><button id="add" class="wide"><span class="ms" aria-hidden="true">upload_file</span> Juntar material</button></main>
 <script src="config.js"></script>
 <script type="module">
-import {$,h,icon,btn,safe,toast,sheet,need,onUser,log,stamp,upload,pdf,user,db,F,ready} from './app.js';
+import {$,h,icon,btn,safe,toast,sheet,need,onUser,log,stamp,upload,pdf,cover,user,db,F,ready} from './app.js';
 const AREAS=['Educação','Tecnologia','Negócios','Comunidade'];let kind='video',area='Todas',mine=[];
 const BASE=[['video','Tecnologia','Curso completo de HTML5 e CSS3, módulo 1','https://www.youtube.com/playlist?list=PLHz_AreHm4dkZ9-atkcmcBaMZdmLHft8n'],['video','Tecnologia','Começa aqui: HTML5 e CSS3','https://youtu.be/Ejkb_YpuHWs'],['video','Tecnologia','Instalar as ferramentas','https://youtu.be/UForX7ehChM'],
 ['pdf','Educação','Guia: estudar melhor','./docs/estudar-melhor.pdf'],['pdf','Negócios','Guia: começar um pequeno negócio','./docs/pequeno-negocio.pdf'],['pdf','Comunidade','Guia: criar um projeto comunitário','./docs/projeto-comunitario.pdf'],['pdf','Tecnologia','Guia: primeiros passos na programação','./docs/programacao.pdf']].map(([kind,area,title,url])=>({kind,area,title,url}));
@@ -14,7 +14,7 @@ function player(m){const list=m.url.match(/[?&]list=([\w-]+)/),id=m.url.match(/(
 if(list||id)return h('iframe',{className:'video',loading:'lazy',allowFullscreen:true,title:m.title,src:'https://www.youtube-nocookie.com/embed/'+(list?'videoseries?list='+list[1]:id[1])});
 return h('video',{className:'video',controls:true,preload:'metadata',src:safe(m.url)})}
 function render(){const q=$('q').value.toLowerCase(),list=[...mine,...BASE].filter(m=>m.kind===kind&&(area==='Todas'||m.area===area)&&m.title.toLowerCase().includes(q));
-$('list').replaceChildren(...list.map(m=>h('div',{className:'card'},m.kind==='video'?player(m):null,h('div',{className:'row'},icon(m.kind==='pdf'?'picture_as_pdf':'movie'),h('div',{className:'grow'},h('b',{textContent:m.title}),h('div',{className:'meta',textContent:m.area+(m.name?', enviado por '+m.name:'')})),
+$('list').replaceChildren(...list.map(m=>h('div',{className:'card'},m.kind==='video'?player(m):cover(m.url,m.title),h('div',{className:'row'},icon(m.kind==='pdf'?'picture_as_pdf':'movie'),h('div',{className:'grow'},h('b',{textContent:m.title}),h('div',{className:'meta',textContent:m.area+(m.name?', enviado por '+m.name:'')})),
 m.kind==='pdf'?btn('play_circle','Ver',()=>pdf(m.url,m.title)):null,
 m.id&&user?.uid===m.uid?btn('delete','',()=>{if(confirm('Apagar este material?'))F.deleteDoc(F.doc(db,'library',m.id)).then(()=>log('apagou',m.title))},'danger'):null))));
 if(!list.length)$('list').append(h('div',{className:'empty',textContent:'Nada encontrado.'}))}

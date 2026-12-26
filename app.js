@@ -10,9 +10,7 @@ export function toast(m){document.querySelector('#toast')?.remove();const t=h('d
 export function avatar(name,photo,cls=''){return photo?h('img',{className:'avatar '+cls,src:safe(photo),alt:'',referrerPolicy:'no-referrer'}):h('span',{className:'avatar '+cls,textContent:(name||'?')[0].toUpperCase()})}
 export function sheet(...kids){const d=h('dialog',{},btn('close','',()=>d.close(),'x'),...kids);d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
 export async function login(){if(!ready)return toast('O Firebase ainda não está configurado (ver GUIA.md).');
-try{await A.signInWithPopup(auth,new A.GoogleAuthProvider())}catch(e){const c=e.code||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
-const why={'auth/unauthorized-domain':'Falta autorizar o domínio '+location.hostname+' no Firebase.','auth/popup-blocked':'O navegador bloqueou a janela do Google. Abre o site no Chrome.','auth/operation-not-supported-in-this-environment':'Este navegador não permite entrar. Abre o site no Chrome.','auth/network-request-failed':'Verifica a tua internet.'}[c]||'Abre o site no Chrome e tenta de novo.';
-sheet(h('h2',{textContent:'Não foi possível entrar'}),h('p',{textContent:why}),h('p',{className:'meta',textContent:'Código: '+(c||e.message)}),btn('login','Tentar de novo',login,'wide'))}}
+try{await A.signInWithPopup(auth,new A.GoogleAuthProvider())}catch(e){toast('Não foi possível entrar. Tenta novamente.')}}
 export const logout=()=>A.signOut(auth);
 export function need(){if(user)return user;const d=sheet(h('img',{src:'./logo.svg',className:'biglogo',alt:''}),h('h2',{textContent:'Entra para continuar'}),h('p',{className:'muted',textContent:'Usa a tua conta Google para participar.'}),btn('login','Entrar com o Google',()=>{d.close();login()},'wide'));return null}
 export const onUser=f=>{subs.push(f);f(user)};
@@ -26,6 +24,10 @@ if(!r.ok)throw Error('O envio falhou: '+file.name);return (await r.json()).secur
 export const thumb=(u,w=600)=>safe(u).replace('/upload/',`/upload/c_limit,w_${w},q_auto,f_auto/`);
 export function gallery(urls){const n=urls.length,all=()=>sheet(...urls.map(u=>h('img',{src:thumb(u,1200),className:'full',alt:'Fotografia'})));
 return h('div',{className:'gallery g'+Math.min(n,3)},urls.slice(0,3).map((u,i)=>h('button',{type:'button',onclick:all,ariaLabel:'Ver fotografias'},h('img',{src:thumb(u),alt:'',loading:'lazy'}),i===2&&n>3?h('b',{textContent:'+'+(n-3)+' mais'}):null)))}
+const covers=new Map();
+export function cover(url,title){let b=covers.get(url);if(b)return b;b=h('button',{type:'button',className:'pdfcover',ariaLabel:'Ver '+title,onclick:()=>pdf(url,title)},icon('picture_as_pdf'));covers.set(url,b);
+(async()=>{const P=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');P.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+const p=await(await P.getDocument({url:safe(url),isEvalSupported:false}).promise).getPage(1),v=p.getViewport({scale:1}),c=h('canvas',{width:v.width,height:v.height});await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;b.replaceChildren(c)})().catch(()=>{});return b}
 export async function pdf(url,title){const box=h('div',{},'A abrir o PDF…');sheet(h('h3',{textContent:title}),h('a',{href:safe(url),target:'_blank',rel:'noopener',textContent:'Abrir ou transferir'}),box);
 try{const P=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');P.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
 const doc=await P.getDocument({url:safe(url),isEvalSupported:false}).promise;box.textContent='';
