@@ -7,10 +7,8 @@
 import {$,h,icon,btn,safe,toast,sheet,need,onUser,log,stamp,upload,pdf,cover,user,db,F,ready} from './app.js';
 const AREAS=['Educação','Tecnologia','Negócios','Comunidade'];let kind='todos',mine=[];
 const TIPOS={todos:['Todos','apps'],livro:['Livros','menu_book'],dicionario:['Dicionários','translate'],revista:['Revistas','newspaper'],escolar:['Escolares','school'],oratoria:['Oratória','record_voice_over'],video:['Vídeos','movie'],guia:['Guias PDF','picture_as_pdf']};
-const WEB=[['livro','Project Gutenberg em português','https://www.gutenberg.org/browse/languages/pt'],['livro','Domínio Público','http://www.dominiopublico.gov.br'],['livro','Open Library','https://openlibrary.org'],['livro','Wikisource: textos e obras','https://pt.wikisource.org'],
-['dicionario','Dicionário Priberam','https://dicionario.priberam.org'],['dicionario','Dicio','https://www.dicio.com.br'],['dicionario','Wikcionário','https://pt.wiktionary.org'],['dicionario','Cambridge: inglês e português','https://dictionary.cambridge.org/pt/dicionario/ingles-portugues/'],
+const WEB=[['dicionario','Dicionário Priberam','https://dicionario.priberam.org'],['dicionario','Dicio','https://www.dicio.com.br'],['dicionario','Wikcionário','https://pt.wiktionary.org'],['dicionario','Cambridge: inglês e português','https://dictionary.cambridge.org/pt/dicionario/ingles-portugues/'],
 ['revista','Pesquisa FAPESP (ciência)','https://revistapesquisa.fapesp.br'],['revista','SciELO: artigos científicos','https://www.scielo.org'],
-['escolar','Khan Academy','https://pt.khanacademy.org'],['escolar','Wikilivros: manuais livres','https://pt.wikibooks.org'],['escolar','OpenStax (em inglês)','https://openstax.org'],
 ['oratoria','Livros sobre oratória','https://openlibrary.org/search?q=orat%C3%B3ria'],['oratoria','Aulas de oratória no YouTube','https://www.youtube.com/results?search_query=curso+de+orat%C3%B3ria']].map(([tipo,title,url])=>({tipo,title,url:url.replace('http:','https:'),kind:'site',area:'Gratuito'}));
 const tipoDe=m=>m.tipo||(m.kind==='video'?'video':'guia');
 const BASE=[['video','Tecnologia','Curso completo de HTML5 e CSS3, módulo 1','https://www.youtube.com/playlist?list=PLHz_AreHm4dkZ9-atkcmcBaMZdmLHft8n'],['video','Tecnologia','Começa aqui: HTML5 e CSS3','https://youtu.be/Ejkb_YpuHWs'],['video','Tecnologia','Instalar as ferramentas','https://youtu.be/UForX7ehChM'],
