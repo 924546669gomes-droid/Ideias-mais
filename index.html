@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5b3df5">
-<title>VIBELY</title><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add_circle,add_photo_alternate,arrow_back,call_end,cameraswitch,chat_bubble,chevron_left,chevron_right,close,delete,download,edit,favorite,grid_view,history,home,install_mobile,library_books,lock,login,logout,mic,mic_off,movie,person,person_add,photo_library,picture_as_pdf,play_circle,record_voice_over,school,send,sensors,share,splitscreen,upload_file,video_call,videocam,videocam_off,volume_up&display=block" rel="stylesheet"><link rel="stylesheet" href="vibely.css"></head><body>
+<title>VIBELY</title><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add_circle,add_photo_alternate,arrow_back,bookmark,call_end,cameraswitch,chat_bubble,chevron_left,chevron_right,close,delete,download,edit,favorite,grid_view,history,home,install_mobile,library_books,link,lock,login,logout,mic,mic_off,more_vert,movie,person,person_add,photo_library,picture_as_pdf,play_circle,record_voice_over,school,send,sensors,share,splitscreen,upload_file,video_call,videocam,videocam_off,volume_up&display=block" rel="stylesheet"><link rel="stylesheet" href="vibely.css"></head><body>
 <header class="top"><img src="logo.svg" alt="" width="40" height="40"><div class="logo">VIBELY</div><span id="who"></span></header><main>
 <section id="feed"><nav class="quick"><a href="./grupos.html"><span class="ms" aria-hidden="true">school</span>Grupos</a><a href="./biblioteca.html"><span class="ms" aria-hidden="true">library_books</span>Biblioteca</a><a href="./reuniao.html"><span class="ms" aria-hidden="true">video_call</span>Reunião</a><a href="./live.html"><span class="ms" aria-hidden="true">sensors</span>Live</a></nav>
 <input id="search" type="search" placeholder="Pesquisar" aria-label="Pesquisar"><div class="chips" id="chips"></div><div id="posts"></div></section>
@@ -17,22 +17,31 @@ const ytid=u=>(u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|live\/)([\w-]{11})/)||[])
 const when=t=>t?.toDate?t.toDate().toLocaleDateString('pt',{day:'numeric',month:'short'}):'agora';
 function chips(box,list,get,set){box.replaceChildren(...list.map(a=>h('button',{type:'button',textContent:a,className:get()===a?'active':'',onclick:()=>{set(a);chips(box,list,get,set)}})))}
 chips($('chips'),['Todas',...AREAS],()=>area,a=>{area=a;render()});chips($('cats'),AREAS,()=>cat,a=>cat=a);
+const alvo=new URLSearchParams(location.search).get('p');
+async function menu(p){const url=new URL('./index.html?p='+p.id,location.href).href;let saved=false;
+if(user)try{saved=(await F.getDoc(F.doc(db,'users',user.uid))).data()?.saved?.includes(p.id)}catch(e){}
+const item=(i,t,f,c='')=>btn(i,t,()=>{d.close();f()},'item '+c);
+const copy=()=>navigator.clipboard.writeText(url).then(()=>toast('Link copiado.')).catch(()=>toast('Não foi possível copiar.'));
+const d=sheet(h('h3',{textContent:'Opções'}),
+item('bookmark',saved?'Remover dos guardados':'Guardar',()=>{if(!need())return;F.setDoc(F.doc(db,'users',user.uid),{saved:(saved?F.arrayRemove:F.arrayUnion)(p.id)},{merge:true}).then(()=>{toast(saved?'Removido.':'Guardado.');if(!$('profile').hidden)profile()}).catch(()=>toast('Não foi possível guardar.'))}),
+item('send','Enviar link',()=>navigator.share?navigator.share({title:'VIBELY',text:p.text,url}).catch(()=>{}):copy()),
+item('link','Copiar link',copy),
+user?.uid===p.uid?item('delete','Apagar',()=>{if(confirm('Apagar esta publicação?'))F.deleteDoc(F.doc(db,'posts',p.id)).then(()=>log('apagou','publicação')).catch(()=>toast('Não foi possível apagar.'))},'del'):null);d.className='menu'}
 function card(p){const ref=()=>F.doc(db,'posts',p.id),box=h('div'),liked=user&&p.likedBy.includes(user.uid);
 async function comments(){const s=await F.getDocs(F.query(F.collection(ref(),'comments'),F.orderBy('at')));
 const input=h('input',{maxLength:300,placeholder:'Escreve um comentário'});
 box.replaceChildren(...s.docs.map(d=>d.data()).map(c=>h('div',{className:'who comment'},avatar(c.name,c.photo,'sm'),h('div',{},h('b',{textContent:c.name}),h('div',{textContent:c.text})))),
 h('div',{className:'send'},input,btn('send','',async()=>{const text=input.value.trim();if(!text||!need())return;
 try{const b=F.writeBatch(db);b.set(F.doc(F.collection(ref(),'comments')),{...stamp(),text});b.update(ref(),{comments:F.increment(1)});await b.commit();comments()}catch(e){toast('Não foi possível comentar.')}})))}
-return h('article',{className:'idea'},h('div',{className:'who'},avatar(p.name,p.photo),h('div',{},h('b',{textContent:p.name}),h('div',{className:'meta',textContent:when(p.at)})),h('span',{className:'category',textContent:p.category})),
+return h('article',{className:'idea'},h('div',{className:'who'},avatar(p.name,p.photo),h('div',{},h('b',{textContent:p.name}),h('div',{className:'meta',textContent:when(p.at)})),h('span',{className:'category',textContent:p.category}),btn('more_vert','',()=>menu(p),'dots')),
 h('p',{textContent:p.text}),p.photos?.length?gallery(p.photos):null,
 p.video&&/^[\w-]{11}$/.test(p.video)?h('iframe',{className:'video',src:'https://www.youtube-nocookie.com/embed/'+p.video,allowFullscreen:true,title:'Vídeo'}):null,
 p.pdf?btn('picture_as_pdf',p.pdf.name,()=>pdf(p.pdf.url,p.pdf.name),'secondary wide'):null,
 h('div',{className:'actions'},btn('favorite',String(p.likedBy.length),()=>{if(!need())return;F.updateDoc(ref(),{likedBy:(liked?F.arrayRemove:F.arrayUnion)(user.uid)}).catch(()=>toast('Falhou.'))},'secondary'+(liked?' on':'')),
 btn('chat_bubble',String(p.comments),comments,'secondary'),
-btn('share','',()=>{const d={text:p.text,url:location.href.split('#')[0]};navigator.share?navigator.share(d).catch(()=>{}):navigator.clipboard.writeText(d.text+' '+d.url).then(()=>toast('Copiado.'))},'secondary'),
-user?.uid===p.uid?btn('delete','',()=>{if(confirm('Apagar esta publicação?'))F.deleteDoc(ref()).then(()=>log('apagou','publicação'))},'danger'):null),box)}
+),box)}
 function empty(t){return h('div',{className:'empty',textContent:t})}
-function render(){const q=$('search').value.toLowerCase(),list=posts.filter(p=>(area==='Todas'||p.category===area)&&(!videos||p.video)&&(p.text+p.name).toLowerCase().includes(q));
+function render(){const q=$('search').value.toLowerCase(),list=posts.filter(p=>(area==='Todas'||p.category===area)&&(!videos||p.video)&&(p.text+p.name).toLowerCase().includes(q)).sort((a,b)=>(b.id===alvo)-(a.id===alvo));
 $('posts').replaceChildren(...(list.length?list.map(card):[empty(ready?'Ainda não há publicações aqui.':'Liga o Firebase para ver as publicações (GUIA.md).')]))}
 $('search').oninput=render;
 function previews(){const show=more?files:files.slice(0,3);
@@ -52,7 +61,9 @@ async function profile(){const box=$('profile');
 if(!user)return box.replaceChildren(h('div',{className:'card center'},h('img',{src:'logo.svg',className:'biglogo',alt:''}),h('h2',{textContent:'O teu perfil'}),h('p',{className:'muted',textContent:'Entra para publicar, reunir e guardar o teu histórico.'}),btn('login','Entrar com o Google',login,'wide')));
 const u=user,[me,mine,act]=await Promise.all([F.getDoc(F.doc(db,'users',u.uid)),F.getDocs(F.query(F.collection(db,'posts'),F.where('uid','==',u.uid))),F.getDocs(F.query(F.collection(db,'activity'),F.where('uid','==',u.uid)))]);
 const own=mine.docs.map(d=>({id:d.id,...d.data()})),photos=own.flatMap(p=>p.photos||[]),content=h('div');
-const views={Publicações:()=>own.length?own.map(card):empty('Ainda não publicaste.'),
+const saved=(await Promise.all((me.data()?.saved||[]).map(id=>F.getDoc(F.doc(db,'posts',id))))).filter(d=>d.exists()).map(d=>({id:d.id,...d.data()}));
+const views={Guardados:()=>saved.length?saved.map(card):empty('Ainda não guardaste nada.'),
+Publicações:()=>own.length?own.map(card):empty('Ainda não publicaste.'),
 Fotos:()=>photos.length?gallery(photos):empty('Sem fotografias.'),
 Atividade:()=>act.size?h('div',{className:'card'},act.docs.map(d=>d.data()).sort((a,b)=>(b.at?.seconds||0)-(a.at?.seconds||0)).slice(0,50).map(a=>h('div',{className:'row'},icon('history'),h('div',{},h('b',{textContent:a.type+' '+a.detail}),h('div',{className:'meta',textContent:when(a.at)}))))):empty('Sem registos.')};
 const tabs=h('div',{className:'chips'});const pick=n=>{tabs.replaceChildren(...Object.keys(views).map(k=>h('button',{textContent:k,className:k===n?'active':'',onclick:()=>pick(k)})));content.replaceChildren(...[views[n]()].flat())};

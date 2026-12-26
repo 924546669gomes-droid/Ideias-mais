@@ -57,3 +57,7 @@ dialog .x{position:sticky;top:0;float:right;padding:8px;margin:0;z-index:1}.full
 .setting+.setting{border-top:1px solid var(--line)!important;border-radius:0!important}
 .pdfcover{display:block;width:100%;height:190px;padding:0;margin:0 0 6px;border-radius:14px;overflow:hidden;background:var(--soft)}.pdfcover canvas{width:100%;display:block}
 summary{margin:4px}
+button.dots{background:none;color:var(--mut);margin:0;padding:8px;flex:none}
+dialog.menu{width:100%;max-width:520px;margin:auto auto 0;border-radius:28px 28px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));text-align:left}
+dialog button.item{display:flex;width:100%;justify-content:flex-start;gap:14px;margin:6px 0 0;padding:15px 18px;border-radius:18px;background:var(--bg);color:var(--ink)}
+dialog button.item .ms{color:var(--pri)}dialog button.item.del,dialog button.item.del .ms{background:#ffe5ec;color:#b3143f}
