@@ -61,3 +61,9 @@ button.dots{background:none;color:var(--mut);margin:0;padding:8px;flex:none}
 dialog.menu{width:100%;max-width:520px;margin:auto auto 0;border-radius:28px 28px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));text-align:left}
 dialog button.item{display:flex;width:100%;justify-content:flex-start;gap:14px;margin:6px 0 0;padding:15px 18px;border-radius:18px;background:var(--bg);color:var(--ink)}
 dialog button.item .ms{color:var(--pri)}dialog button.item.del,dialog button.item.del .ms{background:#ffe5ec;color:#b3143f}
+.shelves{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+button.shelf{flex-direction:column;gap:6px;margin:0;padding:14px 2px;border-radius:20px;font-size:.75rem;min-width:0}.shelf .ms{font-size:30px}.shelf.active{outline:3px solid var(--ink);outline-offset:1px}
+.s-todos{--c:#1c1442}.s-livro{--c:#5b3df5}.s-dicionario{--c:#0f766e}.s-revista{--c:#c2255c}.s-escolar{--c:#b45309}.s-oratoria{--c:#7e22ce}.s-video{--c:#c92a2a}.s-guia{--c:#1d4ed8}
+button.shelf,.thumbi{background:var(--c,#5b3df5);color:#fff}.thumbi{display:grid;place-items:center;width:48px;height:60px;flex:none;border-radius:6px 12px 12px 6px;box-shadow:inset 5px 0 #0003}
+a.open{display:inline-flex;align-items:center;gap:4px;flex:none;background:var(--soft);padding:8px 14px;border-radius:30px;text-decoration:none;font-weight:600}
+.filtros{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filtros select{min-width:0}
