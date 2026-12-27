@@ -6,7 +6,7 @@
 <script type="module">
 import {$,h,icon,btn,safe,toast,sheet,need,onUser,log,stamp,upload,pdf,cover,user,db,F,ready} from './app.js';
 const AREAS=['Educação','Tecnologia','Negócios','Comunidade'];let kind='todos',mine=[];
-const TIPOS={todos:['Todos','apps'],livro:['Livros','menu_book'],dicionario:['Dicionários','translate'],revista:['Revistas','newspaper'],escolar:['Escolares','school'],oratoria:['Oratória','record_voice_over'],video:['Vídeos','movie'],guia:['Guias PDF','picture_as_pdf']};
+const TIPOS={todos:['Todos','apps'],revista:['Revistas','newspaper'],video:['Vídeos','movie'],guia:['Guias PDF','picture_as_pdf']};
 const WEB=[['dicionario','Dicionário Priberam','https://dicionario.priberam.org'],['dicionario','Dicio','https://www.dicio.com.br'],['dicionario','Wikcionário','https://pt.wiktionary.org'],['dicionario','Cambridge: inglês e português','https://dictionary.cambridge.org/pt/dicionario/ingles-portugues/'],
 ['revista','Pesquisa FAPESP (ciência)','https://revistapesquisa.fapesp.br'],['revista','SciELO: artigos científicos','https://www.scielo.org'],
 ['oratoria','Livros sobre oratória','https://openlibrary.org/search?q=orat%C3%B3ria'],['oratoria','Aulas de oratória no YouTube','https://www.youtube.com/results?search_query=curso+de+orat%C3%B3ria']].map(([tipo,title,url])=>({tipo,title,url:url.replace('http:','https:'),kind:'site',area:'Gratuito'}));
@@ -45,7 +45,7 @@ shelves();
 function player(m){const list=m.url.match(/[?&]list=([\w-]+)/),id=m.url.match(/(?:youtu\.be\/|[?&]v=)([\w-]{11})/);
 if(list||id)return h('iframe',{className:'video',loading:'lazy',allowFullscreen:true,title:m.title,src:'https://www.youtube-nocookie.com/embed/'+(list?'videoseries?list='+list[1]:id[1])});
 return h('video',{className:'video',controls:true,preload:'metadata',src:safe(m.url)})}
-function render(){const esc=kind==='escolar',c=$('classe').value,dc=$('disc').value;$('escola').hidden=!esc;const q=$('q').value.toLowerCase(),list=[...mine,...BASE,...WEB].filter(m=>(kind==='todos'||tipoDe(m)===kind)&&(!esc||(!c||m.classe===c)&&(!dc||m.disciplina===dc)&&!(m.kind==='site'&&!m.id))&&!(kind==='livro'&&m.kind==='site'&&!m.id)&&m.title.toLowerCase().includes(q));
+function render(){const esc=kind==='escolar',c=$('classe').value,dc=$('disc').value;$('escola').hidden=!esc;const q=$('q').value.toLowerCase(),list=[...mine,...BASE,...WEB].filter(m=>TIPOS[tipoDe(m)]&&(kind==='todos'||tipoDe(m)===kind)&&(!esc||(!c||m.classe===c)&&(!dc||m.disciplina===dc)&&!(m.kind==='site'&&!m.id))&&!(kind==='livro'&&m.kind==='site'&&!m.id)&&m.title.toLowerCase().includes(q));
 $('list').replaceChildren(...list.map(m=>h('div',{className:'card'},m.kind==='video'?player(m):m.kind==='pdf'?cover(m.url,m.title):null,h('div',{className:'row'},h('span',{className:'thumbi s-'+tipoDe(m)},icon(TIPOS[tipoDe(m)]?.[1]||'menu_book')),h('div',{className:'grow'},h('b',{textContent:m.title}),h('div',{className:'meta',textContent:[m.classe,m.disciplina,m.area].filter(Boolean).join(', ')+(m.name?', enviado por '+m.name:'')})),
 m.kind==='pdf'?btn('play_circle','Ver',()=>pdf(m.url,m.title)):null,
 m.kind==='site'?h('a',{className:'open',href:safe(m.url),target:'_blank',rel:'noopener'},'Abrir ',icon('open_in_new')):null,
@@ -59,7 +59,7 @@ const cl=h('select',{ariaLabel:'Classe'},opts(CLASSES,'Classe (livro escolar)'))
 const go=btn('upload_file','Guardar',async()=>{const f=file.files[0],t=title.value.trim(),l=link.value.trim();
 if(!t||(!f&&!/^https:\/\//.test(l)))return toast('Escreve o título e junta um ficheiro ou um link https.');
 go.disabled=true;toast('A enviar…');try{const url=f?await upload(f):l;await F.addDoc(F.collection(db,'library'),{...stamp(),title:t,area:sel.value,url,tipo:tipo.value,classe:cl.value,disciplina:di.value,kind:f?(f.type==='application/pdf'?'pdf':'video'):/youtu\.?be/.test(l)?'video':'site'});log('juntou',t);d.close();toast('Guardado.')}catch(e){go.disabled=false;toast(e.message)}},'wide');
-const d=sheet(h('h2',{textContent:'Juntar material'}),title,tipo,cl,di,sel,link,file,go)};
+const d=sheet(h('h2',{textContent:'Juntar material'}),title,tipo,sel,link,file,go)};
 onUser(render);
 if(ready)F.onSnapshot(F.query(F.collection(db,'library'),F.orderBy('at','desc'),F.limit(100)),s=>{mine=s.docs.map(d=>({id:d.id,...d.data()}));render()});
 </script></body></html>
