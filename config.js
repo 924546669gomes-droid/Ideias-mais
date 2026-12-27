@@ -6,5 +6,6 @@ window.VIBELY = {
     storageBucket: "vibely-9f177.firebasestorage.app",
     messagingSenderId: "860081568620",
     appId: "1:860081568620:web:4d1784ee5ae14f13d61149"
-  }
+  },
+  cloudinary: { cloudName: "iup3vdwh", uploadPreset: "vibely" }
 };
