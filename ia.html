@@ -90,16 +90,16 @@ dialog label{display:block;margin-top:12px;font-size:.85rem}#saida{display:flex;
 .md .tab{overflow-x:auto}.md table{border-collapse:collapse}.md td,.md th{border:1px solid #3a3a40;padding:6px 10px;text-align:left}
 .msg img{display:block;max-width:100%;border-radius:14px}.msg a{color:#b9a8ff}.galeria{display:grid;grid-template-columns:1fr 1fr;gap:8px}.galeria img{width:100%;height:140px;object-fit:cover}
 .acoes{flex-wrap:wrap;align-items:center;margin-top:8px}.acoes .com{width:auto;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:18px;background:#222225;color:#eeedf2;font-size:.85rem}.acoes .com svg{width:18px;height:18px}
+.acoes .som{border-radius:50%;background:#222225;color:#eeedf2}.acoes .som.tocar{background:#1f6fff;animation:brilho 1s ease-in-out infinite alternate}
 </style>
 </head>
 <body>
 <header><button class="ic" id="ver" type="button" aria-label="Abrir menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h11"/></svg></button><b id="titulo"></b><button class="ic" id="temp" type="button" aria-label="Conversa temporária" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V10a7 7 0 0 1 14 0v11l-3.500-2-3.500 2-3.500-2zM9.5 10h.01M14.500 10h.01"/></svg></button><button class="ic" id="outra" type="button" aria-label="Nova conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4v16h16v-7M9 15l1-4 8-8 3 3-8 8z"/></svg></button><button class="ic" id="apagar" type="button" aria-label="Apagar conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></header>
-<div id="voz" hidden><div class="vtopo"><button type="button" class="ic" id="vmenu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h11"/></svg></button><button type="button" class="ic" id="vajustes" aria-label="Definições de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M13 8a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 16h3M11 16h9M7 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg></button></div><div id="ajustes" hidden><label>Idioma (ditar e ler)<select id="lingua"><option value="pt-PT">Português</option><option value="en-US">English</option><option value="es-ES">Español</option><option value="fr-FR">Français</option></select></label><label>Voz ao vivo<select id="voznome"><option>Kore</option><option>Puck</option><option>Aoede</option><option>Charon</option></select></label></div><div class="vmeio"><button type="button" id="bola" aria-label="Falar ou interromper"></button><h2 id="estado" aria-live="polite"></h2><div id="ondav" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="legenda"></p></div><input type="file" id="vfoto" accept="image/png,image/jpeg,image/webp" hidden><form id="vf"><div class="caixa"><button type="button" class="ic" id="vmais" aria-label="Enviar fotografia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input id="vt" placeholder="Perguntar à VIBELY AI" aria-label="Mensagem" autocomplete="off" enterkeyhint="send"></div><button type="button" class="ic" id="mudo" aria-label="Silenciar microfone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" class="ic" id="pausar" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button><button type="button" class="ic" id="sair" aria-label="Sair da voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form></div>
+<div id="voz" hidden><div class="vtopo"><button type="button" class="ic" id="vmenu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h11"/></svg></button><button type="button" class="ic" id="vajustes" aria-label="Definições de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M13 8a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 16h3M11 16h9M7 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg></button></div><div id="ajustes" hidden><label>Idioma (ditar e ler)<select id="lingua"><option value="pt-PT">Português</option><option value="en-US">English</option><option value="es-ES">Español</option><option value="fr-FR">Français</option></select></label><label>Voz<select id="voznome"><option>Kore</option><option>Puck</option><option>Aoede</option><option>Charon</option></select></label></div><div class="vmeio"><button type="button" id="bola" aria-label="Falar ou interromper"></button><h2 id="estado" aria-live="polite"></h2><div id="ondav" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="legenda"></p></div><input type="file" id="vfoto" accept="image/png,image/jpeg,image/webp" hidden><form id="vf"><div class="caixa"><button type="button" class="ic" id="vmais" aria-label="Enviar fotografia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input id="vt" placeholder="Perguntar à VIBELY AI" aria-label="Mensagem" autocomplete="off" enterkeyhint="send"></div><button type="button" class="ic" id="mudo" aria-label="Silenciar microfone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" class="ic" id="pausar" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button><button type="button" class="ic" id="sair" aria-label="Sair da voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form></div>
 <dialog id="estudio" aria-label="Criar imagem"><button type="button" id="fechar">✕ Fechar</button><h3>Criar imagem</h3>
 <img id="obra" alt="Imagem criada" hidden><textarea id="desc" placeholder="Descreve a imagem"></textarea>
 <button type="button" id="gerar">Gerar Imagem</button><label>Editar uma foto tua<input type="file" id="base" accept="image/png,image/jpeg,image/webp"></label>
 <div id="saida" hidden><button type="button" id="baixar">Descarregar</button><button type="button" id="enviar-img">Partilhar</button><button type="button" id="limpar">Nova imagem</button></div><p id="info" role="status"></p></dialog>
-<div id="leitor" hidden><button type="button" id="pausa">Pausa</button><label>Volume<input type="range" id="volume" min="0" max="1" step="0.1" value="1"></label><button type="button" id="fim">Parar</button></div>
 <div id="fundo" hidden></div>
 <aside id="lado"><strong>VIBELY AI</strong><nav><a href="./index.html">Início</a><a href="./grupos.html">Grupos</a><a href="./biblioteca.html">Biblioteca</a><a href="./reuniao.html">Reuniões</a><a href="./live.html">Live</a><a href="#" id="criar">✦ Criar imagem</a></nav><h2>Recentes</h2><div id="recentes"></div><button id="novo" type="button">+ Nova conversa</button></aside>
 <main id="chat" aria-live="polite"><div id="ola"><img src="./logo.svg" alt=""><h1>De volta à ação</h1></div></main>
@@ -131,13 +131,21 @@ catch(e){if(i>=MODELOS.length-1||!/429|503|overloaded|abort|timeout/i.test(e.mes
 catch(e){console.error(e);r.textContent=/429|503|overloaded|abort|timeout/i.test(e.message)?'A IA está muito ocupada neste momento. Espera um pouco e toca em enviar outra vez.':'Não consegui responder.\n'+(e.message||e);$('p').value=t;anexos=fs}
 busy=false;send.disabled=false;$('abrir').disabled=false;icone()}
 modelo=iniciar();modelo.catch(()=>modelo=undefined);
-$('f').onsubmit=e=>{e.preventDefault();const t=$('p').value.trim();if(t||anexos.length)perguntar(t);else abrirVoz()};
-let estudio,obra=null,partes=[],qual=0,pausado=false,volta=0;
-function tocar(){const n=++volta;speechSynthesis.cancel();if(qual>=partes.length)return fecharLeitor();const u=new SpeechSynthesisUtterance(partes[qual]);u.lang=$('lingua').value;u.volume=+$('volume').value;u.onend=()=>{if(n===volta){qual++;tocar()}};u.onerror=e=>{if(n===volta){fecharLeitor();toast('Não consegui ler: '+e.error)}};setTimeout(()=>{if(n===volta)speechSynthesis.speak(u)},150)}
-function ouvirTexto(t){if(!window.speechSynthesis)return toast('Este navegador não lê em voz alta.');partes=t.match(/[^.!?\n]+[.!?]*/g)||[t];qual=0;pausado=false;$('pausa').textContent='Pausa';$('leitor').hidden=false;tocar()}
-function fecharLeitor(){volta++;window.speechSynthesis?.cancel();$('leitor').hidden=true}
-$('pausa').onclick=()=>{pausado=!pausado;$('pausa').textContent=pausado?'Continuar':'Pausa';if(pausado){volta++;speechSynthesis.cancel()}else tocar()};
-$('volume').onchange=()=>{if(!pausado)tocar()};$('fim').onclick=fecharLeitor;
+$('f').onsubmit=e=>{e.preventDefault();contexto();const t=$('p').value.trim();if(t||anexos.length)perguntar(t);else abrirVoz()};
+let estudio,obra=null,audio=null,fonte=null,volta=0;
+const contexto=()=>{audio??=new AudioContext();audio.resume();return audio};
+function fecharLeitor(){volta++;try{fonte?.stop()}catch{}fonte=null;document.querySelectorAll('.tocar').forEach(b=>b.classList.remove('tocar'))}
+// voz gerada pelo Gemini (não depende da voz instalada no telemóvel)
+async function ouvirTexto(t,fim,botao){fecharLeitor();const n=volta,ctx=contexto();botao?.classList.add('tocar');
+try{modelo??=iniciar();await modelo;const{ai,app}=estudio;
+const m=ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-3.8-flash-lite-tts',generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:$('voznome').value}}}}},{timeout:60000});
+const x=await m.generateContent(t.slice(0,3000));if(n!==volta)return;
+const d=x.response.candidates?.[0]?.content?.parts?.find(q=>q.inlineData)?.inlineData;if(!d)throw new Error('O modelo não devolveu som.');
+const bytes=Uint8Array.from(atob(d.data),c=>c.charCodeAt(0));let buf;
+if(/l16|pcm/i.test(d.mimeType)){const dv=new DataView(bytes.buffer),total=bytes.length>>1;buf=ctx.createBuffer(1,total,+(d.mimeType.match(/rate=(\d+)/)?.[1]||24000));const c=buf.getChannelData(0);for(let i=0;i<total;i++)c[i]=dv.getInt16(i*2,true)/32768}
+else buf=await ctx.decodeAudioData(bytes.buffer);
+if(n!==volta)return;fonte=ctx.createBufferSource();fonte.buffer=buf;fonte.connect(ctx.destination);fonte.onended=()=>{if(n===volta){fecharLeitor();fim?.()}};fonte.start()}
+catch(e){console.error(e);if(n!==volta)return;fecharLeitor();toast('Não consegui criar a voz: '+e.message);fim?.()}}
 // formatação (o texto é sempre escapado antes de virar HTML)
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const emLinha=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
@@ -188,7 +196,7 @@ function acoes(r){const t=r.innerText,d=h('div',{className:'acoes'});
 const botao=(nome,svg,fn,c='')=>{const x=h('button',{type:'button',className:c,onclick:fn});x.innerHTML=svg;if(c==='com')x.append(nome);x.setAttribute('aria-label',nome);d.append(x)};
 const copiarTexto=()=>navigator.clipboard.writeText(t).then(()=>toast('Copiado.'));
 botao('Copiar','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>',copiarTexto,'com');
-botao('Ouvir','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',()=>ouvirTexto(t),'com');
+botao('Ouvir','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',e=>{const b=e.currentTarget;b.classList.contains('tocar')?fecharLeitor():ouvirTexto(t,null,b)},'som');
 botao('Partilhar','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg>',()=>navigator.share?navigator.share({text:t}).catch(()=>{}):copiarTexto());
 botao('Responder outra vez','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg>',refazer,'refazer');
 r.append(d)}
@@ -241,13 +249,13 @@ no.port.onmessage=e=>{if(live!==L||L.pausa)return;const a=new Int16Array(e.data)
 $('voz').classList.add('ativo');estado('A ouvir…','A tua voz, a tua inteligência, o teu futuro.');
 receber(L).catch(x=>{console.error(x);if(live===L){terminar();estado('A ligação falhou. Toca na esfera para tentar outra vez.',x.message)}})}
 catch(x){console.error(x);if(live!==L)return;terminar();if(/handshake|setupComplete|app ?check/i.test(x.message)){semLive=true;return simples()}estado(x.name==='NotAllowedError'?'Permite o microfone nas definições do navegador.':x.name==='NotFoundError'?'Não encontrei um microfone.':'Não consegui ligar.',x.name?.startsWith('Not')?'':x.message)}}
-function abrirVoz(){rec?.abort();fecharLeitor();$('p').blur();$('voz').hidden=false;$('ajustes').hidden=true;semLive?simples():comecarLive()}
+function abrirVoz(){contexto();rec?.abort();fecharLeitor();$('p').blur();$('voz').hidden=false;$('ajustes').hidden=true;semLive?simples():comecarLive()}
 function sair(){terminar();pararSimples();$('voz').hidden=true}
-$('bola').onclick=()=>{const s=S;if(!s)return comecarLive();if(busy)return;calarSimples(s);s.pausa=s.mudo=false;botoes();ouvirSimples()};
+$('bola').onclick=()=>{contexto();const s=S;if(!s)return comecarLive();if(busy)return;calarSimples(s);s.pausa=s.mudo=false;botoes();ouvirSimples()};
 // voz simples: ouvir, perguntar por texto e ler a resposta (sem ligação ao vivo)
 let semLive=false,S=null;
 const TOCA='Toca na esfera para falar.';
-function calarSimples(s){s.vez++;s.ocupado=false;const r=s.rec;s.rec=null;r?.abort();window.speechSynthesis?.cancel();$('voz').classList.remove('ativo')}
+function calarSimples(s){s.vez++;s.ocupado=false;const r=s.rec;s.rec=null;r?.abort();fecharLeitor();$('voz').classList.remove('ativo')}
 function pararSimples(){if(S){calarSimples(S);S=null}}
 function simples(){pararSimples();if(!Voz)return estado('Este navegador não reconhece voz. Usa o Chrome.','');S={vez:0};botoes();ouvirSimples()}
 function ouvirSimples(){const s=S;if(!s||s.ocupado||s.pausa||s.mudo||s.rec)return;const r=s.rec=new Voz();let t='';r.lang=$('lingua').value;r.interimResults=true;
@@ -256,10 +264,9 @@ r.onerror=e=>{if(e.error==='not-allowed')toast('Permite o microfone nas definiç
 r.onend=()=>{if(S!==s||s.rec!==r)return;s.rec=null;$('voz').classList.remove('ativo');if(t)responder(t);else estado(TOCA)};
 try{r.start();$('voz').classList.add('ativo');estado('A ouvir…','')}catch{s.rec=null;estado(TOCA)}}
 async function responder(t){const s=S;if(!s||busy)return;calarSimples(s);s.ocupado=true;const n=s.vez;ultima='';estado('A pensar…',t);await perguntar(t);if(S!==s||s.vez!==n)return;
-if(!ultima||!window.speechSynthesis){s.ocupado=false;return estado('Fecha a voz para ver a resposta.')}
-const texto=plano(ultima),partes=texto.match(/[^.!?\n]+[.!?]*/g)||[texto];estado('A responder… toca para interromper',texto.slice(0,200));
-const fim=()=>{if(S!==s||s.vez!==n)return;s.ocupado=false;ouvirSimples()};
-partes.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=$('lingua').value;if(i===partes.length-1)u.onend=u.onerror=fim;speechSynthesis.speak(u)})}$('sair').onclick=sair;
+if(!ultima){s.ocupado=false;return estado('Fecha a voz para ver a resposta.')}
+const texto=plano(ultima);estado('A responder… toca para interromper',texto.slice(0,200));
+ouvirTexto(texto,()=>{if(S!==s||s.vez!==n)return;s.ocupado=false;ouvirSimples()})}
 $('mudo').onclick=()=>{if(S){S.mudo=!S.mudo;botoes();if(S.mudo){if(!busy)calarSimples(S);estado('Microfone desligado')}else ouvirSimples();return}const L=live;if(!L?.stream)return;L.mudo=!L.mudo;L.stream.getAudioTracks()[0].enabled=!L.mudo;botoes();estado(L.mudo?'Microfone desligado':'A ouvir…')};
 $('pausar').onclick=()=>{if(S){S.pausa=!S.pausa;botoes();if(S.pausa){if(!busy)calarSimples(S);estado('Em pausa')}else ouvirSimples();return}const L=live;if(!L?.s)return;L.pausa=!L.pausa;L.stream.getAudioTracks()[0].enabled=!L.pausa&&!L.mudo;L.pausa?L.ctx.suspend():L.ctx.resume();botoes();nivel(0);estado(L.pausa?'Em pausa':'A ouvir…')};
 $('vf').onsubmit=e=>{e.preventDefault();const t=$('vt').value.trim();if(S){if(t&&!busy){$('vt').value='';responder(t)}return}if(!t||!live?.s)return;$('vt').value='';escrever(live,'eu',t);live.s.sendTextRealtime(t)};
@@ -292,7 +299,7 @@ $('p').oninput=icone;icone();
 const gaveta=abrir=>{$('lado').classList.toggle('aberto',abrir);$('fundo').hidden=!abrir;if(abrir)recentes()};
 $('ver').onclick=()=>gaveta(true);$('fundo').onclick=()=>gaveta(false);
 async function guardar(t){atual.h=(await conversa.getHistory()).map(m=>({role:m.role,parts:[{text:m.parts.map(p=>p.text||'').join('')||'(ficheiro)'}]}));if(temporaria)return;atual.t??=t.slice(0,60);$('titulo').textContent=atual.t;lista=[atual,...lista.filter(c=>c!==atual)].slice(0,30);try{localStorage.setItem('vibely-ia',JSON.stringify(lista))}catch{}}
-function abrirConversa(c){if(busy)return toast('Espera pela resposta.');rec?.abort();rec=null;window.speechSynthesis?.cancel();atual=c||{h:[]};$('titulo').textContent=atual.t||'';conversa=undefined;anexos=[];$('anexo').replaceChildren();$('p').value='';$('chat').replaceChildren(ola);ola.hidden=atual.h.length>0;atual.h.forEach(m=>{const e=balao(m.parts[0].text,m.role==='user'?'eu':'');if(m.role!=='user'){formatar(e,m.parts[0].text);acoes(e)}});icone();gaveta(false)}
+function abrirConversa(c){if(busy)return toast('Espera pela resposta.');rec?.abort();rec=null;fecharLeitor();atual=c||{h:[]};$('titulo').textContent=atual.t||'';conversa=undefined;anexos=[];$('anexo').replaceChildren();$('p').value='';$('chat').replaceChildren(ola);ola.hidden=atual.h.length>0;atual.h.forEach(m=>{const e=balao(m.parts[0].text,m.role==='user'?'eu':'');if(m.role!=='user'){formatar(e,m.parts[0].text);acoes(e)}});icone();gaveta(false)}
 function recentes(){$('recentes').replaceChildren(...lista.map(c=>h('button',{type:'button',textContent:c.t,className:c===atual?'on':'',onclick:()=>{temporaria=false;marcar();abrirConversa(c)}})))}
 function marcar(){$('temp').classList.toggle('on',temporaria);$('temp').setAttribute('aria-pressed',temporaria)}
 $('novo').onclick=$('outra').onclick=()=>abrirConversa();
