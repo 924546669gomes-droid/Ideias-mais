@@ -133,19 +133,23 @@ busy=false;send.disabled=false;$('abrir').disabled=false;icone()}
 modelo=iniciar();modelo.catch(()=>modelo=undefined);
 $('f').onsubmit=e=>{e.preventDefault();contexto();const t=$('p').value.trim();if(t||anexos.length)perguntar(t);else abrirVoz()};
 let estudio,obra=null,audio=null,fonte=null,volta=0;
+const guardados=new Map();
 const contexto=()=>{audio??=new AudioContext();audio.resume();return audio};
 function fecharLeitor(){volta++;try{fonte?.stop()}catch{}fonte=null;document.querySelectorAll('.tocar').forEach(b=>b.classList.remove('tocar'))}
 // voz gerada pelo Gemini (não depende da voz instalada no telemóvel)
 async function ouvirTexto(t,fim,botao){fecharLeitor();const n=volta,ctx=contexto();botao?.classList.add('tocar');
-try{modelo??=iniciar();await modelo;const{ai,app}=estudio;
-const m=ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-3.8-flash-lite-tts',generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:$('voznome').value}}}}},{timeout:60000});
-const x=await m.generateContent(t.slice(0,3000));if(n!==volta)return;
+try{const chave=$('voznome').value+t;let buf=guardados.get(chave);
+if(!buf){modelo??=iniciar();await modelo;const{ai,app}=estudio;let x;
+for(const nome of ['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts']){try{const m=ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:nome,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:$('voznome').value}}}}},{timeout:60000});
+x=await m.generateContent(t.slice(0,3000));break}catch(e){if(nome.includes('lite')&&/429|quota/i.test(e.message))continue;throw e}}
+if(n!==volta)return;
 const d=x.response.candidates?.[0]?.content?.parts?.find(q=>q.inlineData)?.inlineData;if(!d)throw new Error('O modelo não devolveu som.');
-const bytes=Uint8Array.from(atob(d.data),c=>c.charCodeAt(0));let buf;
+const bytes=Uint8Array.from(atob(d.data),c=>c.charCodeAt(0));
 if(/l16|pcm/i.test(d.mimeType)){const dv=new DataView(bytes.buffer),total=bytes.length>>1;buf=ctx.createBuffer(1,total,+(d.mimeType.match(/rate=(\d+)/)?.[1]||24000));const c=buf.getChannelData(0);for(let i=0;i<total;i++)c[i]=dv.getInt16(i*2,true)/32768}
 else buf=await ctx.decodeAudioData(bytes.buffer);
+guardados.set(chave,buf)}
 if(n!==volta)return;fonte=ctx.createBufferSource();fonte.buffer=buf;fonte.connect(ctx.destination);fonte.onended=()=>{if(n===volta){fecharLeitor();fim?.()}};fonte.start()}
-catch(e){console.error(e);if(n!==volta)return;fecharLeitor();toast('Não consegui criar a voz: '+e.message);fim?.()}}
+catch(e){console.error(e);if(n!==volta)return;fecharLeitor();toast(/429|quota/i.test(e.message)?'Chegaste ao limite de voz. Tenta mais tarde.':'Não consegui criar a voz.');fim?.()}}
 // formatação (o texto é sempre escapado antes de virar HTML)
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const emLinha=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
