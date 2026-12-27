@@ -5,7 +5,7 @@
 <title>VIBELY AI</title><link rel="icon" href="./logo.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap"><link rel="stylesheet" href="./vibely.css">
 <style>
-body{margin:0;height:100dvh;display:flex;flex-direction:column;font-family:Outfit,sans-serif;background:var(--bg);color:var(--ink)}
+body{margin:0;position:fixed;inset:0;display:flex;flex-direction:column;font-family:Outfit,sans-serif;background:var(--bg);color:var(--ink)}
 header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;gap:8px}
 header a,header button{margin:0;width:auto;text-decoration:none;font:600 .9rem Outfit;background:var(--soft);color:var(--pri);border:0;border-radius:30px;padding:10px 14px}
 .marca{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.25rem;color:#5b3df5}.marca img{width:34px;height:34px}.marca i{font-style:normal;color:#e4418f}
@@ -32,15 +32,16 @@ let conversa,busy=false;
 async function iniciar(){const [{initializeApp},ai]=await Promise.all([import(V+'app.js'),import(V+'ai.js')]);
 const app=initializeApp(window.VIBELY.firebase,'ia');
 if(CHAVE_APPCHECK){const c=await import(V+'app-check.js');c.initializeAppCheck(app,{provider:new c.ReCaptchaEnterpriseProvider(CHAVE_APPCHECK),isTokenAutoRefreshEnabled:true})}
-return nome=>ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:nome,systemInstruction:'És a VIBELY AI, uma assistente de estudo. Responde em português, com clareza, em texto simples sem Markdown.'})}
-let modelo;const MODELOS=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.5-flash-lite'];
+return nome=>ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:nome,systemInstruction:'És a VIBELY AI, uma assistente de estudo. Responde em português, com clareza e de forma curta, em texto simples sem Markdown.'},{timeout:25000})}
+let modelo;const MODELOS=['gemini-3.5-flash-lite','gemini-3.8-flash'];
 function balao(t,c=''){const e=h('div',{className:'msg '+c,textContent:t});$('chat').append(e);e.scrollIntoView({block:'end'});return e}
 async function perguntar(t){if(busy||!t||!need())return;busy=true;send.disabled=true;ola.hidden=true;$('p').value='';balao(t,'eu');const r=balao('A pensar…');
 try{modelo??=iniciar();const criar=await modelo;
 for(let i=0;;i++){try{const historico=conversa?await conversa.getHistory():[];const chat=conversa&&i===0?conversa:criar(MODELOS[i]).startChat({history:historico});const x=await chat.sendMessageStream(t);let s='';for await(const parte of x.stream){s+=parte.text();r.textContent=s;r.scrollIntoView({block:'end'})}conversa=chat;break}
-catch(e){if(i>=MODELOS.length-1||!/429|503|overloaded/i.test(e.message))throw e;r.textContent='A IA está ocupada, a tentar outra vez…';await new Promise(ok=>setTimeout(ok,2000))}}}
-catch(e){console.error(e);r.textContent=/429|503|overloaded/i.test(e.message)?'A IA está muito ocupada neste momento. Espera um pouco e toca em enviar outra vez.':'Não consegui responder.\n'+(e.message||e);$('p').value=t}
+catch(e){if(i>=MODELOS.length-1||!/429|503|overloaded|abort|timeout/i.test(e.message))throw e;r.textContent='A IA está ocupada, a tentar outra vez…';await new Promise(ok=>setTimeout(ok,2000))}}}
+catch(e){console.error(e);r.textContent=/429|503|overloaded|abort|timeout/i.test(e.message)?'A IA está muito ocupada neste momento. Espera um pouco e toca em enviar outra vez.':'Não consegui responder.\n'+(e.message||e);$('p').value=t}
 busy=false;send.disabled=false}
+modelo=iniciar();modelo.catch(()=>modelo=undefined);
 $('f').onsubmit=e=>{e.preventDefault();perguntar($('p').value.trim())};
 ola.querySelectorAll('button').forEach(b=>b.onclick=()=>perguntar(b.textContent));
 $('novo').onclick=()=>{if(busy)return toast('Espera pela resposta.');conversa=undefined;$('chat').replaceChildren(ola);ola.hidden=false};
