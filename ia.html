@@ -49,25 +49,23 @@ textarea:placeholder-shown{user-select:none;-webkit-user-select:none;-webkit-tou
 .mini button{position:absolute;top:4px;right:4px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#fff;color:#000}
 .acoes{display:flex;gap:4px;white-space:normal}.acoes button{width:34px;height:34px;padding:7px;border:0;background:none;color:#9b9aa3}
 #aviso{text-align:center;color:#8d8c94;font-size:.72rem;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
-#voz{position:fixed;inset:0;z-index:5;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;box-sizing:border-box;text-align:center}
-#sair{position:absolute;top:calc(20px + env(safe-area-inset-top));left:16px;width:44px;height:44px;border:0;border-radius:50%;background:#2c2c31;color:#fff}
-#bola{width:150px;height:150px;flex:none;border:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff8,transparent 55%),linear-gradient(135deg,#6a3df5,#e4418f)}
-#voz.ativo #bola{animation:pulsar 1.4s ease-in-out infinite alternate}@keyframes pulsar{to{transform:scale(1.14)}}
+#voz{position:fixed;inset:0;z-index:5;background:#000;display:flex;flex-direction:column;text-align:center}
+.vtopo{display:flex;justify-content:space-between;padding:calc(20px + env(safe-area-inset-top)) 12px 0}#voz .ic{background:#2c2c31}
+.vmeio{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px}
+#bola{width:200px;height:200px;flex:none;border:0;border-radius:50%;background:radial-gradient(ellipse 80% 35% at 45% 65%,#fff 10%,#fff0 75%),linear-gradient(160deg,#6a3df5 30%,#e4418f 55%,#f6d5ef)}
+#voz.ativo #bola{animation:pulsar 1.4s ease-in-out infinite alternate}@keyframes pulsar{to{transform:scale(1.1)}}
 @media(prefers-reduced-motion:reduce){#voz.ativo #bola{animation:none}}
-#estado{margin:10px 0 0;font-size:1.2rem}#legenda{margin:0;color:#bbb;max-height:30vh;overflow:auto}
-#comecar{width:100%;max-width:360px;padding:14px;border:0;border-radius:30px;background:#fff;color:#151517;font-weight:600;font-size:1rem}
-#ola{justify-content:flex-end}#ola img{margin-top:auto}#ola h1{margin-bottom:auto}
-#atalhos{align-self:stretch;text-align:left}#atalhos button{display:flex;align-items:center;gap:14px;width:100%;padding:12px 6px;border:0;background:none;color:#eeedf2;font-size:.95rem}#atalhos svg{width:22px;height:22px}
-#gravar{position:absolute;inset:0;display:flex;align-items:flex-end;gap:8px;padding:6px;background:#2c2c31;border-radius:26px}
-.ondas{flex:1;min-width:0;height:38px;display:flex;align-items:center;justify-content:space-between;overflow:hidden}
-.ondas i{width:3px;height:22px;border-radius:2px;background:#aaa9b1;animation:onda .9s ease-in-out infinite alternate}@keyframes onda{from{transform:scaleY(.15)}}
-#gravar #mandar{background:#6a3df5;color:#fff}
-@media(prefers-reduced-motion:reduce){.ondas i{animation:none}}
+#estado{margin:28px 0 8px;font-size:1rem;font-weight:400;color:#bbb}#legenda{margin:0;color:#ddd;max-height:20vh;overflow:auto}
+#vf{width:100%;background:none;border:0;padding:0 12px;margin:8px auto calc(12px + env(safe-area-inset-bottom));box-shadow:none;flex-wrap:nowrap;align-items:center;gap:6px}
+.caixa{flex:1;min-width:0;display:flex;align-items:center;background:#202023;border:1px solid #3a3a40;border-radius:26px;padding:3px}
+#vt{flex:1;min-width:0;width:auto;margin:0;border:0;outline:0;background:none;color:#fff;font:1rem Outfit}
+#voz #mudo.on{background:#e4418f}#voz #sair{background:#fff;color:#000}
+#ajustes{position:absolute;top:calc(74px + env(safe-area-inset-top));right:12px;width:260px;background:#202023;border-radius:18px;padding:14px;z-index:1}#ajustes label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
 </style>
 </head>
 <body>
 <header><button class="ic" id="ver" type="button" aria-label="Abrir menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h11"/></svg></button><b id="titulo"></b><button class="ic" id="temp" type="button" aria-label="Conversa temporária" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V10a7 7 0 0 1 14 0v11l-3.500-2-3.500 2-3.500-2zM9.5 10h.01M14.500 10h.01"/></svg></button><button class="ic" id="outra" type="button" aria-label="Nova conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4v16h16v-7M9 15l1-4 8-8 3 3-8 8z"/></svg></button><button class="ic" id="apagar" type="button" aria-label="Apagar conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></header>
-<div id="voz" hidden><button type="button" id="sair" aria-label="Fechar">✕</button><button type="button" id="bola" aria-label="Falar"></button><h2 id="estado" aria-live="polite"></h2><p id="legenda"></p><button type="button" id="comecar">Começar a falar</button></div>
+<div id="voz" hidden><div class="vtopo"><button type="button" class="ic" id="vmenu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h11"/></svg></button><button type="button" class="ic" id="vajustes" aria-label="Definições de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M13 8a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 16h3M11 16h9M7 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg></button></div><div id="ajustes" hidden><label>Voz<select id="voznome"></select></label><label>Velocidade<select id="vel"><option value="0.85">Lenta</option><option value="1" selected>Normal</option><option value="1.25">Rápida</option></select></label></div><div class="vmeio"><button type="button" id="bola" aria-label="Falar ou interromper"></button><h2 id="estado" aria-live="polite"></h2><p id="legenda"></p></div><form id="vf"><div class="caixa"><button type="button" class="ic" id="vmais" aria-label="Enviar fotografia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input id="vt" placeholder="Perguntar à VIBELY AI" aria-label="Mensagem" autocomplete="off" enterkeyhint="send"></div><button type="button" class="ic" id="mudo" aria-label="Silenciar microfone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" class="ic" id="sair" aria-label="Sair da voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form></div>
 <div id="fundo" hidden></div>
 <aside id="lado"><strong>VIBELY AI</strong><nav><a href="./index.html">Início</a><a href="./grupos.html">Grupos</a><a href="./biblioteca.html">Biblioteca</a><a href="./reuniao.html">Reuniões</a><a href="./live.html">Live</a></nav><h2>Recentes</h2><div id="recentes"></div><button id="novo" type="button">+ Nova conversa</button></aside>
 <main id="chat" aria-live="polite"><div id="ola"><img src="./logo.svg" alt=""><h1>De volta à ação</h1><div id="atalhos"><button type="button" data-p="Quero aprender algo novo. Sugere três temas."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></svg>Aprender algo</button><button type="button" id="ver-imagem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></svg>Explicar uma imagem</button><button type="button" data-p="Ajuda-me a escrever ou melhorar um texto."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>Escrever ou editar</button></div></div></main>
@@ -121,17 +119,27 @@ document.addEventListener('click',e=>{if(!e.target.closest('#menu,#abrir'))$('me
 const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,espera,preso=false,ultima='',vozOn=false,ouvido=null,vez=0;
 function estado(t,l='',ativo=false){$('estado').textContent=t;$('legenda').textContent=l;$('voz').classList.toggle('ativo',ativo)}
+let mudo=false;
 function parar(){vez++;ouvido?.abort();ouvido=null;window.speechSynthesis?.cancel()}
-function abrirVoz(){if(!Voz||!window.speechSynthesis)return toast('A voz não funciona neste navegador. Experimenta no Chrome.');rec?.abort();rec=null;$('p').blur();$('voz').hidden=false;$('comecar').hidden=false;estado('Fala com a VIBELY AI','Conversa em voz alta: tu falas e ela responde.')}
-function escutar(){parar();if(!vozOn)return;const n=vez,v=new Voz();let dito='',erro='';v.lang='pt-PT';v.interimResults=true;
+function vozes(){const sel=$('voznome'),antes=sel.value;sel.replaceChildren(h('option',{value:'',textContent:'Do telemóvel'}),...(window.speechSynthesis?.getVoices()||[]).filter(v=>v.lang.startsWith('pt')).map(v=>h('option',{value:v.name,textContent:v.name})));sel.value=antes}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=vozes;
+function abrirVoz(){if(!Voz||!window.speechSynthesis)return toast('A voz não funciona neste navegador. Experimenta no Chrome.');rec?.abort();$('p').blur();vozes();$('voz').hidden=false;$('ajustes').hidden=true;vozOn=true;escutar()}
+function sair(){vozOn=false;parar();$('voz').hidden=true}
+function escutar(){parar();if(!vozOn)return;if(mudo)return estado('Microfone desligado');const n=vez,v=new Voz();let dito='',erro='';v.lang='pt-PT';v.interimResults=true;
 v.onresult=e=>{if(n!==vez)return;dito=[...e.results].map(x=>x[0].transcript).join('');estado('A ouvir…',dito,true)};
 v.onerror=e=>erro=e.error;
-v.onend=async()=>{if(n!==vez)return;if(!dito)return estado(erro==='not-allowed'?'Permite o microfone':'Toca na bola para falar');if(busy)return estado('Espera um pouco','A resposta anterior ainda não acabou.');estado('A pensar…',dito,true);ultima='';await perguntar(dito);if(n===vez)falar(ultima||'Não consegui responder.')};
+v.onend=()=>{if(n!==vez)return;if(dito)return responder(dito);estado(erro==='not-allowed'?'Permite o microfone':'Toca na bola para falar')};
 ouvido=v;try{v.start();estado('A ouvir…','',true)}catch{estado('Toca na bola para falar')}}
-function falar(t){const n=vez,frases=t.match(/[^.!?\n]+[.!?]*/g)||[t];estado('A responder…',t,true);frases.forEach((f,i)=>{const u=new SpeechSynthesisUtterance(f);u.lang='pt-PT';if(i===frases.length-1)u.onend=()=>{if(n===vez)escutar()};speechSynthesis.speak(u)})}
-$('comecar').onclick=()=>{vozOn=true;$('comecar').hidden=true;escutar()};
-$('bola').onclick=()=>{if(vozOn)escutar();else $('comecar').click()};
-$('sair').onclick=()=>{vozOn=false;parar();$('voz').hidden=true};
+async function responder(t){parar();const n=vez;if(busy)return estado('Espera um pouco','A resposta anterior ainda não acabou.');$('vt').value='';estado('A pensar…',t,true);ultima='';await perguntar(t);if(n===vez&&vozOn)falar(ultima||'Não consegui responder.')}
+function falar(t){const n=vez,frases=t.match(/[^.!?\n]+[.!?]*/g)||[t],voz=speechSynthesis.getVoices().find(v=>v.name===$('voznome').value);estado('A responder…',t,true);frases.forEach((f,i)=>{const u=new SpeechSynthesisUtterance(f);u.lang='pt-PT';if(voz)u.voice=voz;u.rate=+$('vel').value;if(i===frases.length-1)u.onend=()=>{if(n===vez)escutar()};speechSynthesis.speak(u)})}
+$('bola').onclick=escutar;$('sair').onclick=sair;
+$('mudo').onclick=()=>{mudo=!mudo;$('mudo').classList.toggle('on',mudo);$('mudo').setAttribute('aria-pressed',mudo);$('mudo').querySelector('path').style.opacity=mudo?.5:1;if(mudo){if(ouvido){ouvido.abort();if($('estado').textContent==='A ouvir…')estado('Microfone desligado')}}else if(!busy&&!speechSynthesis.speaking)escutar()};
+$('vt').onfocus=()=>{if($('estado').textContent==='A ouvir…'){parar();estado('Escreve a tua mensagem')}};
+$('vf').onsubmit=e=>{e.preventDefault();const t=$('vt').value.trim();if(t)responder(t)};
+$('vajustes').onclick=()=>$('ajustes').hidden=!$('ajustes').hidden;
+$('vmais').onclick=()=>{parar();estado('Escolhe a foto e depois escreve ou toca na bola');$('fotos').click()};
+$('vmenu').onclick=()=>{sair();gaveta(true)};
+
 function ouvir(){if(rec)return rec.stop();if(!Voz)return toast('Este navegador não reconhece voz. Experimenta no Chrome.');
 const antes=$('p').value;let v,dito='',fim='',ativo=true;
 const terminar=(como)=>{if(rec!==api)return;rec=null;ativo=false;$('gravar').hidden=true;if(como==='cancelar')$('p').value=antes;icone();const t=$('p').value.trim();if(como==='enviar'&&(t||anexos.length))perguntar(t)};
