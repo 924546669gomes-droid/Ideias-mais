@@ -5,12 +5,12 @@
 <title>VIBELY AI</title><link rel="icon" href="./logo.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap"><link rel="stylesheet" href="./vibely.css">
 <style>
-body{margin:0;position:fixed;inset:0;display:flex;flex-direction:column;font-family:Outfit,sans-serif;background:#151517;color:#eeedf2}
+body{margin:0;position:fixed;inset:0;display:flex;flex-direction:column;font-family:Outfit,sans-serif;background:#000;color:#eeedf2}
 [hidden]{display:none!important}
 button{font-family:Outfit,sans-serif;cursor:pointer;margin:0;width:auto}
 header{display:flex;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 12px 8px}
 .ic{width:44px;height:44px;padding:10px;border:0;border-radius:50%;background:none;color:#eeedf2;flex:none}
-.ic.on{background:#6a3df5}
+.ic.on{background:#1f6fff}
 svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 main{flex:1;overflow:auto;padding:8px 16px;width:100%;max-width:720px;margin:auto;box-sizing:border-box}
 #ola{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
@@ -20,7 +20,7 @@ main{flex:1;overflow:auto;padding:8px 16px;width:100%;max-width:720px;margin:aut
 form{position:relative;display:flex;gap:6px;align-items:flex-end;margin:8px auto calc(14px + env(safe-area-inset-bottom));padding:6px;width:calc(100% - 30px);max-width:700px;box-sizing:border-box;background:#202023;border:1px solid #3a3a40;border-radius:26px}
 textarea{flex:1;min-width:0;resize:none;margin:0;border:0;outline:0;background:none;color:#fff;padding:9px 6px;font:1rem/1.35 Outfit;height:38px;min-height:0;max-height:120px}
 form .ic{width:38px;height:38px;padding:9px;background:#313136}
-form [type=submit]{background:#fff;color:#151517}form button:disabled{opacity:.5}
+form [type=submit]{background:#fff;color:#000}form button:disabled{opacity:.5}
 #menu{position:absolute;bottom:calc(100% + 8px);left:0;right:0;background:#202023;border:1px solid #3a3a40;border-radius:24px;padding:12px;max-height:65vh;overflow:auto}
 #menu label{display:flex;justify-content:space-between;align-items:center;padding:12px 8px 0;font-size:.9rem}select{background:#2c2c31;color:#fff;border:0;border-radius:10px;padding:8px;font:.9rem Outfit;max-width:60%}
 .copiar{display:block;background:none;border:0;color:#9b9aa3;padding:6px 0;font-size:.8rem}iframe{width:100%;height:60px;border:0}.fontes a{display:block;color:#b9a8ff;font-size:.85rem}
@@ -29,7 +29,7 @@ form [type=submit]{background:#fff;color:#151517}form button:disabled{opacity:.5
 .quadros button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 4px;background:#2c2c31;border-radius:16px}
 .linha{display:flex;align-items:center;gap:12px;width:100%;padding:16px 8px 6px;background:none}.linha span{flex:1;text-align:left}
 .linha i{width:40px;height:24px;border-radius:12px;background:radial-gradient(circle at 12px 12px,#fff 9px,#55555c 10px)}
-.linha.on i{background:radial-gradient(circle at 28px 12px,#fff 9px,#6a3df5 10px)}
+.linha.on i{background:radial-gradient(circle at 28px 12px,#fff 9px,#1f6fff 10px)}
 #anexo{color:#bbb;font-size:.85rem;text-align:center}
 #fundo{position:fixed;inset:0;background:#0009;z-index:2}
 aside{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:340px;z-index:3;background:#101012;display:flex;flex-direction:column;padding:calc(24px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;transform:translateX(-100%);visibility:hidden;transition:.25s}
@@ -38,7 +38,7 @@ aside strong{font:800 1.5rem Outfit;padding:0 10px 14px}
 aside nav a,#recentes button{display:block;width:100%;box-sizing:border-box;padding:13px 12px;border:0;border-radius:12px;background:none;color:#eeedf2;text-decoration:none;text-align:left;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 aside h2{font:600 .85rem Outfit;color:#9b9aa3;margin:0;padding:16px 12px 6px;border-top:1px solid #2a2a2e}
 #recentes{flex:1;overflow:auto}#recentes button{font-size:.92rem}#recentes button.on{background:#38383d}
-#novo{align-self:flex-end;border:0;border-radius:30px;padding:12px 18px;background:#fff;color:#151517;font-weight:600;font-size:.95rem}
+#novo{align-self:flex-end;border:0;border-radius:30px;padding:12px 18px;background:#fff;color:#000;font-weight:600;font-size:.95rem}
 header{align-items:center}#titulo{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem}
 form{flex-wrap:wrap;margin-bottom:6px}form textarea{order:-1;flex:0 0 100%;height:52px;padding:8px}
 textarea:placeholder-shown{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
@@ -52,7 +52,7 @@ textarea:placeholder-shown{user-select:none;-webkit-user-select:none;-webkit-tou
 #voz{position:fixed;inset:0;z-index:5;background:#000;display:flex;flex-direction:column;text-align:center}
 .vtopo{display:flex;justify-content:space-between;padding:calc(20px + env(safe-area-inset-top)) 12px 0}#voz .ic{background:#2c2c31}
 .vmeio{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px}
-#bola{width:200px;height:200px;flex:none;border:0;border-radius:50%;background:radial-gradient(ellipse 80% 35% at 45% 65%,#fff 10%,#fff0 75%),linear-gradient(160deg,#6a3df5 30%,#e4418f 55%,#f6d5ef)}
+#bola{width:200px;height:200px;flex:none;border:0;border-radius:50%;background:radial-gradient(ellipse 80% 35% at 45% 65%,#fff 10%,#fff0 75%),linear-gradient(160deg,#1f6fff 30%,#5cc8ff 55%,#e8f6ff)}
 #voz.ativo #bola{animation:pulsar 1.4s ease-in-out infinite alternate}@keyframes pulsar{to{transform:scale(1.1)}}
 @media(prefers-reduced-motion:reduce){#voz.ativo #bola{animation:none}}
 #estado{margin:28px 0 8px;font-size:1rem;font-weight:400;color:#bbb}#legenda{margin:0;color:#ddd;max-height:20vh;overflow:auto}
@@ -65,7 +65,7 @@ form [type=submit]{background:#1f6fff;color:#fff}
 #gravar{position:absolute;inset:0;display:flex;align-items:flex-end;gap:8px;padding:6px;background:#2c2c31;border-radius:26px}
 .ondas{flex:1;min-width:0;height:38px;display:flex;align-items:center;justify-content:space-between;overflow:hidden}
 .ondas i{width:3px;height:22px;border-radius:2px;background:#aaa9b1;animation:onda .9s ease-in-out infinite alternate}@keyframes onda{from{transform:scaleY(.15)}}
-#gravar #mandar{background:#6a3df5;color:#fff}
+#gravar #mandar{background:#1f6fff;color:#fff}
 @media(prefers-reduced-motion:reduce){.ondas i{animation:none}}
 body:has(#ola:not([hidden])) :is(#outra,#apagar,#modo,#aviso){display:none}
 body:has(#ola:not([hidden])) form#f{margin-bottom:calc(14px + env(safe-area-inset-bottom))}
@@ -73,13 +73,31 @@ body:has(#ola:not([hidden])) form#f:not(:has(.mini)){flex-wrap:nowrap;align-item
 body:has(#ola:not([hidden])) form#f:not(:has(.mini)) textarea{order:0;flex:1;height:38px}
 form#f:not(:has(.mini)) #abrir{order:-2}
 #testar{width:100%;padding:10px;margin-top:8px;border:0;border-radius:20px;background:#1f6fff;color:#fff}
+form#f [type=submit]{box-shadow:0 0 14px #1f6fffaa;animation:brilho 1.6s ease-in-out infinite alternate}@keyframes brilho{to{box-shadow:0 0 4px #1f6fff55}}
+#bola{box-shadow:0 0 50px #1f6fff88}
+@media(prefers-reduced-motion:reduce){form#f [type=submit]{animation:none}}
+dialog{width:min(92vw,480px);max-height:90vh;background:#0c0c10;color:#eee;border:1px solid #1f6fff55;border-radius:22px;padding:16px;box-sizing:border-box}
+dialog img{width:100%;border-radius:14px}dialog textarea{display:block;flex:none;width:100%;box-sizing:border-box;height:80px;background:#1b1b20;border-radius:14px;padding:12px;margin:10px 0}
+dialog button,#leitor button{border:0;border-radius:20px;padding:10px 14px;background:#2c2c31;color:#fff}#gerar{width:100%;background:#1f6fff}
+dialog label{display:block;margin-top:12px;font-size:.85rem}#saida{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#leitor{display:flex;gap:10px;align-items:center;justify-content:center;font-size:.85rem}#leitor input{width:110px}
+#bola{background:radial-gradient(ellipse 80% 35% at 45% 65%,#fff 5%,#fff0 75%),linear-gradient(160deg,#0a3fd6 30%,#1f9dff 60%,#c4ecff);transform:scale(calc(1 + var(--n,0)*.15));transition:transform .1s}
+#voz.ativo #bola{animation:girar 8s linear infinite}@keyframes girar{to{rotate:360deg}}
+#ondav{display:flex;gap:5px;align-items:center;height:40px;margin-top:22px}#ondav i{width:4px;border-radius:2px;background:#1f9dff;height:calc(4px + var(--n,0)*34px);transition:height .1s}#ondav i:nth-child(odd){height:calc(4px + var(--n,0)*20px)}
+#voz #pausar.on{background:#1f6fff}
+@media(prefers-reduced-motion:reduce){#voz.ativo #bola{animation:none}}
 </style>
 </head>
 <body>
 <header><button class="ic" id="ver" type="button" aria-label="Abrir menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h11"/></svg></button><b id="titulo"></b><button class="ic" id="temp" type="button" aria-label="Conversa temporária" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V10a7 7 0 0 1 14 0v11l-3.500-2-3.500 2-3.500-2zM9.5 10h.01M14.500 10h.01"/></svg></button><button class="ic" id="outra" type="button" aria-label="Nova conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4v16h16v-7M9 15l1-4 8-8 3 3-8 8z"/></svg></button><button class="ic" id="apagar" type="button" aria-label="Apagar conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></header>
-<div id="voz" hidden><div class="vtopo"><button type="button" class="ic" id="vmenu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h11"/></svg></button><button type="button" class="ic" id="vajustes" aria-label="Definições de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M13 8a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 16h3M11 16h9M7 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg></button></div><div id="ajustes" hidden><label>Idioma<select id="lingua"><option value="pt-PT">Português</option><option value="en-US">English</option><option value="es-ES">Español</option><option value="fr-FR">Français</option></select></label><label>Voz<select id="voznome"></select></label><label>Velocidade<select id="vel"><option value="0.85">Lenta</option><option value="1" selected>Normal</option><option value="1.25">Rápida</option></select></label><button type="button" id="testar">Testar som</button></div><div class="vmeio"><button type="button" id="bola" aria-label="Falar ou interromper"></button><h2 id="estado" aria-live="polite"></h2><p id="legenda"></p></div><form id="vf"><div class="caixa"><button type="button" class="ic" id="vmais" aria-label="Enviar fotografia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input id="vt" placeholder="Perguntar à VIBELY AI" aria-label="Mensagem" autocomplete="off" enterkeyhint="send"></div><button type="button" class="ic" id="mudo" aria-label="Silenciar microfone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" class="ic" id="sair" aria-label="Sair da voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form></div>
+<div id="voz" hidden><div class="vtopo"><button type="button" class="ic" id="vmenu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h11"/></svg></button><button type="button" class="ic" id="vajustes" aria-label="Definições de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M13 8a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 16h3M11 16h9M7 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg></button></div><div id="ajustes" hidden><label>Idioma (ditar e ler)<select id="lingua"><option value="pt-PT">Português</option><option value="en-US">English</option><option value="es-ES">Español</option><option value="fr-FR">Français</option></select></label><label>Voz ao vivo<select id="voznome"><option>Kore</option><option>Puck</option><option>Aoede</option><option>Charon</option></select></label></div><div class="vmeio"><button type="button" id="bola" aria-label="Falar ou interromper"></button><h2 id="estado" aria-live="polite"></h2><div id="ondav" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="legenda"></p></div><input type="file" id="vfoto" accept="image/png,image/jpeg,image/webp" hidden><form id="vf"><div class="caixa"><button type="button" class="ic" id="vmais" aria-label="Enviar fotografia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input id="vt" placeholder="Perguntar à VIBELY AI" aria-label="Mensagem" autocomplete="off" enterkeyhint="send"></div><button type="button" class="ic" id="mudo" aria-label="Silenciar microfone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" class="ic" id="pausar" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button><button type="button" class="ic" id="sair" aria-label="Sair da voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form></div>
+<dialog id="estudio" aria-label="Criar imagem"><button type="button" id="fechar">✕ Fechar</button><h3>Criar imagem</h3>
+<img id="obra" alt="Imagem criada" hidden><textarea id="desc" placeholder="Descreve a imagem"></textarea>
+<button type="button" id="gerar">Gerar Imagem</button><label>Editar uma foto tua<input type="file" id="base" accept="image/png,image/jpeg,image/webp"></label>
+<div id="saida" hidden><button type="button" id="baixar">Descarregar</button><button type="button" id="enviar-img">Partilhar</button><button type="button" id="limpar">Nova imagem</button></div><p id="info" role="status"></p></dialog>
+<div id="leitor" hidden><button type="button" id="pausa">Pausa</button><label>Volume<input type="range" id="volume" min="0" max="1" step="0.1" value="1"></label><button type="button" id="fim">Parar</button></div>
 <div id="fundo" hidden></div>
-<aside id="lado"><strong>VIBELY AI</strong><nav><a href="./index.html">Início</a><a href="./grupos.html">Grupos</a><a href="./biblioteca.html">Biblioteca</a><a href="./reuniao.html">Reuniões</a><a href="./live.html">Live</a></nav><h2>Recentes</h2><div id="recentes"></div><button id="novo" type="button">+ Nova conversa</button></aside>
+<aside id="lado"><strong>VIBELY AI</strong><nav><a href="./index.html">Início</a><a href="./grupos.html">Grupos</a><a href="./biblioteca.html">Biblioteca</a><a href="./reuniao.html">Reuniões</a><a href="./live.html">Live</a><a href="#" id="criar">✦ Criar imagem</a></nav><h2>Recentes</h2><div id="recentes"></div><button id="novo" type="button">+ Nova conversa</button></aside>
 <main id="chat" aria-live="polite"><div id="ola"><img src="./logo.svg" alt=""><h1>De volta à ação</h1></div></main>
 <form id="f"><div id="menu" hidden><div class="quadros"><button type="button" data-f="camara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM15.5 13a3.5 3.5 0 1 1-7 0a3.5 3.5 0 0 1 7 0"/></svg>Câmara</button><button type="button" data-f="fotos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></svg>Fotografias</button><button type="button" data-f="ficheiros"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9 14h6"/></svg>Ficheiros</button></div><button type="button" id="mais" class="linha" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.500 11v3h7v-3A6 6 0 0 0 12 3M9.5 21h5"/></svg><span>Pensar mais</span><i></i></button>
 <button type="button" id="web" class="linha" aria-pressed="false"><span>Pesquisar na web</span><i></i></button>
@@ -91,13 +109,13 @@ form#f:not(:has(.mini)) #abrir{order:-2}
 <script type="module">
 import {need,h,toast} from './app.js';
 const CHAVE_APPCHECK='6LcPWVEuAAAAAMMVeWOxochEASocLucgBmiG8mmY'; // chave pública do reCAPTCHA (App Check)
-const V='https://www.gstatic.com/firebasejs/12.4.0/firebase-',$=id=>document.getElementById(id),ola=$('ola'),send=document.querySelector('[type=submit]');
+const V='https://www.gstatic.com/firebasejs/13.5.0/firebase-',$=id=>document.getElementById(id),ola=$('ola'),send=document.querySelector('[type=submit]');
 let conversa,busy=false,temporaria=false,atual={h:[]},lista=[];
 try{lista=JSON.parse(localStorage.getItem('vibely-ia'))||[]}catch{}
 async function iniciar(){const [{initializeApp},ai]=await Promise.all([import(V+'app.js'),import(V+'ai.js')]);
 const app=initializeApp(window.VIBELY.firebase,'ia');
 if(CHAVE_APPCHECK){const c=await import(V+'app-check.js');c.initializeAppCheck(app,{provider:new c.ReCaptchaEnterpriseProvider(CHAVE_APPCHECK),isTokenAutoRefreshEnabled:true})}
-return (nome,extra,web)=>ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:nome,systemInstruction:'És a VIBELY AI, uma assistente de estudo. Responde na língua em que o utilizador falar (por omissão, português), com clareza, em texto simples sem Markdown. '+extra,...(web?{tools:[{googleSearch:{}}]}:{})},{timeout:25000})}
+estudio={ai,app};return (nome,extra,web)=>ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:nome,systemInstruction:'És a VIBELY AI, uma assistente de estudo. Responde na língua em que o utilizador falar (por omissão, português), com clareza, em texto simples sem Markdown. '+extra,...(web?{tools:[{googleSearch:{}}]}:{})},{timeout:25000})}
 let modelo;const MODELOS=['gemini-3.5-flash-lite','gemini-3.8-flash'];
 function balao(t,c=''){const e=h('div',{className:'msg '+c,textContent:t});$('chat').append(e);e.scrollIntoView({block:'end'});return e}
 async function perguntar(t){const fs=anexos;if(fs.length&&!t)t='Explica o que enviei.';if(busy||!t||!need())return;busy=true;send.disabled=true;ola.hidden=true;$('p').value='';icone();document.querySelectorAll('.refazer').forEach(b=>b.remove());balao(t+fs.map(f=>'\n📎 '+f.name).join(''),'eu');anexos=[];$('abrir').disabled=true;$('menu').hidden=true;$('anexo').replaceChildren();const r=balao('A pensar…');
@@ -108,13 +126,32 @@ catch(e){console.error(e);r.textContent=/429|503|overloaded|abort|timeout/i.test
 busy=false;send.disabled=false;$('abrir').disabled=false;icone()}
 modelo=iniciar();modelo.catch(()=>modelo=undefined);
 $('f').onsubmit=e=>{e.preventDefault();const t=$('p').value.trim();if(t||anexos.length)perguntar(t);else abrirVoz()};
+let estudio,obra=null,partes=[],qual=0,pausado=false,volta=0;
+function tocar(){const n=++volta;speechSynthesis.cancel();if(qual>=partes.length)return fecharLeitor();const u=new SpeechSynthesisUtterance(partes[qual]);u.lang=$('lingua').value;u.volume=+$('volume').value;u.onend=()=>{if(n===volta){qual++;tocar()}};u.onerror=e=>{if(n===volta){fecharLeitor();toast('Não consegui ler: '+e.error)}};setTimeout(()=>{if(n===volta)speechSynthesis.speak(u)},150)}
+function ouvirTexto(t){if(!window.speechSynthesis)return toast('Este navegador não lê em voz alta.');partes=t.match(/[^.!?\n]+[.!?]*/g)||[t];qual=0;pausado=false;$('pausa').textContent='Pausa';$('leitor').hidden=false;tocar()}
+function fecharLeitor(){volta++;window.speechSynthesis?.cancel();$('leitor').hidden=true}
+$('pausa').onclick=()=>{pausado=!pausado;$('pausa').textContent=pausado?'Continuar':'Pausa';if(pausado){volta++;speechSynthesis.cancel()}else tocar()};
+$('volume').onchange=()=>{if(!pausado)tocar()};$('fim').onclick=fecharLeitor;
+// imagens
+function mostrarObra(d){obra=d;$('obra').hidden=$('saida').hidden=!d;if(d)$('obra').src='data:'+d.mimeType+';base64,'+d.data;$('gerar').textContent=d?'Editar Imagem':'Gerar Imagem';$('desc').placeholder=d?'O que queres mudar?':'Descreve a imagem'}
+const ficheiroObra=async()=>new File([await(await fetch($('obra').src)).blob()],'vibely.'+obra.mimeType.split('/')[1],{type:obra.mimeType});
+const baixar=async()=>{const u=URL.createObjectURL(await ficheiroObra());Object.assign(document.createElement('a'),{href:u,download:'vibely.'+obra.mimeType.split('/')[1]}).click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+$('criar').onclick=e=>{e.preventDefault();gaveta(false);$('estudio').showModal()};$('fechar').onclick=()=>$('estudio').close();
+$('baixar').onclick=baixar;$('limpar').onclick=()=>{mostrarObra(null);$('desc').value='';$('info').textContent=''};
+$('enviar-img').onclick=async()=>{const f=await ficheiroObra();if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else baixar()};
+$('base').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>6e6)return $('info').textContent='A foto deve ter menos de 6 MB.';mostrarObra({mimeType:f.type,data:await base64(f)})};
+$('gerar').onclick=async()=>{const d=$('desc').value.trim();if(!d)return $('info').textContent='Escreve uma descrição.';if(!need())return $('info').textContent='Inicia sessão para criar imagens.';$('gerar').disabled=true;$('info').textContent='A criar… pode demorar um minuto.';
+try{modelo??=iniciar();await modelo;const{ai,app}=estudio,m=ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-nano-banana-3',generationConfig:{responseModalities:['TEXT','IMAGE']}},{timeout:90000});
+const x=await m.generateContent(obra?[{text:d},{inlineData:obra}]:d),img=x.response.candidates?.[0]?.content?.parts?.find(q=>q.inlineData);if(!img)throw new Error('O modelo não devolveu uma imagem. Muda a descrição.');mostrarObra(img.inlineData);$('desc').value='';$('info').textContent='Pronto.'}
+catch(e){console.error(e);$('info').textContent=/429|quota/i.test(e.message)?'Limite atingido. Tenta mais tarde.':/billing|blaze|403|permission/i.test(e.message)?'A criação de imagens precisa do plano Blaze ativo no Firebase. '+e.message:'Não consegui criar. '+e.message}
+$('gerar').disabled=false};
 let anexos=[],pensar=false,pesquisa=false;
 function acoes(r){const t=r.textContent,d=h('div',{className:'acoes'});
 const botao=(nome,svg,fn,c='')=>{const x=h('button',{type:'button',className:c,onclick:fn});x.innerHTML=svg;x.setAttribute('aria-label',nome);d.append(x)};
 const copiarTexto=()=>navigator.clipboard.writeText(t).then(()=>toast('Copiado.'));
 botao('Copiar','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>',copiarTexto);
 botao('Partilhar','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg>',()=>navigator.share?navigator.share({text:t}).catch(()=>{}):copiarTexto());
-botao('Ouvir ou parar','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',()=>{const s=window.speechSynthesis;if(!s)return toast('Este navegador não lê em voz alta.');if(s.speaking)return s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=$('lingua').value;s.speak(u)});
+botao('Ouvir','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',()=>ouvirTexto(t));
 botao('Responder outra vez','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg>',refazer,'refazer');
 r.append(d)}
 function refazer(){const u=atual.h.at(-2);if(busy||!u||!need())return;const t=u.parts[0].text;atual.h=atual.h.slice(0,-2);conversa=undefined;[...$('chat').querySelectorAll('.msg')].slice(-2).forEach(e=>e.remove());perguntar(t)}
@@ -130,37 +167,54 @@ $('mais').onclick=()=>{pensar=!pensar;conversa=undefined;$('mais').classList.tog
 document.addEventListener('click',e=>{if(!e.target.closest('#menu,#abrir'))$('menu').hidden=true});
 const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,espera,preso=false,ultima='',vozOn=false,ouvido=null,vez=0;
-function estado(t,l='',ativo=false){$('estado').textContent=t;$('legenda').textContent=l;$('voz').classList.toggle('ativo',ativo)}
-let mudo=false;
-function parar(){vez++;ouvido?.abort();ouvido=null;window.speechSynthesis?.cancel()}
-function vozes(){const sel=$('voznome'),antes=sel.value;sel.replaceChildren(h('option',{value:'',textContent:'Do telemóvel'}),...(window.speechSynthesis?.getVoices()||[]).filter(v=>v.lang.startsWith($('lingua').value.slice(0,2))).map(v=>h('option',{value:v.name,textContent:v.name})));sel.value=antes}
-if(window.speechSynthesis)speechSynthesis.onvoiceschanged=vozes;
-function abrirVoz(){if(!Voz||!window.speechSynthesis)return toast('A voz não funciona neste navegador. Experimenta no Chrome.');rec?.abort();$('p').blur();acordarSom();vozes();$('voz').hidden=false;$('ajustes').hidden=true;vozOn=true;escutar()}
-function sair(){vozOn=false;parar();$('voz').hidden=true}
-function escutar(){parar();if(!vozOn)return;if(mudo)return estado('Microfone desligado');const n=vez,v=new Voz();let dito='',erro='';v.lang=$('lingua').value;v.interimResults=true;
-v.onresult=e=>{if(n!==vez)return;dito=[...e.results].map(x=>x[0].transcript).join('');estado('A ouvir…',dito,true)};
-v.onerror=e=>erro=e.error;
-v.onend=()=>{if(n!==vez)return;if(dito)return responder(dito);estado(erro==='not-allowed'?'Permite o microfone':'Toca na bola para falar')};
-ouvido=v;try{v.start();estado('A ouvir…','A tua voz, a tua inteligência, o teu futuro.',true)}catch{estado('Toca na bola para falar')}}
-async function responder(t){parar();const n=vez;if(busy)return estado('Espera um pouco','A resposta anterior ainda não acabou.');$('vt').value='';estado('A pensar…',t,true);ultima='';await perguntar(t);if(n===vez&&vozOn)falar(ultima||'Não consegui responder.')}
-let frasesVivas=[];
-function falar(t,depois=escutar){const n=vez,sint=speechSynthesis,voz=sint.getVoices().find(v=>v.name===$('voznome').value);
-const frases=(t.match(/[^.!?\n]+[.!?]*/g)||[t]).map(f=>f.trim()).filter(Boolean);estado('A responder…',t,true);
-let comecou=false;const falhou=motivo=>{if(n!==vez)return;vez++;sint.cancel();estado('Não consegui falar ('+motivo+')',t)};
-frasesVivas=frases.map((f,i)=>{const u=new SpeechSynthesisUtterance(f);u.lang=$('lingua').value;if(voz)u.voice=voz;u.rate=+$('vel').value;
-u.onstart=()=>comecou=true;u.onerror=e=>falhou(e.error);if(i===frases.length-1)u.onend=()=>{if(n===vez)depois()};return u});
-setTimeout(()=>{if(n!==vez)return;sint.resume();frasesVivas.forEach(u=>sint.speak(u))},250);
-setTimeout(()=>{if(!comecou)falhou('sem som no navegador')},5000)}
-function acordarSom(){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}
-$('bola').onclick=escutar;$('sair').onclick=sair;
-$('mudo').onclick=()=>{mudo=!mudo;$('mudo').classList.toggle('on',mudo);$('mudo').setAttribute('aria-pressed',mudo);$('mudo').querySelector('path').style.opacity=mudo?.5:1;if(mudo){if(ouvido){ouvido.abort();if($('estado').textContent==='A ouvir…')estado('Microfone desligado')}}else if(!busy&&!speechSynthesis.speaking)escutar()};
-$('vt').onfocus=()=>{if($('estado').textContent==='A ouvir…'){parar();estado('Escreve a tua mensagem')}};
-$('vf').onsubmit=e=>{e.preventDefault();const t=$('vt').value.trim();if(t)responder(t)};
+let live=null;
+function estado(t,l){$('estado').textContent=t;if(l!==undefined)$('legenda').textContent=l}
+function nivel(v){$('voz').style.setProperty('--n',Math.min(1,v*6).toFixed(2))}
+const b64=b=>{let s='';new Uint8Array(b).forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
+function calar(L){L.fontes.forEach(f=>{try{f.stop()}catch{}});L.fontes.clear();L.fim=0}
+function tocarPCM(L,dados){const bin=atob(dados),n=bin.length>>1,buf=L.ctx.createBuffer(1,n,24000),c=buf.getChannelData(0),dv=new DataView(Uint8Array.from(bin,x=>x.charCodeAt(0)).buffer);for(let i=0;i<n;i++)c[i]=dv.getInt16(i*2,true)/32768;
+const f=L.ctx.createBufferSource();f.buffer=buf;f.connect(L.ctx.destination);L.fim=Math.max(L.fim,L.ctx.currentTime+.05);f.start(L.fim);L.fim+=buf.duration;L.fontes.add(f);estado('A responder… podes interromper');
+f.onended=()=>{L.fontes.delete(f);if(!L.fontes.size&&live===L&&!L.pausa)estado(L.mudo?'Microfone desligado':'A ouvir…')}}
+function fecharTurno(L){const u=L.eu.trim(),m=L.ia.trim();if(u&&m){L.conv.h.push({role:'user',parts:[{text:u}]},{role:'model',parts:[{text:m}]});L.conv.t??=u.slice(0,60);if(!temporaria){lista=[L.conv,...lista.filter(c=>c!==L.conv)].slice(0,30);try{localStorage.setItem('vibely-ia',JSON.stringify(lista))}catch{}}$('titulo').textContent=L.conv.t}L.eu=L.ia='';L.beu=L.bia=null}
+function escrever(L,quem,t){if(!t)return;ola.hidden=true;L[quem]+=t;const k='b'+quem;L[k]??=balao('',quem==='eu'?'eu':'');L[k].textContent=L[quem];$('legenda').textContent=L[quem].slice(-160)}
+async function receber(L){while(live===L&&!L.s.isClosed){for await(const m of L.s.receive()){if(live!==L)return;
+if(m.type==='goingAway'||m.type==='goingAwayNotice'){toast('A sessão está quase a terminar.');continue}
+if(m.type!=='serverContent')continue;
+if(m.interrupted){calar(L);fecharTurno(L);estado('A ouvir…')}
+escrever(L,'eu',m.inputTranscription?.text);escrever(L,'ia',m.outputTranscription?.text);
+m.modelTurn?.parts?.forEach(p=>p.inlineData&&tocarPCM(L,p.inlineData.data));
+if(m.turnComplete)fecharTurno(L)}
+await new Promise(ok=>setTimeout(ok,50))}
+if(live===L){terminar();estado('A ligação terminou. Toca na esfera para recomeçar.')}}
+function terminar(){const L=live;if(!L)return;live=null;fecharTurno(L);calar(L);L.stream?.getTracks().forEach(t=>t.stop());L.ctx.close();L.s?.close().catch(()=>{});nivel(0);$('voz').classList.remove('ativo');conversa=undefined}
+function botoes(){for(const[id,on]of[['mudo',live?.mudo],['pausar',live?.pausa]]){$(id).classList.toggle('on',!!on);$(id).setAttribute('aria-pressed',!!on)}}
+async function comecarLive(){if(live)return;if(!navigator.mediaDevices?.getUserMedia||!window.AudioWorkletNode)return estado('Este navegador não suporta voz em tempo real. Usa o Chrome.','');
+if(!need())return estado('Inicia sessão para usar a voz.','');
+const L=live={ctx:new AudioContext({sampleRate:16000}),fontes:new Set(),fim:0,eu:'',ia:'',conv:atual};botoes();estado('A pedir o microfone…','');
+try{L.ctx.resume();L.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
+if(live!==L)return L.stream.getTracks().forEach(t=>t.stop());
+estado('A ligar…');modelo??=iniciar();await modelo;const{ai,app}=estudio;
+const m=ai.getLiveGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-4-live',systemInstruction:'És a VIBELY AI, uma assistente de estudo. Fala na língua do utilizador (por omissão, português), de forma natural e curta.',generationConfig:{responseModalities:['AUDIO'],inputAudioTranscription:{},outputAudioTranscription:{},speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:$('voznome').value}}}}});
+const s=await m.connect();if(live!==L)return s.close();L.s=s;
+const codigo="registerProcessor('mic',class extends AudioWorkletProcessor{b=new Int16Array(1600);n=0;process([[c]]){if(c)for(const x of c){this.b[this.n++]=Math.max(-1,Math.min(1,x))*32767;if(this.n===1600){this.port.postMessage(this.b.slice().buffer);this.n=0}}return true}})";
+const url=URL.createObjectURL(new Blob([codigo],{type:'text/javascript'}));await L.ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);if(live!==L)return;
+const no=new AudioWorkletNode(L.ctx,'mic');L.ctx.createMediaStreamSource(L.stream).connect(no);no.connect(L.ctx.destination);
+no.port.onmessage=e=>{if(live!==L||L.pausa)return;const a=new Int16Array(e.data);nivel(Math.sqrt(a.reduce((t,x)=>t+x*x,0)/a.length)/32768);L.s.sendAudioRealtime({mimeType:'audio/pcm;rate=16000',data:b64(e.data)}).catch(()=>{})};
+$('voz').classList.add('ativo');estado('A ouvir…','A tua voz, a tua inteligência, o teu futuro.');
+receber(L).catch(x=>{console.error(x);if(live===L){terminar();estado('A ligação falhou. Toca na esfera para tentar outra vez.',x.message)}})}
+catch(x){console.error(x);if(live!==L)return;terminar();estado(x.name==='NotAllowedError'?'Permite o microfone nas definições do navegador.':x.name==='NotFoundError'?'Não encontrei um microfone.':'Não consegui ligar.',x.name?.startsWith('Not')?'':x.message)}}
+function abrirVoz(){rec?.abort();fecharLeitor();$('p').blur();$('voz').hidden=false;$('ajustes').hidden=true;comecarLive()}
+function sair(){terminar();$('voz').hidden=true}
+$('bola').onclick=()=>comecarLive();$('sair').onclick=sair;
+$('mudo').onclick=()=>{const L=live;if(!L?.stream)return;L.mudo=!L.mudo;L.stream.getAudioTracks()[0].enabled=!L.mudo;botoes();estado(L.mudo?'Microfone desligado':'A ouvir…')};
+$('pausar').onclick=()=>{const L=live;if(!L?.s)return;L.pausa=!L.pausa;L.stream.getAudioTracks()[0].enabled=!L.pausa&&!L.mudo;L.pausa?L.ctx.suspend():L.ctx.resume();botoes();nivel(0);estado(L.pausa?'Em pausa':'A ouvir…')};
+$('vf').onsubmit=e=>{e.preventDefault();const t=$('vt').value.trim();if(!t||!live?.s)return;$('vt').value='';escrever(live,'eu',t);live.s.sendTextRealtime(t)};
 $('vajustes').onclick=()=>$('ajustes').hidden=!$('ajustes').hidden;
-$('vmais').onclick=()=>{parar();estado('Escolhe a foto e depois escreve ou toca na bola');$('fotos').click()};
-$('lingua').onchange=()=>{$('voznome').value='';vozes();if(vozOn&&!busy)escutar()};
-$('testar').onclick=()=>{parar();$('ajustes').hidden=true;falar('Olá, eu sou a VIBELY AI.',()=>estado('Som a funcionar. Toca na bola para falar'))};
+$('voznome').onchange=()=>{if(live){terminar();comecarLive()}};
+$('vmais').onclick=()=>$('vfoto').click();
+$('vfoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!live?.s)return;if(f.size>4e6)return toast('A foto deve ter menos de 4 MB.');live.s.sendVideoRealtime({mimeType:f.type,data:await base64(f)});toast('Foto enviada. Faz a tua pergunta.')};
 $('vmenu').onclick=()=>{sair();gaveta(true)};
+addEventListener('pagehide',terminar);document.addEventListener('visibilitychange',()=>{if(document.hidden)terminar()});
 
 function ouvir(){if(rec)return rec.stop();if(!Voz)return toast('Este navegador não reconhece voz. Experimenta no Chrome.');
 const antes=$('p').value;let v,dito='',fim='',ativo=true;
