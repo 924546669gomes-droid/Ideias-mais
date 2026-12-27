@@ -3,6 +3,6 @@
   "target": {
     "namespace": "android_app",
     "package_name": "io.github.vibely.app",
-    "sha256_cert_fingerprints": ["07:AD:EC:92:10:0E:87:FC:0B:5C:D2:EC:5B:F5:6B:9C:74:D6:91:35:74:2A:D9:A6:5B:D6:10:30:42:D5:63:1A"]
+    "sha256_cert_fingerprints": ["D6:1D:AC:38:C0:ED:18:7E:FC:3A:21:03:9A:36:C9:D4:36:3F:5D:37:C8:7F:6D:C6:B9:05:DB:D0:2A:87:5E:4C"]
   }
 }]
