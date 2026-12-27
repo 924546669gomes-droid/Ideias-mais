@@ -21,13 +21,15 @@ form{position:relative;display:flex;gap:6px;align-items:flex-end;margin:8px auto
 textarea{flex:1;min-width:0;resize:none;margin:0;border:0;outline:0;background:none;color:#fff;padding:9px 6px;font:1rem/1.35 Outfit;height:38px;min-height:0;max-height:120px}
 form .ic{width:38px;height:38px;padding:9px;background:#313136}
 form [type=submit]{background:#fff;color:#151517}form button:disabled{opacity:.5}
-#menu{position:absolute;bottom:calc(100% + 8px);left:0;right:0;background:#202023;border:1px solid #3a3a40;border-radius:24px;padding:12px}
+#menu{position:absolute;bottom:calc(100% + 8px);left:0;right:0;background:#202023;border:1px solid #3a3a40;border-radius:24px;padding:12px;max-height:65vh;overflow:auto}
+#menu label{display:flex;justify-content:space-between;align-items:center;padding:12px 8px 0;font-size:.9rem}select{background:#2c2c31;color:#fff;border:0;border-radius:10px;padding:8px;font:.9rem Outfit;max-width:60%}
+.copiar{display:block;background:none;border:0;color:#9b9aa3;padding:6px 0;font-size:.8rem}iframe{width:100%;height:60px;border:0}.fontes a{display:block;color:#b9a8ff;font-size:.85rem}
 #menu button{border:0;color:#fff;font-size:.9rem}#menu svg{width:24px;height:24px;flex:none}
 .quadros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .quadros button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 4px;background:#2c2c31;border-radius:16px}
-#mais{display:flex;align-items:center;gap:12px;width:100%;padding:16px 8px 6px;background:none}#mais span{flex:1;text-align:left}
-#mais i{width:40px;height:24px;border-radius:12px;background:radial-gradient(circle at 12px 12px,#fff 9px,#55555c 10px)}
-#mais.on i{background:radial-gradient(circle at 28px 12px,#fff 9px,#6a3df5 10px)}
+.linha{display:flex;align-items:center;gap:12px;width:100%;padding:16px 8px 6px;background:none}.linha span{flex:1;text-align:left}
+.linha i{width:40px;height:24px;border-radius:12px;background:radial-gradient(circle at 12px 12px,#fff 9px,#55555c 10px)}
+.linha.on i{background:radial-gradient(circle at 28px 12px,#fff 9px,#6a3df5 10px)}
 #anexo{color:#bbb;font-size:.85rem;text-align:center}
 #fundo{position:fixed;inset:0;background:#0009;z-index:2}
 aside{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:340px;z-index:3;background:#101012;display:flex;flex-direction:column;padding:calc(24px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;transform:translateX(-100%);visibility:hidden;transition:.25s}
@@ -45,9 +47,12 @@ aside h2{font:600 .85rem Outfit;color:#9b9aa3;margin:0;padding:16px 12px 6px;bor
 <aside id="lado"><strong>VIBELY AI</strong><nav><a href="./index.html">Início</a><a href="./grupos.html">Grupos</a><a href="./biblioteca.html">Biblioteca</a><a href="./reuniao.html">Reuniões</a><a href="./live.html">Live</a></nav><h2>Recentes</h2><div id="recentes"></div><button id="novo" type="button">+ Nova conversa</button></aside>
 <main id="chat" aria-live="polite"><div id="ola"><img src="./logo.svg" alt=""><h1>De volta à ação</h1></div></main>
 <div id="anexo"></div>
-<form id="f"><div id="menu" hidden><div class="quadros"><button type="button" data-f="camara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM15.5 13a3.5 3.5 0 1 1-7 0a3.5 3.5 0 0 1 7 0"/></svg>Câmara</button><button type="button" data-f="fotos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></svg>Fotografias</button><button type="button" data-f="ficheiros"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9 14h6"/></svg>Ficheiros</button></div><button type="button" id="mais" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.500 11v3h7v-3A6 6 0 0 0 12 3M9.5 21h5"/></svg><span>Pensar mais</span><i></i></button></div>
+<form id="f"><div id="menu" hidden><div class="quadros"><button type="button" data-f="camara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM15.5 13a3.5 3.5 0 1 1-7 0a3.5 3.5 0 0 1 7 0"/></svg>Câmara</button><button type="button" data-f="fotos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></svg>Fotografias</button><button type="button" data-f="ficheiros"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9 14h6"/></svg>Ficheiros</button></div><button type="button" id="mais" class="linha" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.500 11v3h7v-3A6 6 0 0 0 12 3M9.5 21h5"/></svg><span>Pensar mais</span><i></i></button>
+<button type="button" id="web" class="linha" aria-pressed="false"><span>Pesquisar na web</span><i></i></button>
+<label>Especialidade<select id="esp"><option value="">Geral</option><option value="És um professor: explica passo a passo com exemplos.">Estudo</option><option value="És especialista em matemática: mostra os cálculos.">Matemática</option><option value="És especialista em programação: dá código correto e explica-o.">Programação</option><option value="Ajudas a escrever, corrigir e melhorar textos.">Escrita</option><option value="És tradutor: traduz com naturalidade e pergunta o idioma se faltar.">Tradução</option><option value="Ajudas a planear negócios e projetos.">Negócios e projetos</option></select></label>
+<label>Resposta<select id="tam"><option value="de forma curta">Curta</option><option value="com um nível de detalhe médio">Média</option><option value="de forma detalhada">Detalhada</option></select></label></div>
 <button type="button" class="ic" id="abrir" aria-label="Anexar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="p" rows="1" placeholder="Perguntar à VIBELY AI" aria-label="Mensagem"></textarea><button type="button" class="ic" id="mic" aria-label="Ditar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/></svg></button><button type="submit" class="ic" aria-label="Falar e enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg></button></form>
-<input type="file" id="camara" accept="image/*" capture="environment" hidden><input type="file" id="fotos" accept="image/*" hidden><input type="file" id="ficheiros" accept="application/pdf,text/plain,image/*" hidden>
+<input type="file" id="camara" accept="image/*" capture="environment" hidden><input type="file" id="fotos" multiple accept="image/*" hidden><input type="file" id="ficheiros" multiple accept="application/pdf,text/plain,image/*" hidden>
 <script src="./config.js"></script>
 <script type="module">
 import {need,h,toast} from './app.js';
@@ -58,33 +63,39 @@ try{lista=JSON.parse(localStorage.getItem('vibely-ia'))||[]}catch{}
 async function iniciar(){const [{initializeApp},ai]=await Promise.all([import(V+'app.js'),import(V+'ai.js')]);
 const app=initializeApp(window.VIBELY.firebase,'ia');
 if(CHAVE_APPCHECK){const c=await import(V+'app-check.js');c.initializeAppCheck(app,{provider:new c.ReCaptchaEnterpriseProvider(CHAVE_APPCHECK),isTokenAutoRefreshEnabled:true})}
-return nome=>ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:nome,systemInstruction:'És a VIBELY AI, uma assistente de estudo. Responde em português, com clareza e de forma curta, em texto simples sem Markdown.'},{timeout:25000})}
+return (nome,extra,web)=>ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:nome,systemInstruction:'És a VIBELY AI, uma assistente de estudo. Responde em português, com clareza, em texto simples sem Markdown. '+extra,...(web?{tools:[{googleSearch:{}}]}:{})},{timeout:25000})}
 let modelo;const MODELOS=['gemini-3.5-flash-lite','gemini-3.8-flash'];
 function balao(t,c=''){const e=h('div',{className:'msg '+c,textContent:t});$('chat').append(e);e.scrollIntoView({block:'end'});return e}
-async function perguntar(t){const f=anexo;if(f&&!t)t='Explica este ficheiro.';if(busy||!t||!need())return;busy=true;send.disabled=true;ola.hidden=true;$('p').value='';icone();balao(t+(f?'\n📎 '+f.name:''),'eu');anexo=null;$('anexo').textContent='';const r=balao('A pensar…');
+async function perguntar(t){const fs=anexos;if(fs.length&&!t)t='Explica o que enviei.';if(busy||!t||!need())return;busy=true;send.disabled=true;ola.hidden=true;$('p').value='';icone();balao(t+fs.map(f=>'\n📎 '+f.name).join(''),'eu');anexos=[];$('abrir').disabled=true;$('menu').hidden=true;$('anexo').textContent='';const r=balao('A pensar…');
 try{modelo??=iniciar();const criar=await modelo;
-for(let i=0;;i++){try{const historico=conversa?await conversa.getHistory():atual.h;const chat=conversa&&i===0?conversa:criar((pensar?[...MODELOS].reverse():MODELOS)[i]).startChat({history:historico});const x=await chat.sendMessageStream(f?[{text:t},{inlineData:{mimeType:f.type,data:await base64(f)}}]:t);let s='';for await(const parte of x.stream){s+=parte.text();r.textContent=s;r.scrollIntoView({block:'end'})}conversa=chat;await guardar(t);break}
+for(let i=0;;i++){try{const historico=conversa?await conversa.getHistory():atual.h;const chat=conversa&&i===0?conversa:criar((pensar?[...MODELOS].reverse():MODELOS)[i],$('esp').value+' Responde '+$('tam').value+'.',pesquisa).startChat({history:historico});const x=await chat.sendMessageStream(fs.length?[{text:t},...await Promise.all(fs.map(async f=>({inlineData:{mimeType:f.type,data:await base64(f)}})))]:t);let s='';for await(const parte of x.stream){s+=parte.text();r.textContent=s;r.scrollIntoView({block:'end'})}conversa=chat;await guardar(t);copiar(r);fontes(r,(await x.response).candidates?.[0]?.groundingMetadata);break}
 catch(e){if(i>=MODELOS.length-1||!/429|503|overloaded|abort|timeout/i.test(e.message))throw e;r.textContent='A IA está ocupada, a tentar outra vez…';await new Promise(ok=>setTimeout(ok,2000))}}}
-catch(e){console.error(e);r.textContent=/429|503|overloaded|abort|timeout/i.test(e.message)?'A IA está muito ocupada neste momento. Espera um pouco e toca em enviar outra vez.':'Não consegui responder.\n'+(e.message||e);$('p').value=t;anexo=f}
-busy=false;send.disabled=false;icone()}
+catch(e){console.error(e);r.textContent=/429|503|overloaded|abort|timeout/i.test(e.message)?'A IA está muito ocupada neste momento. Espera um pouco e toca em enviar outra vez.':'Não consegui responder.\n'+(e.message||e);$('p').value=t;anexos=fs}
+busy=false;send.disabled=false;$('abrir').disabled=false;icone()}
 modelo=iniciar();modelo.catch(()=>modelo=undefined);
-$('f').onsubmit=e=>{e.preventDefault();const t=$('p').value.trim();if(t||anexo)perguntar(t);else ouvir(true)};
-let anexo=null,pensar=false;
+$('f').onsubmit=e=>{e.preventDefault();const t=$('p').value.trim();if(t||anexos.length)perguntar(t);else ouvir(true)};
+let anexos=[],pensar=false,pesquisa=false;
+function copiar(r){const t=r.textContent;r.append(h('button',{type:'button',className:'copiar',textContent:'Copiar',onclick:()=>navigator.clipboard.writeText(t).then(()=>toast('Copiado.'))}))}
+function fontes(r,g){if(!g)return;const d=h('div',{className:'fontes'});(g.groundingChunks||[]).forEach(c=>c.web&&d.append(h('a',{href:c.web.uri,target:'_blank',rel:'noopener',textContent:c.web.title||c.web.uri})));const html=g.searchEntryPoint?.renderedContent;if(html){const q=document.createElement('iframe');q.setAttribute('sandbox','allow-popups allow-popups-to-escape-sandbox');q.srcdoc='<base target="_blank">'+html;d.append(q)}r.append(d)}
+$('web').onclick=()=>{pesquisa=!pesquisa;conversa=undefined;$('web').classList.toggle('on',pesquisa);$('web').setAttribute('aria-pressed',pesquisa)};
+$('esp').onchange=$('tam').onchange=()=>conversa=undefined;
 const base64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
 $('abrir').onclick=()=>$('menu').hidden=!$('menu').hidden;
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{$('menu').hidden=true;$(b.dataset.f).click()});
-['camara','fotos','ficheiros'].forEach(id=>$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>8e6)return toast('O ficheiro deve ter menos de 8 MB.');anexo=f;$('anexo').textContent='📎 '+f.name+' pronto para enviar';icone()});
-$('mais').onclick=()=>{pensar=!pensar;conversa&&toast('Vale a partir da próxima conversa.');$('mais').classList.toggle('on',pensar);$('mais').setAttribute('aria-pressed',pensar)};
+const mostrar=()=>{$('anexo').textContent=anexos.length?'📎 '+anexos.map(f=>f.name).join(', ')+' (toca para remover)':'';icone()};
+$('anexo').onclick=()=>{if(busy)return;anexos=[];mostrar()};
+['camara','fotos','ficheiros'].forEach(id=>$(id).onchange=e=>{const novos=[...anexos,...e.target.files];e.target.value='';if(novos.length>5||novos.reduce((n,f)=>n+f.size,0)>8e6)return toast('Máximo de 5 ficheiros e 8 MB no total.');anexos=novos;mostrar()});
+$('mais').onclick=()=>{pensar=!pensar;conversa=undefined;$('mais').classList.toggle('on',pensar);$('mais').setAttribute('aria-pressed',pensar)};
 document.addEventListener('click',e=>{if(!e.target.closest('#menu,#abrir'))$('menu').hidden=true});
 const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;
 function ouvir(enviar){if(!Voz)return toast('Este navegador não reconhece voz.');const v=new Voz();v.lang='pt-PT';v.onresult=e=>{$('p').value+=e.results[0][0].transcript;icone();if(enviar)perguntar($('p').value.trim())};v.onerror=()=>toast('Não consegui ouvir.');v.start();toast('A ouvir…')}
 if(!Voz)$('mic').hidden=true;$('mic').onclick=()=>ouvir(false);
-function icone(){const cheio=$('p').value.trim()||anexo;send.querySelector('path').setAttribute('d',cheio?'M12 19V5M6 11l6-6 6 6':'M4 11v2M8 8v8M12 5v14M16 8v8M20 11v2');send.setAttribute('aria-label',cheio?'Enviar':'Falar e enviar')}
+function icone(){const cheio=$('p').value.trim()||anexos.length;send.querySelector('path').setAttribute('d',cheio?'M12 19V5M6 11l6-6 6 6':'M4 11v2M8 8v8M12 5v14M16 8v8M20 11v2');send.setAttribute('aria-label',cheio?'Enviar':'Falar e enviar')}
 $('p').oninput=icone;icone();
 const gaveta=abrir=>{$('lado').classList.toggle('aberto',abrir);$('fundo').hidden=!abrir;if(abrir)recentes()};
 $('ver').onclick=()=>gaveta(true);$('fundo').onclick=()=>gaveta(false);
-async function guardar(t){if(temporaria)return;atual.h=(await conversa.getHistory()).map(m=>({role:m.role,parts:[{text:m.parts.map(p=>p.text||'').join('')||'(ficheiro)'}]}));atual.t??=t.slice(0,60);lista=[atual,...lista.filter(c=>c!==atual)].slice(0,30);try{localStorage.setItem('vibely-ia',JSON.stringify(lista))}catch{}}
-function abrirConversa(c){if(busy)return toast('Espera pela resposta.');atual=c||{h:[]};conversa=undefined;anexo=null;$('anexo').textContent='';$('p').value='';$('chat').replaceChildren(ola);ola.hidden=atual.h.length>0;atual.h.forEach(m=>balao(m.parts[0].text,m.role==='user'?'eu':''));icone();gaveta(false)}
+async function guardar(t){atual.h=(await conversa.getHistory()).map(m=>({role:m.role,parts:[{text:m.parts.map(p=>p.text||'').join('')||'(ficheiro)'}]}));if(temporaria)return;atual.t??=t.slice(0,60);lista=[atual,...lista.filter(c=>c!==atual)].slice(0,30);try{localStorage.setItem('vibely-ia',JSON.stringify(lista))}catch{}}
+function abrirConversa(c){if(busy)return toast('Espera pela resposta.');atual=c||{h:[]};conversa=undefined;anexos=[];$('anexo').textContent='';$('p').value='';$('chat').replaceChildren(ola);ola.hidden=atual.h.length>0;atual.h.forEach(m=>{const e=balao(m.parts[0].text,m.role==='user'?'eu':'');if(m.role!=='user')copiar(e)});icone();gaveta(false)}
 function recentes(){$('recentes').replaceChildren(...lista.map(c=>h('button',{type:'button',textContent:c.t,className:c===atual?'on':'',onclick:()=>{temporaria=false;marcar();abrirConversa(c)}})))}
 function marcar(){$('temp').classList.toggle('on',temporaria);$('temp').setAttribute('aria-pressed',temporaria)}
 $('novo').onclick=()=>abrirConversa();
