@@ -18,11 +18,16 @@ main{flex:1;overflow:auto;padding:8px 16px;width:100%;max-width:720px;margin:aut
 .msg{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:12px 0}
 .msg.eu{margin-left:auto;width:fit-content;max-width:85%;background:#222225;padding:12px 16px;border-radius:20px}
 form{position:relative;display:flex;gap:6px;align-items:flex-end;margin:8px auto calc(14px + env(safe-area-inset-bottom));padding:6px;width:calc(100% - 30px);max-width:700px;box-sizing:border-box;background:#202023;border:1px solid #3a3a40;border-radius:26px}
-textarea{flex:1;min-width:0;resize:none;margin:0;border:0;outline:0;background:none;color:#fff;padding:9px 6px;font:1rem/1.35 Outfit;height:38px;max-height:120px}
+textarea{flex:1;min-width:0;resize:none;margin:0;border:0;outline:0;background:none;color:#fff;padding:9px 6px;font:1rem/1.35 Outfit;height:38px;min-height:0;max-height:120px}
 form .ic{width:38px;height:38px;padding:9px;background:#313136}
 form [type=submit]{background:#fff;color:#151517}form button:disabled{opacity:.5}
-#menu{position:absolute;bottom:calc(100% + 8px);left:0;background:#2a2a2e;border-radius:20px;padding:8px;min-width:220px}
-#menu button{display:block;width:100%;padding:13px;border:0;background:none;color:#fff;font-size:1rem;text-align:left}#menu button.on{background:#6a3df5;border-radius:14px}
+#menu{position:absolute;bottom:calc(100% + 8px);left:0;right:0;background:#202023;border:1px solid #3a3a40;border-radius:24px;padding:12px}
+#menu button{border:0;color:#fff;font-size:.9rem}#menu svg{width:24px;height:24px;flex:none}
+.quadros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.quadros button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 4px;background:#2c2c31;border-radius:16px}
+#mais{display:flex;align-items:center;gap:12px;width:100%;padding:16px 8px 6px;background:none}#mais span{flex:1;text-align:left}
+#mais i{width:40px;height:24px;border-radius:12px;background:radial-gradient(circle at 12px 12px,#fff 9px,#55555c 10px)}
+#mais.on i{background:radial-gradient(circle at 28px 12px,#fff 9px,#6a3df5 10px)}
 #anexo{color:#bbb;font-size:.85rem;text-align:center}
 #fundo{position:fixed;inset:0;background:#0009;z-index:2}
 aside{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:340px;z-index:3;background:#101012;display:flex;flex-direction:column;padding:calc(24px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;transform:translateX(-100%);visibility:hidden;transition:.25s}
@@ -40,7 +45,7 @@ aside h2{font:600 .85rem Outfit;color:#9b9aa3;margin:0;padding:16px 12px 6px;bor
 <aside id="lado"><strong>VIBELY AI</strong><nav><a href="./index.html">Início</a><a href="./grupos.html">Grupos</a><a href="./biblioteca.html">Biblioteca</a><a href="./reuniao.html">Reuniões</a><a href="./live.html">Live</a></nav><h2>Recentes</h2><div id="recentes"></div><button id="novo" type="button">+ Nova conversa</button></aside>
 <main id="chat" aria-live="polite"><div id="ola"><img src="./logo.svg" alt=""><h1>De volta à ação</h1></div></main>
 <div id="anexo"></div>
-<form id="f"><div id="menu" hidden><button type="button" data-f="camara">📷 Câmara</button><button type="button" data-f="fotos">🖼️ Fotografias</button><button type="button" data-f="ficheiros">📎 Ficheiros</button><button type="button" id="mais">🧠 Pensar mais</button></div>
+<form id="f"><div id="menu" hidden><div class="quadros"><button type="button" data-f="camara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM15.5 13a3.5 3.5 0 1 1-7 0a3.5 3.5 0 0 1 7 0"/></svg>Câmara</button><button type="button" data-f="fotos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></svg>Fotografias</button><button type="button" data-f="ficheiros"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9 14h6"/></svg>Ficheiros</button></div><button type="button" id="mais" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.500 11v3h7v-3A6 6 0 0 0 12 3M9.5 21h5"/></svg><span>Pensar mais</span><i></i></button></div>
 <button type="button" class="ic" id="abrir" aria-label="Anexar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="p" rows="1" placeholder="Perguntar à VIBELY AI" aria-label="Mensagem"></textarea><button type="button" class="ic" id="mic" aria-label="Ditar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/></svg></button><button type="submit" class="ic" aria-label="Falar e enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg></button></form>
 <input type="file" id="camara" accept="image/*" capture="environment" hidden><input type="file" id="fotos" accept="image/*" hidden><input type="file" id="ficheiros" accept="application/pdf,text/plain,image/*" hidden>
 <script src="./config.js"></script>
@@ -69,7 +74,8 @@ const base64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r
 $('abrir').onclick=()=>$('menu').hidden=!$('menu').hidden;
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{$('menu').hidden=true;$(b.dataset.f).click()});
 ['camara','fotos','ficheiros'].forEach(id=>$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>8e6)return toast('O ficheiro deve ter menos de 8 MB.');anexo=f;$('anexo').textContent='📎 '+f.name+' pronto para enviar';icone()});
-$('mais').onclick=()=>{pensar=!pensar;conversa&&toast('Vale a partir da próxima conversa.');$('mais').classList.toggle('on',pensar);$('menu').hidden=true};
+$('mais').onclick=()=>{pensar=!pensar;conversa&&toast('Vale a partir da próxima conversa.');$('mais').classList.toggle('on',pensar);$('mais').setAttribute('aria-pressed',pensar)};
+document.addEventListener('click',e=>{if(!e.target.closest('#menu,#abrir'))$('menu').hidden=true});
 const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;
 function ouvir(enviar){if(!Voz)return toast('Este navegador não reconhece voz.');const v=new Voz();v.lang='pt-PT';v.onresult=e=>{$('p').value+=e.results[0][0].transcript;icone();if(enviar)perguntar($('p').value.trim())};v.onerror=()=>toast('Não consegui ouvir.');v.start();toast('A ouvir…')}
 if(!Voz)$('mic').hidden=true;$('mic').onclick=()=>ouvir(false);
