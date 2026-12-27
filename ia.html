@@ -10,24 +10,31 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 header a,header button{margin:0;width:auto;text-decoration:none;font:600 .9rem Outfit;background:var(--soft);color:var(--pri);border:0;border-radius:30px;padding:10px 14px}
 .marca{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.25rem;color:#5b3df5}.marca img{width:34px;height:34px}.marca i{font-style:normal;color:#e4418f}
 main{flex:1;overflow:auto;padding:8px 14px;width:100%;max-width:720px;margin:auto;box-sizing:border-box}
-#ola{text-align:center;margin-top:8vh}#ola img{width:92px;filter:drop-shadow(0 14px 24px #6a3df555)}
-#ola button{display:block;width:100%;margin:8px 0;background:#fff;color:#1c1442;border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;font:400 1rem Outfit}
+#ola{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end}#ola[hidden]{display:none}
+#ola button{display:flex;gap:16px;width:100%;margin:0;background:none;color:#eee;border:0;padding:12px 8px;text-align:left;font:400 1rem Outfit;justify-content:flex-start}
 .msg{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;padding:12px 16px;border-radius:20px;margin:10px 0;max-width:88%;width:fit-content;background:#fff;color:#1c1442}
 .msg.eu{margin-left:auto;background:linear-gradient(135deg,#6a3df5,#b044d8);color:#fff}
-form{display:flex;gap:8px;align-items:flex-end;padding:10px 14px calc(10px + env(safe-area-inset-bottom));width:100%;max-width:720px;margin:auto;box-sizing:border-box}
-textarea{flex:1;resize:none;margin:0;border:1px solid var(--line);border-radius:26px;padding:14px 18px;font:1rem Outfit;max-height:130px}
-form button{margin:0;flex:none;width:50px;height:50px;border-radius:50%;border:0;font-size:1.3rem;color:#fff;background:linear-gradient(135deg,#6a3df5,#e4418f)}form button:disabled{opacity:.5}
+form{position:relative;display:flex;gap:4px;align-items:center;margin:8px auto calc(10px + env(safe-area-inset-bottom));padding:6px;width:calc(100% - 20px);max-width:700px;box-sizing:border-box;background:#2a2a2a;border:1px solid #3a3a3a;border-radius:30px}
+textarea{flex:1;min-width:0;resize:none;margin:0;border:0;outline:0;background:none;color:#fff;padding:10px 4px;font:1rem Outfit;max-height:120px}
+form>button{margin:0;flex:none;width:42px;height:42px;padding:0;border-radius:50%;border:0;background:none;color:#fff;font-size:1.4rem}form>button[type=submit]{background:linear-gradient(135deg,#6a3df5,#e4418f)}form button:disabled{opacity:.5}
+#menu{position:absolute;bottom:62px;left:0;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:24px;padding:8px;min-width:220px}#menu[hidden]{display:none}
+#menu button{display:flex;justify-content:flex-start;gap:14px;width:100%;margin:0;padding:13px;border:0;background:none;color:#fff;font:600 1rem Outfit}#menu button.on{background:#5b3df5;border-radius:16px}
+#anexo{color:#bbb;font-size:.85rem;text-align:center}
+body,header{background:#000;color:#fff}header a,header button{background:#222!important;color:#fff!important}.marca{color:#fff}.msg{background:#222;color:#f2f2f2}
 </style>
 </head>
 <body>
 <header><a href="./index.html">← Voltar</a><span class="marca"><img src="./logo.svg" alt="">VIBELY <i>AI</i></span><button id="novo" type="button">Nova</button></header>
-<main id="chat" aria-live="polite"><div id="ola"><img src="./logo.svg" alt=""><h1>Como posso ajudar?</h1><button type="button">Explica-me a fotossíntese de forma simples</button><button type="button">Ajuda-me a preparar um discurso</button><button type="button">Faz-me um exercício de matemática</button></div></main>
-<form id="f"><textarea id="p" rows="1" placeholder="Pergunta o que quiseres…" aria-label="Mensagem"></textarea><button aria-label="Enviar">↑</button></form>
+<main id="chat" aria-live="polite"><div id="ola"><button type="button" data-p="Quero aprender algo novo. Sugere três temas.">🎓 Aprender algo</button><button type="button" data-f="fotos">🖼️ Explicar uma imagem</button><button type="button" data-p="Ajuda-me a escrever ou melhorar um texto.">✏️ Escrever ou editar</button></div></main>
+<div id="anexo"></div>
+<form id="f"><div id="menu" hidden><button type="button" data-f="camara">📷 Câmara</button><button type="button" data-f="fotos">🖼️ Fotografias</button><button type="button" data-f="ficheiros">📎 Ficheiros</button><button type="button" id="mais">🧠 Pensar mais</button></div>
+<button type="button" id="abrir" aria-label="Anexar">+</button><textarea id="p" rows="1" placeholder="Perguntar à VIBELY AI" aria-label="Mensagem"></textarea><button type="button" id="mic" aria-label="Falar">🎤</button><button type="submit" aria-label="Enviar">↑</button></form>
+<input type="file" id="camara" accept="image/*" capture="environment" hidden><input type="file" id="fotos" accept="image/*" hidden><input type="file" id="ficheiros" accept="application/pdf,text/plain,image/*" hidden>
 <script src="./config.js"></script>
 <script type="module">
 import {need,h,toast} from './app.js';
 const CHAVE_APPCHECK='6LcPWVEuAAAAAMMVeWOxochEASocLucgBmiG8mmY'; // chave pública do reCAPTCHA (App Check)
-const V='https://www.gstatic.com/firebasejs/12.4.0/firebase-',$=id=>document.getElementById(id),ola=$('ola'),send=document.querySelector('form button');
+const V='https://www.gstatic.com/firebasejs/12.4.0/firebase-',$=id=>document.getElementById(id),ola=$('ola'),send=document.querySelector('[type=submit]');
 let conversa,busy=false;
 async function iniciar(){const [{initializeApp},ai]=await Promise.all([import(V+'app.js'),import(V+'ai.js')]);
 const app=initializeApp(window.VIBELY.firebase,'ia');
@@ -35,16 +42,24 @@ if(CHAVE_APPCHECK){const c=await import(V+'app-check.js');c.initializeAppCheck(a
 return nome=>ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:nome,systemInstruction:'És a VIBELY AI, uma assistente de estudo. Responde em português, com clareza e de forma curta, em texto simples sem Markdown.'},{timeout:25000})}
 let modelo;const MODELOS=['gemini-3.5-flash-lite','gemini-3.8-flash'];
 function balao(t,c=''){const e=h('div',{className:'msg '+c,textContent:t});$('chat').append(e);e.scrollIntoView({block:'end'});return e}
-async function perguntar(t){if(busy||!t||!need())return;busy=true;send.disabled=true;ola.hidden=true;$('p').value='';balao(t,'eu');const r=balao('A pensar…');
+async function perguntar(t){const f=anexo;if(f&&!t)t='Explica este ficheiro.';if(busy||!t||!need())return;busy=true;send.disabled=true;ola.hidden=true;$('p').value='';balao(t+(f?'\n📎 '+f.name:''),'eu');anexo=null;$('anexo').textContent='';const r=balao('A pensar…');
 try{modelo??=iniciar();const criar=await modelo;
-for(let i=0;;i++){try{const historico=conversa?await conversa.getHistory():[];const chat=conversa&&i===0?conversa:criar(MODELOS[i]).startChat({history:historico});const x=await chat.sendMessageStream(t);let s='';for await(const parte of x.stream){s+=parte.text();r.textContent=s;r.scrollIntoView({block:'end'})}conversa=chat;break}
+for(let i=0;;i++){try{const historico=conversa?await conversa.getHistory():[];const chat=conversa&&i===0?conversa:criar((pensar?[...MODELOS].reverse():MODELOS)[i]).startChat({history:historico});const x=await chat.sendMessageStream(f?[{text:t},{inlineData:{mimeType:f.type,data:await base64(f)}}]:t);let s='';for await(const parte of x.stream){s+=parte.text();r.textContent=s;r.scrollIntoView({block:'end'})}conversa=chat;break}
 catch(e){if(i>=MODELOS.length-1||!/429|503|overloaded|abort|timeout/i.test(e.message))throw e;r.textContent='A IA está ocupada, a tentar outra vez…';await new Promise(ok=>setTimeout(ok,2000))}}}
-catch(e){console.error(e);r.textContent=/429|503|overloaded|abort|timeout/i.test(e.message)?'A IA está muito ocupada neste momento. Espera um pouco e toca em enviar outra vez.':'Não consegui responder.\n'+(e.message||e);$('p').value=t}
+catch(e){console.error(e);r.textContent=/429|503|overloaded|abort|timeout/i.test(e.message)?'A IA está muito ocupada neste momento. Espera um pouco e toca em enviar outra vez.':'Não consegui responder.\n'+(e.message||e);$('p').value=t;anexo=f}
 busy=false;send.disabled=false}
 modelo=iniciar();modelo.catch(()=>modelo=undefined);
 $('f').onsubmit=e=>{e.preventDefault();perguntar($('p').value.trim())};
-ola.querySelectorAll('button').forEach(b=>b.onclick=()=>perguntar(b.textContent));
-$('novo').onclick=()=>{if(busy)return toast('Espera pela resposta.');conversa=undefined;$('chat').replaceChildren(ola);ola.hidden=false};
+let anexo=null,pensar=false;
+const base64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+$('abrir').onclick=()=>$('menu').hidden=!$('menu').hidden;
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{$('menu').hidden=true;$(b.dataset.f).click()});
+ola.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>perguntar(b.dataset.p));
+['camara','fotos','ficheiros'].forEach(id=>$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>8e6)return toast('O ficheiro deve ter menos de 8 MB.');anexo=f;$('anexo').textContent='📎 '+f.name+' pronto para enviar'});
+$('mais').onclick=()=>{pensar=!pensar;conversa&&toast('Vale a partir da próxima conversa.');$('mais').classList.toggle('on',pensar);$('menu').hidden=true};
+const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!Voz)$('mic').hidden=true;else $('mic').onclick=()=>{const v=new Voz();v.lang='pt-PT';v.onresult=e=>$('p').value+=e.results[0][0].transcript;v.onerror=()=>toast('Não consegui ouvir.');v.start();toast('A ouvir…')};
+$('novo').onclick=()=>{if(busy)return toast('Espera pela resposta.');conversa=undefined;anexo=null;$('anexo').textContent='';$('chat').replaceChildren(ola);ola.hidden=false};
 </script>
 </body>
 </html>
