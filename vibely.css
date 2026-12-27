@@ -77,3 +77,5 @@ button.book>span:last-child{flex:1;min-width:0}.book b{display:inline;text-decor
 dialog.full-read{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding:10px}.full-read .reader{height:calc(100dvh - 110px)}
 button.book>.ler{flex:none;align-self:center;background:var(--pri);color:#fff;padding:7px 16px;border-radius:30px;font-weight:600}
 button.book>span.ler:last-child{flex:0 0 auto;min-width:max-content;white-space:nowrap}button.book>span:nth-child(2){flex:1;min-width:0}
+.iacard{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:14px 16px;border-radius:22px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#5b3df5,#e4418f)}
+.iacard img{width:48px;height:48px;border-radius:14px;border:2px solid #fff6}.iacard span{flex:1;display:flex;flex-direction:column}.iacard em{font-style:normal;font-weight:600;background:#fff;color:#5b3df5;padding:8px 16px;border-radius:30px}
