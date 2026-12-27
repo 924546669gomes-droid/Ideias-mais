@@ -89,6 +89,7 @@ dialog label{display:block;margin-top:12px;font-size:.85rem}#saida{display:flex;
 .md{white-space:normal}.md p,.md ul,.md ol{margin:8px 0}.md h3{font-size:1.1rem;margin:16px 0 6px}.md pre{overflow-x:auto;background:#1b1b20;padding:12px;border-radius:12px}
 .md .tab{overflow-x:auto}.md table{border-collapse:collapse}.md td,.md th{border:1px solid #3a3a40;padding:6px 10px;text-align:left}
 .msg img{display:block;max-width:100%;border-radius:14px}.msg a{color:#b9a8ff}.galeria{display:grid;grid-template-columns:1fr 1fr;gap:8px}.galeria img{width:100%;height:140px;object-fit:cover}
+.acoes{flex-wrap:wrap;align-items:center;margin-top:8px}.acoes .com{width:auto;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:18px;background:#222225;color:#eeedf2;font-size:.85rem}.acoes .com svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -119,12 +120,12 @@ try{lista=JSON.parse(localStorage.getItem('vibely-ia'))||[]}catch{}
 async function iniciar(){const [{initializeApp},ai]=await Promise.all([import(V+'app.js'),import(V+'ai.js')]);
 const app=initializeApp(window.VIBELY.firebase,'ia');
 if(CHAVE_APPCHECK){const c=await import(V+'app-check.js');c.initializeAppCheck(app,{provider:new c.ReCaptchaEnterpriseProvider(CHAVE_APPCHECK),isTokenAutoRefreshEnabled:true})}
-estudio={ai,app};return (nome,extra,web)=>ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:nome,systemInstruction:'És a VIBELY AI, uma assistente de estudo. Responde na língua em que o utilizador falar (por omissão, português), com clareza, em Markdown simples: usa títulos, listas e tabelas quando ajudarem. '+extra,...(web?{tools:[{googleSearch:{}}]}:{})},{timeout:25000})}
+estudio={ai,app};return (nome,extra,web)=>ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:nome,systemInstruction:'És a VIBELY AI, uma assistente completa: ajudas em qualquer assunto, como o dia a dia, trabalho, negócios, escrita, ideias, programação, estudo, viagens, cozinha ou simplesmente conversar. Não assumas que a pessoa está a estudar. Esta app cria imagens: se pedirem uma, diz para escreverem «cria uma imagem de …» e nunca digas que és só de texto. Responde na língua em que o utilizador falar (por omissão, português), com clareza, em Markdown simples: usa títulos, listas e tabelas quando ajudarem. '+extra,...(web?{tools:[{googleSearch:{}}]}:{})},{timeout:25000})}
 let modelo;const MODELOS=['gemini-3.5-flash-lite','gemini-3.8-flash'];
 function balao(t,c=''){const e=h('div',{className:'msg '+c,textContent:t});$('chat').append(e);e.scrollIntoView({block:'end'});return e}
 async function perguntar(t){const fs=anexos;if(fs.length&&!t)t='Explica o que enviei.';if(busy||!t||!need())return;busy=true;send.disabled=true;ola.hidden=true;$('p').value='';icone();document.querySelectorAll('.refazer').forEach(b=>b.remove());balao(t+fs.map(f=>'\n📎 '+f.name).join(''),'eu');anexos=[];$('abrir').disabled=true;$('menu').hidden=true;$('anexo').replaceChildren();const r=balao('A pensar…');
 try{const foto=!fs.length&&t.match(RE_FOTOS);
-if(foto)await mostrarFotos(r,t,foto[1]);else if(!fs.length&&RE_IMG.test(t))await imagemNaConversa(r,t);else{modelo??=iniciar();const criar=await modelo;
+if(!fs.length&&RE_SEM_TEMA.test(t)){const p='Claro! Que imagem queres? Por exemplo: «cria uma imagem de um farol ao pôr do sol».';formatar(r,p);acoes(r);r.querySelector('.refazer').remove();registar(t,p)}else if(foto)await mostrarFotos(r,t,foto[1]);else if(!fs.length&&RE_IMG.test(t))await imagemNaConversa(r,t);else{modelo??=iniciar();const criar=await modelo;
 for(let i=0;;i++){try{const historico=conversa?await conversa.getHistory():atual.h;const chat=conversa&&i===0?conversa:criar((pensar?[...MODELOS].reverse():MODELOS)[i],$('esp').value+' Responde '+$('tam').value+'.',pesquisa).startChat({history:historico});const x=await chat.sendMessageStream(fs.length?[{text:t},...await Promise.all(fs.map(async f=>({inlineData:{mimeType:f.type,data:await base64(f)}})))]:t);let s='';for await(const parte of x.stream){s+=parte.text();formatar(r,s);r.scrollIntoView({block:'end'})}conversa=chat;ultima=s;await guardar(t);if(!fs.length)acoes(r);else acoes(r),r.querySelector('.refazer').remove();fontes(r,(await x.response).candidates?.[0]?.groundingMetadata);if(lerAuto&&!S)ouvirTexto(plano(s));break}
 catch(e){if(i>=MODELOS.length-1||!/429|503|overloaded|abort|timeout/i.test(e.message))throw e;r.textContent='A IA está ocupada, a tentar outra vez…';await new Promise(ok=>setTimeout(ok,2000))}}}}
 catch(e){console.error(e);r.textContent=/429|503|overloaded|abort|timeout/i.test(e.message)?'A IA está muito ocupada neste momento. Espera um pouco e toca em enviar outra vez.':'Não consegui responder.\n'+(e.message||e);$('p').value=t;anexos=fs}
@@ -152,7 +153,8 @@ return h}
 function formatar(e,t){e.classList.add('md');e.innerHTML=md(t)}
 const plano=t=>{const d=document.createElement('div');d.innerHTML=md(t).replace(/<\/(p|li|h3|td|th|tr)>/g,'. $&');return d.textContent};
 // imagens e fotografias dentro da conversa
-const RE_IMG=/^(?:por favor,?\s*)?(?:(?:cria|crie|criar|gera|gere|gerar|faz|faça|fazer)(?:-me)?\s.{0,30}?(?:imagem|desenho|ilustração|log[oó]tipo|logo|cartaz)(?![\wÀ-ú])|desenh(?:a|e|ar)(?:-me)?\s)/i;
+const RE_IMG=/^(?:por favor,?\s*)?(?:(?:cria|crie|criar|gera|gere|gerar|faz|faça|fazer)(?:-me)?\s.{0,30}?(?:imagem|desenho|imagens|ilustração|log[oó]tipo|logo|cartaz)(?![\wÀ-ú])|desenh(?:a|e|ar)(?:-me)?\s)/i;
+const RE_SEM_TEMA=/^(?:por favor,?\s*)?(?:cria|crie|criar|gera|gere|gerar|faz|faça|fazer)(?:-me)?\s+(?:umas?\s+)?(?:imagem|imagens)[.!?\s]*$/i;
 const RE_FOTOS=/^(?:por favor,?\s*)?(?:mostra|mostre|mostrar|procura|procure|pesquisa|quero ver)(?:-me)?\s+(?:(?:umas|algumas)\s+)?(?:fotos?|fotografias?|imagens?)\s+(?:de|do|da|dos|das)\s+(.+?)[.?!]*$/i;
 function registar(t,resposta){atual.h.push({role:'user',parts:[{text:t}]},{role:'model',parts:[{text:resposta}]});conversa=undefined;if(temporaria)return;atual.t??=t.slice(0,60);$('titulo').textContent=atual.t;lista=[atual,...lista.filter(c=>c!==atual)].slice(0,30);try{localStorage.setItem('vibely-ia',JSON.stringify(lista))}catch{}}
 async function imagemNaConversa(r,t){r.textContent='A criar a imagem… pode demorar um minuto.';modelo??=iniciar();await modelo;const{ai,app}=estudio;
@@ -183,11 +185,11 @@ catch(e){console.error(e);$('info').textContent=/429|quota/i.test(e.message)?'Li
 $('gerar').disabled=false};
 let anexos=[],pensar=false,pesquisa=false;
 function acoes(r){const t=r.innerText,d=h('div',{className:'acoes'});
-const botao=(nome,svg,fn,c='')=>{const x=h('button',{type:'button',className:c,onclick:fn});x.innerHTML=svg;x.setAttribute('aria-label',nome);d.append(x)};
+const botao=(nome,svg,fn,c='')=>{const x=h('button',{type:'button',className:c,onclick:fn});x.innerHTML=svg;if(c==='com')x.append(nome);x.setAttribute('aria-label',nome);d.append(x)};
 const copiarTexto=()=>navigator.clipboard.writeText(t).then(()=>toast('Copiado.'));
-botao('Copiar','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>',copiarTexto);
+botao('Copiar','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>',copiarTexto,'com');
+botao('Ouvir','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',()=>ouvirTexto(t),'com');
 botao('Partilhar','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg>',()=>navigator.share?navigator.share({text:t}).catch(()=>{}):copiarTexto());
-botao('Ouvir','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',()=>ouvirTexto(t));
 botao('Responder outra vez','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg>',refazer,'refazer');
 r.append(d)}
 function refazer(){const u=atual.h.at(-2);if(busy||!u||!need())return;const t=u.parts[0].text;atual.h=atual.h.slice(0,-2);conversa=undefined;[...$('chat').querySelectorAll('.msg')].slice(-2).forEach(e=>e.remove());perguntar(t)}
@@ -230,7 +232,7 @@ const L=live={ctx:new AudioContext({sampleRate:16000}),fontes:new Set(),fim:0,eu
 try{L.ctx.resume();L.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
 if(live!==L)return L.stream.getTracks().forEach(t=>t.stop());
 estado('A ligar…');modelo??=iniciar();await modelo;const{ai,app}=estudio;
-const m=ai.getLiveGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-4-live',systemInstruction:'És a VIBELY AI, uma assistente de estudo. Fala na língua do utilizador (por omissão, português), de forma natural e curta.',generationConfig:{responseModalities:['AUDIO'],inputAudioTranscription:{},outputAudioTranscription:{},speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:$('voznome').value}}}}});
+const m=ai.getLiveGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-4-live',systemInstruction:'És a VIBELY AI, uma assistente completa: ajudas em qualquer assunto, como o dia a dia, trabalho, negócios, escrita, ideias, programação, estudo, viagens, cozinha ou simplesmente conversar. Não assumas que a pessoa está a estudar. Fala na língua do utilizador (por omissão, português), de forma natural e curta.',generationConfig:{responseModalities:['AUDIO'],inputAudioTranscription:{},outputAudioTranscription:{},speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:$('voznome').value}}}}});
 const s=await m.connect();if(live!==L)return s.close();L.s=s;
 const codigo="registerProcessor('mic',class extends AudioWorkletProcessor{b=new Int16Array(1600);n=0;process([[c]]){if(c)for(const x of c){this.b[this.n++]=Math.max(-1,Math.min(1,x))*32767;if(this.n===1600){this.port.postMessage(this.b.slice().buffer);this.n=0}}return true}})";
 const url=URL.createObjectURL(new Blob([codigo],{type:'text/javascript'}));await L.ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);if(live!==L)return;
