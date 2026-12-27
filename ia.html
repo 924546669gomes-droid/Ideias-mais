@@ -32,12 +32,14 @@ let conversa,busy=false;
 async function iniciar(){const [{initializeApp},ai]=await Promise.all([import(V+'app.js'),import(V+'ai.js')]);
 const app=initializeApp(window.VIBELY.firebase,'ia');
 if(CHAVE_APPCHECK){const c=await import(V+'app-check.js');c.initializeAppCheck(app,{provider:new c.ReCaptchaEnterpriseProvider(CHAVE_APPCHECK),isTokenAutoRefreshEnabled:true})}
-return ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-3.8-flash',systemInstruction:'És a VIBELY AI, uma assistente de estudo. Responde em português, com clareza, em texto simples sem Markdown.'})}
-let modelo;
+return nome=>ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:nome,systemInstruction:'És a VIBELY AI, uma assistente de estudo. Responde em português, com clareza, em texto simples sem Markdown.'})}
+let modelo;const MODELOS=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.5-flash-lite'];
 function balao(t,c=''){const e=h('div',{className:'msg '+c,textContent:t});$('chat').append(e);e.scrollIntoView({block:'end'});return e}
 async function perguntar(t){if(busy||!t||!need())return;busy=true;send.disabled=true;ola.hidden=true;$('p').value='';balao(t,'eu');const r=balao('A pensar…');
-try{modelo??=iniciar();conversa??=(await modelo).startChat();const x=await conversa.sendMessageStream(t);let s='';for await(const parte of x.stream){s+=parte.text();r.textContent=s;r.scrollIntoView({block:'end'})}}
-catch(e){console.error(e);modelo=conversa=undefined;r.textContent='Não consegui responder.\n'+(e.message||e)}
+try{modelo??=iniciar();const criar=await modelo;
+for(let i=0;;i++){try{const historico=conversa?await conversa.getHistory():[];const chat=conversa&&i===0?conversa:criar(MODELOS[i]).startChat({history:historico});const x=await chat.sendMessageStream(t);let s='';for await(const parte of x.stream){s+=parte.text();r.textContent=s;r.scrollIntoView({block:'end'})}conversa=chat;break}
+catch(e){if(i>=MODELOS.length-1||!/429|503|overloaded/i.test(e.message))throw e;r.textContent='A IA está ocupada, a tentar outra vez…';await new Promise(ok=>setTimeout(ok,2000))}}}
+catch(e){console.error(e);r.textContent=/429|503|overloaded/i.test(e.message)?'A IA está muito ocupada neste momento. Espera um pouco e toca em enviar outra vez.':'Não consegui responder.\n'+(e.message||e);$('p').value=t}
 busy=false;send.disabled=false}
 $('f').onsubmit=e=>{e.preventDefault();perguntar($('p').value.trim())};
 ola.querySelectorAll('button').forEach(b=>b.onclick=()=>perguntar(b.textContent));
