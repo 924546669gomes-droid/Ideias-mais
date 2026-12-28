@@ -103,3 +103,6 @@ body{background:#08080d;color:var(--ink)}.app-top{position:sticky;top:0;z-index:
 #socialPanel .card{display:flex;align-items:center;gap:12px}.video{background:#000}.profile .avatar.xl{border-color:#fff}
 @media(min-width:700px){.app-top{max-width:680px;margin:auto;border-radius:0 0 18px 18px}.feed-tabs button{font-size:.9rem}main{padding-top:18px}}
 @media(max-width:390px){.feed-tabs button{font-size:.7rem;padding-left:3px;padding-right:3px}.live-short,.search-toggle,.menu-toggle{width:30px}.app-top{gap:4px}}
+
+.side-menu a.setting{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;text-decoration:none}
+.chips button.active,.profile .chips button.active{background:#5b3df5;color:#fff}
