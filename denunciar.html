@@ -1,0 +1,19 @@
+<!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Denunciar · VIBELY</title><link rel="stylesheet" href="vibely.css"></head><body>
+<header class="bar-top"><a class="back" href="./index.html">←</a><b>Denunciar conteúdo</b></header>
+<main><section class="card"><h2>Enviar denúncia</h2><p class="meta">As denúncias são privadas e revistas por moderadores autorizados.</p>
+<label>Tipo de conteúdo<select id="type"><option value="post">Publicação</option><option value="user">Utilizador</option><option value="group">Grupo</option><option value="live">Transmissão Live</option></select></label>
+<label>ID ou referência do conteúdo<input id="target" maxlength="160" placeholder="ID da publicação, utilizador, grupo ou Live"></label>
+<label>Motivo<textarea id="reason" maxlength="500" placeholder="Explica o motivo da denúncia (mínimo 3 caracteres)"></textarea></label>
+<button id="send" class="wide">Enviar denúncia</button><p id="status" class="meta" role="status"></p></section></main>
+<script src="config.js"></script><script type="module">
+import {user,db,ready,login,F} from './app.js';const $=id=>document.getElementById(id);
+$('send').onclick=async()=>{
+ if(!user){login();return}
+ const targetId=$('target').value.trim(),reason=$('reason').value.trim();
+ if(!targetId||reason.length<3){$('status').textContent='Indica o conteúdo e explica o motivo.';return}
+ $('send').disabled=true;
+ try{await F.addDoc(F.collection(db,'reports'),{reporterUid:user.uid,targetType:$('type').value,targetId,reason,status:'open',createdAt:F.serverTimestamp()});$('status').textContent='Denúncia enviada. Obrigado por ajudar a manter a VIBELY segura.';$('target').value='';$('reason').value=''}
+ catch(e){$('status').textContent='Não foi possível enviar. Verifica a ligação e as regras Firestore.'}
+ finally{$('send').disabled=false}
+};
+</script></body></html>

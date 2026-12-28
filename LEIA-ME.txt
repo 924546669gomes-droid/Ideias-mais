@@ -1,0 +1,69 @@
+VIBELY 2.3 — PACOTE DE IMPLEMENTAÇÃO FIREBASE
+
+O QUE FOI ADICIONADO / ALTERADO
+- Upload de imagens, vídeos e PDFs com Firebase Storage (Cloudinary deixou de ser necessário para uploads).
+- VIBELY AI com Firebase AI Logic e Gemini (requer ativação no projeto e quotas disponíveis).
+- Mensagens privadas em tempo real via Firestore (abrir conversa usando o UID Firebase do destinatário).
+- Criação e adesão a grupos no Firestore.
+- Diretório de salas Live que encaminha para a sala de vídeo WebRTC já existente em reuniao.html.
+- Regras iniciais de segurança Firestore e Storage.
+- firebase.json para Firebase CLI Hosting + deploy das regras.
+
+CONFIGURAÇÃO OBRIGATÓRIA NO PROJETO vibely-9f177
+1. Copia config.js para a raiz publicada (já preenchido para o projeto indicado neste trabalho). Não o substituas por config.example.js.
+2. Firebase Console > Authentication > Sign-in method: ativa Google.
+3. Authentication > Settings > Authorized domains: adiciona o domínio real onde vais publicar a VIBELY (e localhost para testes locais).
+4. Firestore Database: cria a base de dados. Depois publica firestore.rules.
+5. Storage: ativa Firebase Storage e publica storage.rules. Confirma que o bucket no config.js corresponde ao bucket real.
+6. Firebase AI Logic: ativa o serviço no projeto, escolhe o fornecedor/modelo Gemini disponível e configura App Check antes de produção. O modelo indicado no cliente é gemini-2.5-flash; altera em ia.html se esse modelo não estiver disponível na tua região/conta.
+7. Instala Firebase CLI e executa na pasta do projeto:
+   npm install -g firebase-tools
+   firebase login
+   firebase use vibely-9f177
+   firebase deploy --only firestore:rules,storage,hosting
+
+TESTES MANUAIS
+- Entrar com Google.
+- Criar publicação e enviar imagem/PDF; verificar Storage > Files.
+- Abrir VIBELY AI e enviar uma pergunta.
+- Criar grupo e participar noutro utilizador.
+- Abrir mensagens com o UID Firebase de outro utilizador (ambos precisam de conta e regras publicadas).
+- Criar Live e testar com duas contas/dispositivos e permissões de câmara/microfone.
+
+LIMITAÇÕES / PONTOS A CONCLUIR ANTES DE PRODUÇÃO
+- Não foi possível aceder à tua consola Firebase nem executar deploy no teu projeto; as regras e serviços precisam de ser publicados e testados por ti.
+- Mensagens: nesta primeira versão, o destinatário é indicado pelo UID; ainda não existe pesquisa de utilizadores por nome nem anexos nas conversas.
+- Notificações: a Caixa de entrada existente lista eventos de atividade; push notifications (FCM), preferências e criação automática de eventos de gostos/comentários/seguidores ainda precisam de Cloud Functions e configuração de envio.
+- Live usa PeerJS/WebRTC no navegador e precisa de HTTPS, permissões e teste de rede. Não tem gravação, moderação nem garantia de ligação em redes restritivas.
+- Grupos: criação e adesão estão implementadas; feed/chat/moderação de grupo ainda não.
+- As regras fornecidas são um ponto de partida; devem ser revistas para o modelo de dados final e testadas no Firebase Emulator Suite.
+- Não publiques dados pessoais ou ficheiros sensíveis com permissões públicas. Ajusta as regras de leitura do Storage conforme a privacidade pretendida.
+
+SEGURANÇA
+A apiKey Firebase Web é identificador público da aplicação, não uma credencial de servidor. A segurança depende das regras, Authentication, App Check e restrições da chave na Google Cloud. Nunca coloques service-account JSON, tokens privados ou chaves de servidor em config.js.
+
+
+ATUALIZAÇÃO FIREBASE - INTEGRAÇÕES
+
+- Notificações dentro da aplicação: gostos, comentários, novos seguidores e mensagens.
+- Mensagens: pesquisa de utilizadores pelo nome (nameLower) e conversa em tempo real.
+- Grupos: chat em tempo real disponível apenas para membros.
+- Regras Firestore atualizadas para notificações, conversas e mensagens de grupos.
+- Regras Storage atualizadas para uploads do próprio utilizador.
+- Índices Firestore incluídos em firestore.indexes.json.
+
+PUBLICAÇÃO (na pasta VIBELY_2.0):
+1. Instala Firebase CLI: npm install -g firebase-tools
+2. Executa: firebase login
+3. Executa: firebase use vibely-9f177 (ou seleciona o projeto correto)
+4. Executa: firebase deploy --only firestore:rules,firestore:indexes,storage
+5. Para publicar o site: firebase deploy --only hosting
+
+ANTES DE PRODUÇÃO:
+- Ativar Authentication > Sign-in method > Google e adicionar o domínio de alojamento aos domínios autorizados.
+- Confirmar que Firestore Database e Storage estão criados no projeto.
+- Ativar Firebase AI Logic na consola e confirmar a disponibilidade/região do modelo.
+- A VIBELY AI usa Firebase AI Logic; não inclui uma chave privada no frontend.
+- Notificações atuais são in-app. Push em segundo plano (FCM) exige uma chave Web Push VAPID e configuração adicional na consola.
+- Live usa PeerJS/WebRTC e precisa de serviço de sinalização/STUN/TURN confiável para redes restritivas; não é garantido em todas as redes.
+- Executar testes com duas contas antes de abrir ao público.

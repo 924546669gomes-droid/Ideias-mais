@@ -1,0 +1,19 @@
+{
+  "name": "vibely-ai",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Plataforma modular VIBELY AI com modelo local de código aberto",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test:rules": "firebase emulators:exec --only firestore \"node tests/firestore.rules.test.js\""
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.6.0"
+  }
+}

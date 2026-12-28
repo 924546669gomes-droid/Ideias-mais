@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" href="logo.svg"><title>VIBELY · Reunião</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add_circle,arrow_back,call_end,cameraswitch,chat_bubble,chevron_left,chevron_right,close,delete,download,favorite,grid_view,home,install_mobile,library_books,lock,mic,mic_off,person,person_add,play_circle,record_voice_over,school,send,sensors,share,splitscreen,video_call,videocam,videocam_off,volume_up&display=block" rel="stylesheet"><link rel="stylesheet" href="vibely.css">
+<link rel="icon" href="logo.svg"><title>VIBELY · Reunião</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,add_circle,add_photo_alternate,arrow_back,auto_awesome,call_end,cameraswitch,chat,chat_bubble,check,chevron_left,chevron_right,close,delete,download,edit,favorite,flag,forum,grid_view,group,history,home,install_mobile,library_books,lock,login,logout,mark_email_unread,menu,mic,mic_off,movie,notifications,person,person_add,photo_library,picture_as_pdf,play_circle,record_voice_over,school,search,send,sensors,settings,share,splitscreen,upload_file,video_call,videocam,videocam_off,volume_up&display=block" rel="stylesheet"><link rel="stylesheet" href="vibely.css">
 <style>
 body{background:#120d2b;color:#fff;height:100dvh;display:flex;flex-direction:column;padding:10px;gap:8px}
 .bar,.views{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.bar-top{color:#fff;padding:0}.bar-top .back{background:#2c2456;color:#fff}#count{background:#2c2456;border-radius:20px;padding:6px 12px}.tag{display:flex;gap:4px;align-items:center}.off img{width:96px;height:96px;border-radius:50%}
@@ -23,10 +23,11 @@ video{width:100%;height:100%;object-fit:cover}.tile>.off{position:absolute;inset
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="config.js"></script>
 <script type="module">
-import {need,onUser,log,safe} from './app.js';
+import {need,onUser,log,safe,db,F} from './app.js';
+const peerOptions={config:{iceServers:(window.VIBELY?.iceServers?.length?window.VIBELY.iceServers:[{urls:'stun:stun.l.google.com:19302'}])}};
 const $=id=>document.getElementById(id),say=m=>$('msg').textContent=m;
-const room=location.hash.slice(1),guests=new Map(),tiles=new Map(),states=new Map(),calls=new Map(),MAX=19;
-let stream,peer,host,id=room,view='4',page=0;
+const live=new URLSearchParams(location.search).get('host'),room=live?'':location.hash.slice(1),guests=new Map(),tiles=new Map(),states=new Map(),calls=new Map(),MAX=19;
+let stream,peer,host,id=location.hash.slice(1),view='4',page=0;
 const me={name:'Eu',photo:'',mic:true,cam:true};
 function tile(key){let t=tiles.get(key);if(t)return t;
 const el=document.createElement('div');el.className='tile';
@@ -56,13 +57,14 @@ function setState(k,s){states.set(k,s);paint(k)}
 function tell(){if(!peer)return;const m={state:[peer.id,{...me}]};
 if(room)host?.open&&host.send(m);else{setState(...m.state);guests.forEach(g=>g.send(m))}}
 let t0;
-function joined(){t0=Date.now();$('go').hidden=true;log(room?'entrou numa reunião':'criou uma reunião',new Date().toLocaleString('pt'));$('share').hidden=false;say('Toca numa pessoa para a ver em grande.')}
+function setLive(active){if(live&&db)F.updateDoc(F.doc(db,'liveRooms',live),{active}).catch(()=>{})}
+function joined(){setLive(true);t0=Date.now();$('go').hidden=true;log(room?'entrou numa reunião':'criou uma reunião',new Date().toLocaleString('pt'));$('share').hidden=false;say('Toca numa pessoa para a ver em grande.')}
 function start(){
 if(!need())return;
 if(!window.Peer)return say('Sem ligação ao serviço. Verifica a internet.');
 $('go').disabled=true;say('A ligar…');
-if(!room)id='vibely-r-'+Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join('');
-peer=room?new Peer():new Peer(id);
+if(!room&&!live)id='vibely-r-'+Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(36)).join('');
+peer=room?new Peer(undefined,peerOptions):new Peer(id,peerOptions);
 peer.on('call',c=>{c.answer(stream);attach(c)});
 peer.on('error',()=>say('Falha na ligação. A reunião pode já ter terminado.'));
 peer.on('open',()=>{
@@ -77,16 +79,16 @@ if(guests.size>=MAX){c.send({full:true});return}
 c.send({peers:[...guests.keys()]});states.forEach((s,k)=>c.send({state:[k,s]}));guests.set(c.peer,c);
 c.on('data',d=>{if(!d.state)return;const s=d.state[1];setState(c.peer,s);guests.forEach(g=>g!==c&&g.send({state:[c.peer,s]}))});
 c.on('close',()=>{guests.delete(c.peer);drop(c.peer);guests.forEach(g=>g.send({left:c.peer}))})}))}
-function end(){if(peer)log('saiu da reunião',new Date().toLocaleString('pt')+(t0?', duração: '+Math.round((Date.now()-t0)/60000)+' min':''));peer?.destroy();stream?.getTracks().forEach(t=>t.stop())}
+function end(){setLive(false);if(peer)log('saiu da reunião',new Date().toLocaleString('pt')+(t0?', duração: '+Math.round((Date.now()-t0)/60000)+' min':''));peer?.destroy();stream?.getTracks().forEach(t=>t.stop())}
 $('go').onclick=start;$('leave').onclick=()=>{end();location.href='./index.html'};
 function toggle(key,kind,on,off){$(key).onclick=()=>{const t=stream?.getTracks().find(t=>t.kind===kind);if(!t)return;t.enabled=me[key]=!t.enabled;
 $(key).firstChild.textContent=t.enabled?on:off;$(key).classList.toggle('off',!t.enabled);paint('me');tell()}}
 toggle('mic','audio','mic','mic_off');toggle('cam','video','videocam','videocam_off');
-$('share').onclick=async()=>{const url=location.href.split('#')[0]+'#'+id;try{if(navigator.share)await navigator.share({title:'Reunião no VIBELY',url});else{await navigator.clipboard.writeText(url);say('Link copiado.')}}catch(e){}};
+$('share').onclick=async()=>{const url=location.href.split(/[?#]/)[0]+'#'+id;try{if(navigator.share)await navigator.share({title:'Reunião no VIBELY',url});else{await navigator.clipboard.writeText(url);say('Link copiado.')}}catch(e){}};
 setInterval(()=>{let changed=false;calls.forEach((c,k)=>{const r=c.peerConnection?.getReceivers().find(r=>r.track.kind==='audio'),t=tiles.get(k);if(!t)return;
 const talking=(r?.getSynchronizationSources?.()[0]?.audioLevel||0)>.02;t.el.classList.toggle('talk',talking);if(talking&&t.el.hidden){t.spoke=Date.now();changed=true}else if(talking)t.spoke=Date.now()});if(changed&&view==='talk')layout()},500);
 addEventListener('pagehide',end);addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-if(room)$('go').textContent='Entrar na reunião';
+if(room)$('go').textContent='Entrar na reunião';if(live)$('go').textContent='Iniciar Live';
 const mine=tile('me');mine.video.muted=true;
 onUser(u=>{me.name=u?.displayName||'Eu';me.photo=u?.photoURL||'';paint('me');tell()});
 (async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240},frameRate:{max:15}},audio:true});mine.video.srcObject=stream;$('go').disabled=false;say('Tudo pronto.')}catch(e){say('Autoriza a câmara e o microfone nas definições do navegador.')}})();

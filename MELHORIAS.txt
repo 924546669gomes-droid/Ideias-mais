@@ -1,0 +1,20 @@
+CORRIGIDO
+- Live: o anfitrião entrava como convidado numa sala inexistente. A sala é marcada inativa à saída e some da lista após 12 h.
+- Push: os dois service workers substituíam-se; o link relativo fazia o envio falhar; vapidKey era lida do sítio errado.
+- Ícones em falta na fonte (menu, pesquisa, etc.).
+- Chats de grupo mostravam só as 100 mensagens mais antigas.
+- Comentários já não fecham quando o feed atualiza; menos leituras no botão Seguir.
+- Notificação de mensagem abre a conversa.
+- Privacidade: o e-mail deixa de ser guardado no perfil público (perfis antigos limpam no próximo login).
+- Regras: gostos, contagem de comentários, membros de grupos, IDs de conversa e notificações já não podem ser manipulados como antes.
+- Hosting deixa de publicar ficheiros internos.
+
+PARA PUBLICAR
+firebase deploy --only firestore:rules,functions,hosting
+
+POR FAZER
+- Testar as regras no emulador e o site com duas contas.
+- Colocar vapidKey em config.js e um servidor TURN.
+- Lista de conversas nas Mensagens.
+- A Live funciona como reunião (todos enviam vídeo, máx. 20).
+- server.js (Ollama) não é usado pelo site atual.

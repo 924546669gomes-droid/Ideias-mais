@@ -1,6 +1,6 @@
-const C=window.VIBELY,V='https://www.gstatic.com/firebasejs/10.14.1/firebase-';
+const C=window.VIBELY||{firebase:{},cloudinary:{}},V='https://www.gstatic.com/firebasejs/11.6.0/firebase-';
 export let user=null,db=null,F=null,ready=false;
-let auth,A;const subs=[];
+let auth,A,FirebaseApp;const subs=[];
 export const $=id=>document.getElementById(id);
 export function h(tag,props={},...kids){const e=document.createElement(tag);Object.assign(e,props);e.append(...kids.flat().filter(k=>k!=null&&k!==false));return e}
 export const icon=n=>h('span',{className:'ms',ariaHidden:'true',textContent:n});
@@ -15,12 +15,13 @@ export const logout=()=>A.signOut(auth);
 export function need(){if(user)return user;const d=sheet(h('img',{src:'./logo.svg',className:'biglogo',alt:''}),h('h2',{textContent:'Entra para continuar'}),h('p',{className:'muted',textContent:'Usa a tua conta Google para participar.'}),btn('login','Entrar com o Google',()=>{d.close();login()},'wide'));return null}
 export const onUser=f=>{subs.push(f);f(user)};
 export function log(type,detail){if(user)F.addDoc(F.collection(db,'activity'),{uid:user.uid,name:user.displayName,type,detail,at:F.serverTimestamp()}).catch(()=>{})}
+export function notify(to,type,detail,link=''){if(!ready||!user||!to||to===user.uid)return Promise.resolve();return F.addDoc(F.collection(db,'notifications'),{to,from:user.uid,fromName:user.displayName||'Utilizador VIBELY',fromPhoto:user.photoURL||'',type,detail:String(detail||'').slice(0,180),link,read:false,at:F.serverTimestamp()}).catch(()=>{})}
 export const stamp=()=>({uid:user.uid,name:user.displayName,photo:user.photoURL||'',at:F.serverTimestamp()});
-export async function upload(file){const c=C.cloudinary;if(!c.cloudName||!c.uploadPreset)throw Error('O Cloudinary ainda não está configurado.');
-if(file.size>(file.type.startsWith('video/')?100:10)*1048576)throw Error('Ficheiro grande demais: '+file.name);
-const f=new FormData();f.append('file',file);f.append('upload_preset',c.uploadPreset);
-const r=await fetch(`https://api.cloudinary.com/v1_1/${c.cloudName}/auto/upload`,{method:'POST',body:f});
-if(!r.ok)throw Error('O envio falhou: '+file.name);return (await r.json()).secure_url}
+export async function upload(file){if(!ready||!user)throw Error('Entra na tua conta antes de enviar ficheiros.');
+if(file.size>(file.type.startsWith('video/')?100:25)*1048576)throw Error('Ficheiro grande demais: '+file.name);
+const S=await import(V+'storage.js'),storage=S.getStorage(FirebaseApp);const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+const path=`uploads/${user.uid}/${Date.now()}_${safeName}`,ref=S.ref(storage,path);
+await S.uploadBytes(ref,file,{contentType:file.type||'application/octet-stream',customMetadata:{owner:user.uid}});return await S.getDownloadURL(ref)}
 export const thumb=(u,w=600)=>safe(u).replace('/upload/',`/upload/c_limit,w_${w},q_auto,f_auto/`);
 export function gallery(urls){const n=urls.length,all=()=>sheet(...urls.map(u=>h('img',{src:thumb(u,1200),className:'full',alt:'Fotografia'})));
 return h('div',{className:'gallery g'+Math.min(n,3)},urls.slice(0,3).map((u,i)=>h('button',{type:'button',onclick:all,ariaLabel:'Ver fotografias'},h('img',{src:thumb(u),alt:'',loading:'lazy'}),i===2&&n>3?h('b',{textContent:'+'+(n-3)+' mais'}):null)))}
@@ -33,6 +34,6 @@ try{const P=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/
 const doc=await P.getDocument({url:safe(url),isEvalSupported:false}).promise;box.textContent='';
 for(let i=1;i<=Math.min(doc.numPages,20);i++){const p=await doc.getPage(i),v=p.getViewport({scale:1.6}),c=h('canvas',{className:'full',width:v.width,height:v.height});box.append(c);await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise}}
 catch(e){box.textContent='Não foi possível mostrar a pré-visualização.'}}
-if(C.firebase.apiKey){try{const [app,a,f]=await Promise.all([import(V+'app.js'),import(V+'auth.js'),import(V+'firestore.js')]);
-const i=app.initializeApp(C.firebase);A=a;F=f;auth=a.getAuth(i);db=f.getFirestore(i);ready=true;
-a.onAuthStateChanged(auth,u=>{user=u;if(u)f.setDoc(f.doc(db,'users',u.uid),{name:u.displayName,photo:u.photoURL||''},{merge:true}).catch(()=>{});subs.forEach(s=>s(u))})}catch(e){toast('Sem ligação ao Firebase.')}}
+if(C.firebase?.apiKey){try{const [app,a,f]=await Promise.all([import(V+'app.js'),import(V+'auth.js'),import(V+'firestore.js')]);
+const i=app.initializeApp(C.firebase);FirebaseApp=i;A=a;F=f;auth=a.getAuth(i);db=f.getFirestore(i);ready=true;
+a.onAuthStateChanged(auth,u=>{user=u;if(u)f.setDoc(f.doc(db,'users',u.uid),{name:u.displayName||'Utilizador VIBELY',displayName:u.displayName||'Utilizador VIBELY',nameLower:(u.displayName||'utilizador vibely').toLowerCase(),email:f.deleteField(),photo:u.photoURL||'',lastSeen:f.serverTimestamp()},{merge:true}).catch(()=>{});subs.forEach(s=>s(u))})}catch(e){toast('Sem ligação ao Firebase.')}}

@@ -1,0 +1,49 @@
+VIBELY 2.3 — COMPLEMENTO DE IMPLEMENTAÇÃO FIREBASE
+==================================================
+
+ESTA ENTREGA CONTÉM CÓDIGO E CONFIGURAÇÃO. NÃO FOI FEITO DEPLOY NA CONTA FIREBASE.
+
+1) PUSH NOTIFICATIONS (FCM)
+- Firebase Console > Project settings > Cloud Messaging > Web Push certificates.
+- Cria/obtém a chave VAPID e coloca-a em config.js: firebase.vapidKey (no objeto window.VIBELY).
+- Confirma que o domínio do site usa HTTPS e está autorizado em Authentication.
+- Abre push.html com sessão iniciada e clica "Ativar notificações".
+- Cloud Function sendPushNotification envia push quando é criado um documento notifications/{id}.
+- A função usa região europe-west1.
+
+2) DENÚNCIAS E MODERAÇÃO
+- Abre denunciar.html, identifica o conteúdo e envia o motivo.
+- Denúncias ficam em reports; leitura é permitida ao autor e a moderadores com custom claim admin=true.
+- resolveReport é callable e exige custom claim admin=true.
+- A atribuição do claim admin deve ser feita por um administrador de confiança via Admin SDK num ambiente seguro. Nunca no browser.
+- O formulário não remove automaticamente conteúdo. A decisão é manual do moderador.
+
+3) LIVE / WEBRTC
+- ICE usa STUN público como fallback.
+- Para redes móveis, CGNAT e firewalls, configura TURN confiável em config.js -> iceServers.
+- Exemplo de formato (substituir por credenciais válidas, não publicar credenciais privadas):
+  { urls: "turn:turn.example.com:3478", username: "UTILIZADOR", credential: "SEGREDO" }
+- TURN requer fornecedor/servidor próprio. Sem TURN não se garante ligação em todas as redes.
+- Testar pelo menos dois dispositivos em redes diferentes, câmara/microfone, entrada/saída e reconexão.
+
+4) PUBLICAÇÃO
+Na pasta VIBELY_2.0:
+  npm install
+  cd functions && npm install && cd ..
+  firebase login
+  firebase use vibely-9f177
+  firebase deploy --only firestore:rules,firestore:indexes,storage,functions,hosting
+
+Atenção: functions requer plano Firebase/Google Cloud com faturação (Blaze) em muitos cenários de deploy e execução. Confirma custos e limites antes de ativar.
+
+5) TESTES REAIS
+- Os testes em tests/firestore.rules.test.js são testes locais do Emulator Suite, não resultados de execução.
+- Instala Java e Firebase CLI; executa npm install e npm run test:rules.
+- Depois testa com duas contas reais: chat, grupos, push, denúncias, Live e uploads.
+- Confirma Firebase Console > Functions > Logs e Cloud Messaging.
+- Não partilhes credenciais de administrador, service account ou tokens.
+
+SEGURANÇA
+- config.js contém apenas configuração Web pública Firebase e placeholders. A apiKey Web não é chave privada.
+- Não coloques service-account JSON, credenciais TURN, tokens de servidor nem segredos em ficheiros públicos.
+- As regras são uma base inicial; valida com o Emulator Suite e revê as regras de posts/grupos segundo os dados reais.
