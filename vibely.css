@@ -172,3 +172,7 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}
 #plus,#send{width:44px;height:44px;border-radius:50%;padding:0;margin:0;display:grid;place-items:center}
 #plus{background:#2a2a38;color:#fff}
 iframe.social{width:100%;height:520px;border:0;border-radius:16px;background:#fff}
+.idea .gallery{display:flex;flex-direction:column;gap:6px;height:auto;aspect-ratio:auto}
+.idea .gallery button{position:relative;width:100%;height:auto;aspect-ratio:auto;padding:0;margin:0;background:#000;border-radius:16px;overflow:hidden}
+.idea .gallery img{display:block;width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:contain}
+.idea button.more{width:40px;height:40px;padding:0;margin:0;flex:none;background:transparent;color:var(--ink)}
