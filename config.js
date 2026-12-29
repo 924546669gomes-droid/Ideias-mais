@@ -1,4 +1,5 @@
 window.VIBELY = {
+  cloudinary: { cloud: 'iup3vdwh', preset: 'vibely' },
   firebase: {
     apiKey: "AIzaSyASzpnQeuOrttYSsb4eHFQ74kha9lwZ0ZA",
     authDomain: "vibely-9f177.firebaseapp.com",
@@ -9,7 +10,7 @@ window.VIBELY = {
   },
   // Obtém VAPID em Firebase Console > Project settings > Cloud Messaging.
   // Para Live estável, configura STUN/TURN próprio ou de fornecedor confiável.
-  vapidKey: '',
+  vapidKey: 'BF2qBRbEqnu2LdzZNl6UDmkpdKwURUw_I2-MyxWy7go6Q9KqnNJmGk_m_Oh1wB_v5e8nR_11S2fk3noxyDfHhGk',
   iceServers: [
     { urls: 'stun:stun.l.google.com:19302' }
   ]
