@@ -10,7 +10,7 @@
 <input id="search" type="search" placeholder="Pesquisar vídeos, ideias e pessoas" aria-label="Pesquisar" hidden><div id="posts"></div></section><section id="socialPanel" hidden></section>
 <section id="publish" hidden><div class="composer2"><div id="me"></div><h2>O que queres partilhar?</h2><div id="prev" class="previews"></div>
 <div class="box"><textarea id="text" maxlength="1000" rows="3" placeholder="Escreve a tua publicação…"></textarea><div class="bar"><button type="button" id="plus" aria-label="Juntar"><span class="ms">add</span></button><span></span><button type="button" id="send" aria-label="Publicar"><span class="ms">send</span></button></div></div>
-<div class="chips" id="cats" hidden></div><input id="gallery" type="file" accept="image/*,video/*" multiple hidden><input id="record" type="file" accept="video/*" capture="environment" hidden><input id="doc" type="file" accept="application/pdf" hidden><details><summary>Juntar vídeo do YouTube</summary><input id="video" type="url" placeholder="Cola o link"></details></div></section>
+<div class="chips" id="cats" hidden></div><input id="gallery" type="file" accept="image/*,video/*" multiple hidden><input id="record" type="file" accept="video/*" capture="environment" hidden><input id="doc" type="file" accept="application/pdf" hidden><details><summary>Juntar link (YouTube, TikTok, Instagram, Facebook)</summary><input id="video" type="url" placeholder="Cola o link"></details></div></section>
 <section id="profile" hidden></section></main>
 <nav class="dock"><button class="active" data-tab="feed"><span class="ms">home</span>Início</button><button data-tab="friends"><span class="ms">group</span>Amigos</button><button class="create" data-tab="publish" aria-label="Publicar"><span class="ms">add</span></button><button data-tab="activity"><span class="ms">chat_bubble</span>Caixa de entrada</button><button data-tab="profile"><span class="ms">person</span>Perfil</button></nav>
 <script src="config.js"></script>
@@ -18,6 +18,10 @@
 import {$,h,icon,btn,safe,toast,avatar,sheet,need,login,logout,onUser,log,notify,stamp,upload,gallery,pdf,user,db,F,ready} from './app.js';
 const AREAS=['Negócios'];let posts=[],area='Todas',cat=AREAS[0],videos=false,followingOnly=false,files=[],more=false,doc=null,clip=null,deferred;
 const ytid=u=>(u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|live\/)([\w-]{11})/)||[])[1]||'';
+const social=u=>{try{const x=new URL(u);if(x.protocol!=='https:')return null;const host=x.hostname.replace(/^(www|m|web|vm|vt)\./,'');return ['tiktok.com','instagram.com','facebook.com','fb.watch'].includes(host)?x.href:null}catch(e){return null}};
+function embed(url){if(!social(url))return null;const t=url.match(/tiktok\.com\/.*\/video\/(\d+)/),ig=url.match(/instagram\.com\/(?:[\w.]+\/)?(p|reel|tv)\/([\w-]+)/),fb=/facebook\.com|fb\.watch/.test(url);
+const src=t?'https://www.tiktok.com/embed/v2/'+t[1]:ig?'https://www.instagram.com/'+ig[1]+'/'+ig[2]+'/embed':fb?'https://www.facebook.com/plugins/'+(/video|watch|reel/.test(url)?'video':'post')+'.php?show_text=true&href='+encodeURIComponent(url):'';
+return h('div',{},src?h('iframe',{className:'social',src,allowFullscreen:true,title:'Publicação partilhada'}):null,h('a',{href:url,target:'_blank',rel:'noopener',textContent:'Abrir a publicação original'}))}
 const when=t=>t?.toDate?t.toDate().toLocaleDateString('pt',{day:'numeric',month:'short'}):'agora';
 function chips(box,list,get,set){box.replaceChildren(...list.map(a=>h('button',{type:'button',textContent:a,className:get()===a?'active':'',onclick:()=>{set(a);chips(box,list,get,set)}})))}
 chips($('cats'),AREAS,()=>cat,a=>cat=a);
@@ -33,6 +37,7 @@ if(openComments.has(p.id))comments().catch(()=>{});
 return h('article',{className:'idea'},h('div',{className:'who'},avatar(p.name,p.photo),h('div',{className:'grow'},h('b',{textContent:p.name}),h('div',{className:'meta',textContent:when(p.at)})),followControl(),h('span',{className:'category',textContent:p.category})),
 h('p',{textContent:p.text}),p.photos?.length?gallery(p.photos):null,
 p.video&&/^[\w-]{11}$/.test(p.video)?h('iframe',{className:'video',src:'https://www.youtube-nocookie.com/embed/'+p.video,allowFullscreen:true,title:'Vídeo'}):null,
+p.link?embed(p.link):null,
 p.clip?h('video',{className:'video',src:safe(p.clip),controls:true,playsInline:true,preload:'metadata'}):null,
 p.pdf?btn('picture_as_pdf',p.pdf.name,()=>pdf(p.pdf.url,p.pdf.name),'secondary wide'):null,
 h('div',{className:'actions'},btn('favorite',String((p.likedBy||[]).length),()=>{if(!need())return;F.updateDoc(ref(),{likedBy:(liked?F.arrayRemove:F.arrayUnion)(user.uid)}).then(()=>{if(!liked)notify(p.uid,'gosto',(user.displayName||'Alguém')+' gostou da tua publicação.','./index.html')}).catch(()=>toast('Falhou.'))},'secondary'+(liked?' on':'')),
@@ -45,7 +50,7 @@ h('div',{className:'empty-symbol'},icon('forum')),
 h('p',{textContent:t||'Partilha uma ideia, um vídeo ou um projeto.'}),
 create?btn('add_circle','Criar publicação',compose,'wide'):null
 )}
-function render(){const q=$('search').value.toLowerCase(),list=posts.filter(p=>(area==='Todas'||p.category===area)&&(!videos||p.video||p.clip)&&(!followingOnly||(user&&p.uid&&followingIds.has(p.uid)))&&((p.text||'')+' '+(p.name||'')+' '+(p.category||'')).toLowerCase().includes(q));
+function render(){const q=$('search').value.toLowerCase(),list=posts.filter(p=>(area==='Todas'||p.category===area)&&(!videos||p.video||p.clip||p.link)&&(!followingOnly||(user&&p.uid&&followingIds.has(p.uid)))&&((p.text||'')+' '+(p.name||'')+' '+(p.category||'')).toLowerCase().includes(q));
 $('posts').replaceChildren(...(list.length?list.map(card):[empty(followingOnly?'As publicações de quem segues aparecem aqui.':videos?'Ainda não há vídeos.':q?'Nada encontrado.':'Ainda não há publicações.',!q)]))}
 $('search').oninput=render;let followingIds=new Set();
 async function loadFollowing(){followingIds.clear();if(user){try{const s=await F.getDocs(F.collection(db,'users',user.uid,'following'));s.forEach(d=>followingIds.add(d.id))}catch(e){}}}
@@ -61,10 +66,10 @@ $('plus').onclick=chooser;
 $('doc').onchange=e=>{doc=e.target.files[0]||null;e.target.value='';previews()};
 $('record').onchange=e=>{const f=e.target.files[0];if(f){clip={file:f,url:URL.createObjectURL(f)};previews()}e.target.value=''};
 $('send').onclick=async()=>{if(!need())return;const text=$('text').value.trim(),link=$('video').value.trim();
-if(!text&&!clip&&!files.length&&!link)return toast('Escreve algo ou junta um vídeo.');if(link&&!ytid(link))return toast('Link do YouTube inválido.');
+if(!text&&!clip&&!files.length&&!link)return toast('Escreve algo ou junta um vídeo.');if(link&&!ytid(link)&&!social(link))return toast('Cola um link do YouTube, TikTok, Instagram ou Facebook.');
 $('send').disabled=true;toast('A enviar…');
 try{const photos=await Promise.all(files.map(f=>upload(f.file))),p=doc?{name:doc.name,url:await upload(doc)}:null,movie=clip?await upload(clip.file):'';
-await F.addDoc(F.collection(db,'posts'),{...stamp(),text,category:cat,video:ytid(link),photos,pdf:p,clip:movie,likedBy:[],comments:0});
+await F.addDoc(F.collection(db,'posts'),{...stamp(),text,category:cat,video:ytid(link),link:ytid(link)?'':social(link)||'',photos,pdf:p,clip:movie,likedBy:[],comments:0});
 log('publicou',text.slice(0,60));files=[];doc=clip=null;$('text').value=$('video').value='';previews();toast('Publicado!');tab('feed')}
 catch(e){toast(e.message||'Não foi possível publicar.')}$('send').disabled=false};
 async function profile(){const box=$('profile');
@@ -111,6 +116,8 @@ let stop;onUser(u=>{followingIds.clear();loadFollowing().then(render);$('drawerU
 $('me').replaceChildren(u?h('div',{className:'who'},avatar(u.displayName,u.photoURL),h('b',{textContent:u.displayName})):'');
 if(!u&&!$('publish').hidden)tab('feed');if(!$('profile').hidden)profile();render()});
 if(ready)stop=F.onSnapshot(F.query(F.collection(db,'posts'),F.orderBy('at','desc'),F.limit(50)),s=>{posts=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>toast('Não foi possível carregar.'));
+const q=new URLSearchParams(location.search),got=[q.get('url'),q.get('text')].join(' ').match(/https:\/\/\S+/)?.[0];
+if(got&&(ytid(got)||social(got))){$('video').value=got;document.querySelector('#publish details').open=true;tab('publish')}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>

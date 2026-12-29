@@ -171,3 +171,4 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}
 .composer2 .bar{display:flex;justify-content:space-between;align-items:center}
 #plus,#send{width:44px;height:44px;border-radius:50%;padding:0;margin:0;display:grid;place-items:center}
 #plus{background:#2a2a38;color:#fff}
+iframe.social{width:100%;height:520px;border:0;border-radius:16px;background:#fff}
