@@ -6,7 +6,7 @@ export function h(tag,props={},...kids){const e=document.createElement(tag);Obje
 export const icon=n=>h('span',{className:'ms',ariaHidden:'true',textContent:n});
 export const btn=(i,label,onclick,cls='')=>h('button',{type:'button',className:cls,onclick,ariaLabel:label||i},icon(i),label?' '+label:null);
 export const safe=u=>/^(https:\/\/|\.\/)/.test(u||'')?u:'#';
-export function toast(m){document.querySelector('#toast')?.remove();const t=h('div',{id:'toast',role:'status',textContent:m});document.body.append(t);setTimeout(()=>t.remove(),3500)}
+export function toast(m){document.querySelector('#toast')?.remove();const t=h('div',{id:'toast',role:'status',textContent:m});(document.querySelector('dialog[open]')||document.body).append(t);setTimeout(()=>t.remove(),3500)}
 export function avatar(name,photo,cls=''){return photo?h('img',{className:'avatar '+cls,src:safe(photo),alt:'',referrerPolicy:'no-referrer'}):h('span',{className:'avatar '+cls,textContent:(name||'?')[0].toUpperCase()})}
 export function sheet(...kids){const d=h('dialog',{},btn('close','',()=>d.close(),'x'),...kids);d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
 export async function login(){if(!ready)return toast('O Firebase ainda não está configurado (ver GUIA.md).');
@@ -19,6 +19,8 @@ export function notify(to,type,detail,link=''){if(!ready||!user||!to||to===user.
 export const stamp=()=>({uid:user.uid,name:user.displayName,photo:user.photoURL||'',at:F.serverTimestamp()});
 export async function upload(file){if(!ready||!user)throw Error('Entra na tua conta antes de enviar ficheiros.');
 if(file.size>(file.type.startsWith('video/')?100:25)*1048576)throw Error('Ficheiro grande demais: '+file.name);
+const CL=C.cloudinary||{};if(CL.cloud&&CL.preset){const fd=new FormData();fd.append('file',file);fd.append('upload_preset',CL.preset);const r=await fetch(`https://api.cloudinary.com/v1_1/${CL.cloud}/auto/upload`,{method:'POST',body:fd});const j=await r.json();if(!r.ok||!j.secure_url)throw Error('O envio do ficheiro falhou. Tenta novamente.');return j.secure_url}
+throw Error('O envio de fotos, vídeos e PDF ainda não está ligado. Publica texto ou um link do YouTube.');
 const S=await import(V+'storage.js'),storage=S.getStorage(FirebaseApp);const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
 const path=`uploads/${user.uid}/${Date.now()}_${safeName}`,ref=S.ref(storage,path);
 await S.uploadBytes(ref,file,{contentType:file.type||'application/octet-stream',customMetadata:{owner:user.uid}});return await S.getDownloadURL(ref)}

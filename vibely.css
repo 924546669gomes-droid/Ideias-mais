@@ -125,3 +125,42 @@ body{background:#08080d;color:var(--ink)}.app-top{position:sticky;top:0;z-index:
 .tile span{display:block;padding:8px;font-size:.8rem;overflow-wrap:anywhere}
 .tile small{position:absolute;left:5px;bottom:4px;display:flex;align-items:center;text-shadow:0 1px 3px #000}
 .tile small .ms{font-size:1rem}
+#toast{background:#5b3df5;color:#fff;width:max-content;max-width:88vw;text-align:center;box-shadow:0 8px 24px #0008;z-index:99}
+.side-menu{overflow-y:auto}
+dialog button.setting{color:var(--ink);text-align:left}
+.idea{border-radius:20px}
+video.video,.previews video{width:100%;max-height:70vh;border-radius:16px;background:#000;aspect-ratio:auto;height:auto}
+#publish .card{border-radius:24px}
+#publish .attach{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#publish .attach label{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 8px;margin:0;border-radius:16px;background:#242432;color:#fff}
+#send,.empty-state button.wide{background:linear-gradient(120deg,#5b3df5,#d84cc8);color:#fff}
+/* VIBELY visual 2.4 */
+:root,:root[data-theme]{color-scheme:dark;--ink:#f4f3fa;--card:#15151f;--line:#ffffff14;--soft:#2a2150;--pri:#7c5cff;--grad:linear-gradient(120deg,#6a45ff,#d84cc8)}
+body{background:radial-gradient(120% 60% at 50% -10%,#1d1440 0%,#08080d 60%) fixed #08080d;color:var(--ink)}
+.card,.idea,.empty-state{background:linear-gradient(180deg,#191924,#12121a);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px #0005}
+.idea{padding:16px;margin-bottom:14px}
+button{transition:transform .12s,filter .12s}
+button:active{transform:scale(.96);filter:brightness(1.15)}
+input:not([type=file]),textarea,select{background:#1b1b26;color:var(--ink);border:1px solid var(--line);border-radius:14px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--pri)}
+button.wide,.composer button{background:var(--grad);color:#fff;border-radius:16px}
+button.secondary{background:#222230;color:var(--ink)}
+dialog{background:#15151f;color:var(--ink);border:1px solid var(--line);border-radius:24px}
+dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}
+.side-menu{background:#101018;color:var(--ink);border-radius:24px 0 0 24px;box-shadow:-20px 0 50px #000a}
+.side-menu .setting,.side-menu a.setting{color:var(--ink);border:0;border-radius:14px;padding:13px 10px;margin:2px 0}
+.side-menu .setting:active{background:var(--soft)}
+.side-menu .setting .ms,dialog .setting .ms{color:#a78bff}
+.drawer-head b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:1.4rem}
+.dock{background:#101018ee;backdrop-filter:blur(18px);border-top:1px solid var(--line);border-radius:24px 24px 0 0;box-shadow:0 -8px 30px #0008}
+.dock button.create{background:var(--grad);border:0;box-shadow:0 6px 20px #7c5cff88;color:#fff}
+.dock button.create .ms{color:#fff}
+.feed-tabs button.active{color:#fff;text-shadow:0 0 14px #9d86ff}
+.empty-symbol{background:var(--grad);color:#fff;box-shadow:0 10px 30px #7c5cff66}
+.empty-symbol .ms{color:#fff}
+#profile .tk .avatar.xl{padding:3px;background:var(--grad)}
+.tk-actions button{border-radius:12px;border:1px solid var(--line)}
+.ptabs button.active{border-bottom-color:var(--pri)}
+.tiles{gap:4px}.tiles .tile{border-radius:12px}
+.bar-top{background:#101018ee;color:var(--ink);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.bar-top a{color:var(--ink)}
