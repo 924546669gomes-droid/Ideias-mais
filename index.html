@@ -41,7 +41,7 @@ btn('share','',()=>{const d={text:p.text,url:location.href.split('#')[0]};naviga
 user?.uid===p.uid?btn('delete','',()=>{if(confirm('Apagar esta publicação?'))F.deleteDoc(ref()).then(()=>{log('apagou','publicação');if(!$('profile').hidden)profile()})},'danger'):null),box)}
 function empty(t,create){return h('div',{className:'empty-state'},
 h('div',{className:'empty-symbol'},icon('forum')),
-h('h2',{textContent:'A tua comunidade começa aqui'}),
+
 h('p',{textContent:t||'Partilha uma ideia, um vídeo ou um projeto.'}),
 create?btn('add_circle','Criar publicação',()=>tab('publish'),'wide'):null
 )}
