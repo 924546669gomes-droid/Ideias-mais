@@ -1,5 +1,6 @@
 window.VIBELY = {
   cloudinary: { cloud: 'iup3vdwh', preset: 'vibely' },
+  recaptchaKey: '6LcPWVEuAAAAAMMVeWOxochEASocLucgBmiG8mmY',
   firebase: {
     apiKey: "AIzaSyASzpnQeuOrttYSsb4eHFQ74kha9lwZ0ZA",
     authDomain: "vibely-9f177.firebaseapp.com",
