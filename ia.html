@@ -3,27 +3,27 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#111015"><title>VIBELY AI</title><link rel="icon" href="./logo.svg">
+<link rel="preconnect" href="https://www.gstatic.com"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.4.0/firebase-ai.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.4.0/firebase-app-check.js">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{height:100%;margin:0;background:#111015;color:#f2f0f7;font:16px/1.55 system-ui,sans-serif}
-body{display:flex;flex-direction:column;height:100dvh}
+body{display:flex;flex-direction:column;position:fixed;top:0;left:0;right:0;height:100%;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .i{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center}.i:active,.i.on{background:#34303f}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-header{display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px}
+header{flex:none;display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px}
 #titulo{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main,form,#anexo{width:100%;max-width:720px;margin-inline:auto}
-main{flex:1;overflow-y:auto;padding:0 14px}
+main{flex:1;min-height:0;overflow-y:auto;padding:0 14px}
 #ola{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
 #ola img{width:60px}#ola h1{font-size:1.7rem;margin:6px 0 14px}
-#ola button{border:1px solid #34303f;border-radius:20px;padding:10px 16px}
 .eu{margin:14px 0 14px auto;width:fit-content;max-width:85%;background:#2b2736;border-radius:20px;padding:10px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .txt{white-space:pre-wrap;overflow-wrap:anywhere}
 .acoes{display:flex;margin-left:-10px}.acoes svg{width:19px;height:19px}.acoes{color:#b4aec4}
 .fontes{display:flex;flex-wrap:wrap;gap:8px}.fontes a{font-size:.8rem;color:#c5bfd4;border:1px solid #34303f;border-radius:14px;padding:4px 10px;text-decoration:none}
 iframe{width:100%;height:64px;border:0;margin-top:8px}
 #anexo{font-size:.85rem;color:#b4aec4;padding:0 20px}
-form{display:flex;align-items:flex-end;padding:6px;margin-block:8px calc(10px + env(safe-area-inset-bottom));width:calc(100% - 20px);background:#2a2831;border:1px solid #46424f;border-radius:28px;position:relative}
+form{flex:none;display:flex;align-items:flex-end;padding:6px;margin-block:8px calc(10px + env(safe-area-inset-bottom));width:calc(100% - 20px);background:#2a2831;border:1px solid #46424f;border-radius:28px;position:relative}
 textarea{flex:1;min-width:0;resize:none;border:0;outline:0;background:none;color:inherit;font:inherit;padding:9px 6px;max-height:130px}
 #acao{background:#6a45ff}
 .folha{position:absolute;bottom:calc(100% + 8px);left:0;background:#2a2831;border:1px solid #46424f;border-radius:20px;padding:6px;min-width:200px}
@@ -39,12 +39,11 @@ dialog::backdrop{background:#0009}dialog a{display:block;color:inherit;padding:1
 <header><button class="i" id="bmenu" aria-label="Conversas"></button><span id="titulo">VIBELY AI</span><button class="i" id="novo" aria-label="Nova conversa"></button></header>
 <dialog id="gaveta"><a href="./index.html">← Voltar ao VIBELY</a><div id="lista"></div></dialog>
 <main id="chat">
-<div id="ola"><img src="./logo.svg" alt=""><h1>Como posso ajudar-te?</h1>
-<button type="button">Quais são as notícias de hoje?</button><button type="button">Quero aprender algo novo</button><button type="button">Ajuda-me a escrever um texto</button></div>
+<div id="ola"><img src="./logo.svg" alt=""><h1>Como posso ajudar-te?</h1></div>
 </main>
 <div id="anexo"></div>
 <form id="f">
-<div class="folha" id="menu" hidden><button type="button" data-f="camara">Câmara</button><button type="button" data-f="fotos">Fotografias</button><button type="button" data-f="ficheiros">Ficheiros</button><button type="button" id="mais">Pensar mais</button></div>
+<div class="folha" id="menu" hidden><button type="button" data-f="camara">Câmara</button><button type="button" data-f="fotos">Fotografias</button><button type="button" data-f="ficheiros">Ficheiros</button><button type="button" id="mais">Pensar mais</button><button type="button" id="web">Pesquisar na web</button></div>
 <button type="button" class="i" id="abrir" aria-label="Anexar"></button>
 <textarea id="p" rows="1" placeholder="Perguntar à VIBELY AI" aria-label="Mensagem"></textarea>
 <button type="button" class="i" id="mic" aria-label="Ditar"></button>
@@ -61,7 +60,7 @@ const icone=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${D[n]}"/><
 for(const [id,n] of [['bmenu','menu'],['novo','novo'],['abrir','mais'],['mic','mic']])$(id).innerHTML=icone(n);
 
 let lista=[];try{lista=JSON.parse(localStorage.getItem('vibely-ia'))||[]}catch{}
-let atual=null,anexo=null,pensar=false,parar=null,porVoz=false;
+let atual=null,anexo=null,pensar=false,web=false,parar=null,porVoz=false;
 const guardar=()=>{try{localStorage.setItem('vibely-ia',JSON.stringify(lista.slice(0,30)))}catch{}};
 function estado(){const n=parar?'parar':p.value.trim()||anexo?'enviar':'voz';$('acao').innerHTML=icone(n);$('acao').ariaLabel={parar:'Parar',enviar:'Enviar',voz:'Falar com a IA'}[n]}
 const baixo=()=>chat.scrollTop=chat.scrollHeight;
@@ -70,7 +69,8 @@ let base;
 async function iniciar(){
   const [{initializeApp},ai,c]=await Promise.all([import(V+'app.js'),import(V+'ai.js'),import(V+'app-check.js')]);
   const app=initializeApp(window.VIBELY.firebase,'ia');
-  c.initializeAppCheck(app,{provider:new c.ReCaptchaEnterpriseProvider(CHAVE),isTokenAutoRefreshEnabled:true});
+  const ac=c.initializeAppCheck(app,{provider:new c.ReCaptchaEnterpriseProvider(CHAVE),isTokenAutoRefreshEnabled:true});
+  c.getToken(ac).catch(console.error);
   const s=ai.getAI(app,{backend:new ai.GoogleAIBackend()});
   return (model,pesquisa)=>ai.getGenerativeModel(s,{model,tools:pesquisa?[{googleSearch:{}}]:undefined,systemInstruction:'És a VIBELY AI, uma assistente de estudo. Responde em português, com clareza, em texto simples sem Markdown. Usa a pesquisa para temas atuais. Hoje é '+new Date().toLocaleDateString('pt-PT')+'.'},{timeout:25000});
 }
@@ -118,9 +118,10 @@ async function perguntar(q){
     const criar=await esperar(preparar());
     const msg=[{text:q}];
     if(f)msg.push({inlineData:{mimeType:f.type,data:await base64(f)}});
-    const history=conversa.msgs.flatMap(m=>[{role:'user',parts:[{text:m.q}]},{role:'model',parts:[{text:m.a}]}]);
+    const history=conversa.msgs.slice(-6).flatMap(m=>[{role:'user',parts:[{text:m.q}]},{role:'model',parts:[{text:m.a}]}]);
     const ordem=pensar?[...MODELOS].reverse():MODELOS;
-    const tentativas=[[ordem[0],true],[ordem[1],true],[ordem[0],false]];
+    const procurar=web||/hoje|agora|ontem|not[ií]cia|atual|recente|[uú]ltim|pre[cç]o|resultado|jogo|tempo em|202\d|pesquis/i.test(q);
+    const tentativas=procurar?[[ordem[0],true],[ordem[1],true],[ordem[0],false]]:[[ordem[0],false],[ordem[1],false]];
     let meta;
     for(let i=0;;i++){
       try{
@@ -159,12 +160,14 @@ $('f').onsubmit=e=>{e.preventDefault();if(parar)return parar();if(p.value.trim()
 p.oninput=()=>{p.style.height='auto';p.style.height=p.scrollHeight+'px';estado()};
 $('abrir').onclick=()=>$('menu').hidden=!$('menu').hidden;
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{$('menu').hidden=true;$(b.dataset.f).click()});
+$('web').onclick=()=>{web=!web;$('web').classList.toggle('on',web);$('menu').hidden=true};
 $('mais').onclick=()=>{pensar=!pensar;$('mais').classList.toggle('on',pensar);$('menu').hidden=true};
 for(const id of ['camara','fotos','ficheiros'])$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>8e6)return toast('O ficheiro deve ter menos de 8 MB.');anexo=f;$('anexo').textContent='📎 '+f.name;estado()};
-ola.querySelectorAll('button').forEach(b=>b.onclick=()=>perguntar(b.textContent));
 $('novo').onclick=()=>{if(parar)return toast('Espera ou para a resposta.');mostrar(null)};
 $('bmenu').onclick=()=>{$('lista').replaceChildren(...lista.map(c=>h('button',{type:'button',textContent:c.titulo,onclick:()=>{if(parar)return toast('Espera ou para a resposta.');$('gaveta').close();mostrar(c)}})));$('gaveta').showModal()};
 $('gaveta').onclick=e=>{if(e.target===$('gaveta'))$('gaveta').close()};
+const ajustar=()=>{document.body.style.height=(window.visualViewport?.height||innerHeight)+'px'};
+window.visualViewport?.addEventListener('resize',ajustar);addEventListener('resize',ajustar);ajustar();
 estado();
 </script>
 </body>
