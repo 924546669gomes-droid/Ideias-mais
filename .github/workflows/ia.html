@@ -1,40 +1,351 @@
-<!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#14141a"><title>VIBELY AI</title><style>
-*{box-sizing:border-box}html,body{height:100%;margin:0;background:#14141a;color:#f3f2f8;font:16px/1.55 system-ui,sans-serif}
-body{display:flex;flex-direction:column;height:100dvh;max-width:720px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;padding:12px}
-header a,header button{color:#ddd;background:none;border:0;font-size:1rem;text-decoration:none;padding:6px}
-main{flex:1;overflow-y:auto;padding:0 16px}
-#hello{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-#hello b{font-size:3.2rem;color:#a78bff;line-height:1}#hello h1{font:600 1.6rem Georgia,serif;margin:14px 0 0}
-.m{white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0}.me{background:#262631;border-radius:20px;padding:10px 16px;width:fit-content;max-width:85%;margin-left:auto}
-#status{color:#ffb4c0;text-align:center;font-size:.85rem;padding:0 16px}
-.box{margin:8px 12px calc(12px + env(safe-area-inset-bottom));background:#20202a;border:1px solid #ffffff18;border-radius:28px;padding:10px 12px}
-textarea{width:100%;background:none;border:0;outline:0;color:inherit;font:inherit;resize:none;padding:6px}
-.bar{display:flex;align-items:center;gap:10px}
-.round{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:#30303c;color:#fff;font-size:1.5rem;display:grid;place-items:center}
-#send{background:linear-gradient(120deg,#6a45ff,#d84cc8);margin-left:auto}#send:disabled{opacity:.5}
-#file-name{font-size:.8rem;color:#bbb;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#toast{position:fixed;left:16px;right:16px;bottom:140px;background:#5b3df5;padding:10px;border-radius:20px;text-align:center}
-</style></head><body>
-<header><a href="./index.html">← Voltar</a><strong>VIBELY AI</strong><button id="clear">Limpar</button></header>
-<main><div id="hello"><b>✳</b><h1>Como posso ajudar?</h1></div><div id="chat"></div></main>
-<div id="status"></div>
-<div class="box"><textarea id="prompt" rows="2" placeholder="Fala com a VIBELY AI…"></textarea><div class="bar"><label class="round" aria-label="Juntar foto">+<input id="pic" type="file" accept="image/*" hidden></label><span id="file-name"></span><button class="round" id="send" aria-label="Enviar">↑</button></div></div>
-<script src="config.js"></script>
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#111015"><title>VIBELY AI</title><link rel="icon" href="./logo.svg">
+<link rel="preconnect" href="https://www.gstatic.com"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.4.0/firebase-ai.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.4.0/firebase-app-check.js">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#111015;color:#f2f0f7;font:16px/1.55 system-ui,sans-serif}
+body{display:flex;flex-direction:column;position:fixed;top:0;left:0;right:0;height:100%;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.i{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center}.i:active,.i.on{background:#34303f}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+header{flex:none;display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px}
+#titulo{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main,form,#anexo{width:100%;max-width:720px;margin-inline:auto}
+main{flex:1;min-height:0;overflow-y:auto;padding:0 14px}
+#ola{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+#ola img{width:60px}#ola h1{font-size:1.7rem;margin:6px 0 14px}
+.eu{margin:14px 0 14px auto;width:fit-content;max-width:85%;background:#2b2736;border-radius:20px;padding:10px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.acoes{display:flex;margin-left:-10px}.acoes svg{width:19px;height:19px}.acoes{color:#b4aec4}
+.fontes{display:flex;flex-wrap:wrap;gap:8px}.fontes a{font-size:.8rem;color:#c5bfd4;border:1px solid #34303f;border-radius:14px;padding:4px 10px;text-decoration:none}
+iframe{width:100%;height:64px;border:0;margin-top:8px}
+#anexo{font-size:.85rem;color:#b4aec4;padding:0 20px}
+form{flex:none;display:flex;align-items:flex-end;padding:6px;margin-block:8px calc(10px + env(safe-area-inset-bottom));width:calc(100% - 20px);background:#2a2831;border:1px solid #46424f;border-radius:28px;position:relative}
+textarea{flex:1;min-width:0;resize:none;border:0;outline:0;background:none;color:inherit;font:inherit;padding:9px 6px;max-height:130px}
+#acao{background:#fff;color:#14121a}
+#vm{position:static;flex:none;width:100%;max-width:720px;height:auto;max-height:45%;margin:0 auto;border:0;text-align:center;color:inherit;padding:8px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#2b2160)}
+#vmestado{font-size:.9rem;font-weight:500;color:#c5bfd4;margin:0}
+#vmtexto{min-height:0;overflow-y:auto;margin:4px 0;font-size:.95rem}
+#orbe{width:60px;height:60px;border-radius:50%;background:#2a2831;display:grid;place-items:center;margin:6px auto 18px;flex:none}
+#vm[data-e=ouvir] #orbe{background:#6a45ff;animation:pulsar .9s ease-in-out infinite alternate}#vm[data-e=falar] #orbe{animation:pulsar .45s ease-in-out infinite alternate}#vm[data-e=pensar] #orbe{opacity:.55}
+@keyframes pulsar{to{transform:scale(1.12)}}@media(prefers-reduced-motion:reduce){#orbe{animation:none!important}}
+.vmbar{display:flex;align-items:center;gap:10px}.vmbar .i{width:48px;height:48px;background:#2a2831}
+#vmmodelo{background:#2a2831;border-radius:24px;padding:11px 18px;font-size:.9rem}
+#vmsom{margin-left:auto}#vmsom.off{opacity:.45;text-decoration:line-through}.vmbar #vmsair{background:#fff;color:#14121a;font-size:1.2rem}
+#ditado{display:none;flex:1;align-items:center;gap:8px;min-width:0}
+form.ditar>*{display:none}form.ditar>#ditado{display:flex}
+#dx,#dparar{background:#3a3744}#denviar{background:#6a45ff}
+#ondas{flex:1;min-width:0;height:28px;display:flex;align-items:center;justify-content:center;gap:3px;overflow:hidden}
+#ondas i{flex:none;width:3px;height:100%;border-radius:2px;background:#f2f0f7;animation:onda .6s ease-in-out infinite alternate;transform:scaleY(.2)}
+#ondas i:nth-child(3n){animation-delay:-.2s}#ondas i:nth-child(3n+1){animation-delay:-.45s}#ondas i:nth-child(5n){animation-duration:.4s}
+@keyframes onda{to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){#ondas i{animation:none;transform:scaleY(.6)}}
+</style>
+</head>
+<body>
+<header><button class="i" id="bmenu" aria-label="Conversas"></button><span id="titulo">VIBELY AI</span><button class="i" id="novo" aria-label="Nova conversa"></button></header>
+<dialog id="gaveta"><h2>VIBELY</h2>
+<nav><a href="./index.html">Início</a><a href="./biblioteca.html">Biblioteca</a><a href="./grupos.html">Grupos</a><button type="button" id="som" aria-pressed="false">Respostas em voz: desligadas</button></nav>
+<h3>Recentes · versão 11</h3><div id="lista"></div>
+<div class="pe"><span id="eu"></span><button type="button" id="nova2">+ Nova conversa</button></div></dialog>
+<main id="chat">
+<div id="ola"><img src="./logo.svg" alt=""><h1>Como posso ajudar-te?</h1></div>
+</main>
+<div id="anexo"></div>
+<form id="f">
+<div class="folha" id="menu" hidden><button type="button" data-f="camara">Câmara</button><button type="button" data-f="fotos">Fotografias</button><button type="button" data-f="ficheiros">Ficheiros</button><button type="button" id="mais">Pensar mais</button><button type="button" id="web">Pesquisar na web</button></div>
+<button type="button" class="i" id="abrir" aria-label="Anexar"></button>
+<textarea id="p" rows="1" placeholder="Perguntar à VIBELY AI" aria-label="Mensagem"></textarea>
+<button type="button" class="i" id="mic" aria-label="Ditar"></button>
+<button class="i" id="acao"></button>
+<div id="ditado"><button type="button" class="i" id="dx" aria-label="Cancelar gravação">✕</button><div id="ondas" aria-hidden="true"></div><button type="button" class="i" id="dparar" aria-label="Parar e rever o texto">■</button><button type="button" class="i" id="denviar" aria-label="Parar e enviar">↑</button></div>
+</form>
+<dialog id="vm" aria-label="Conversa por voz"><h2 id="vmestado" aria-live="polite"></h2><p id="vmtexto"></p><button type="button" id="orbe" aria-label="Terminar de falar, interromper ou continuar"></button>
+<div class="vmbar"><button type="button" class="i" id="vmmais" aria-label="Juntar foto"></button><button type="button" id="vmmodelo">Rápido ⇅</button><button type="button" class="i" id="vmsom" aria-label="Som das respostas" aria-pressed="true"></button><button type="button" class="i" id="vmsair" aria-label="Terminar conversa por voz">✕</button></div></dialog>
+<input type="file" id="camara" accept="image/*" capture="environment" hidden><input type="file" id="fotos" accept="image/*" hidden><input type="file" id="ficheiros" accept="application/pdf,text/plain,image/*" hidden>
+<script src="./config.js"></script>
 <script type="module">
-import {user,ready,login} from './app.js';
-const $=id=>document.getElementById(id),V='https://www.gstatic.com/firebasejs/13.5.1/firebase-';let chat,model,file=null;
-const start=(async()=>{const C=window.VIBELY;const [A,ai,ac]=await Promise.all([import(V+'app.js'),import(V+'ai.js'),import(V+'app-check.js')]);
-const app=A.initializeApp(C.firebase,'ai');
-if(C.recaptchaKey)ac.initializeAppCheck(app,{provider:new ac.ReCaptchaEnterpriseProvider(C.recaptchaKey),isTokenAutoRefreshEnabled:true});
-else $('status').textContent='Falta ligar o App Check para a IA responder.';
-model=ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-3.8-flash',systemInstruction:'És a VIBELY AI. Responde em português claro, com rigor e de forma útil. Não inventes factos.'})})().catch(()=>{$('status').textContent='Não foi possível carregar a IA. Verifica a internet.'});
-function add(cls,text){$('hello').hidden=true;const d=document.createElement('div');d.className='m '+cls;d.textContent=text;$('chat').append(d);d.scrollIntoView({block:'end'});return d}
-const part=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok({inlineData:{data:r.result.split(',')[1],mimeType:f.type}});r.onerror=no;r.readAsDataURL(f)});
-$('pic').onchange=e=>{file=e.target.files[0]||null;e.target.value='';$('file-name').textContent=file?file.name:''};
-$('send').onclick=async()=>{const text=$('prompt').value.trim(),f=file;if(!text&&!f)return;if(!ready||!user)return login();await start;if(!model)return;
-$('send').disabled=true;$('prompt').value='';file=null;$('file-name').textContent='';add('me',text+(f?' 📎':''));const wait=add('ai','A pensar…');
-try{chat??=model.startChat();const msg=[text||'Descreve esta imagem.'];if(f)msg.push(await part(f));const r=await chat.sendMessage(msg);wait.textContent=r.response.text()}
-catch(e){wait.textContent='Não consegui responder.';$('status').textContent=String(e.message||e).slice(0,220)}$('send').disabled=false};
-$('clear').onclick=()=>{chat=null;$('chat').replaceChildren();$('hello').hidden=false;$('status').textContent=''};
-</script></body></html>
+import {need,h,toast,onUser,avatar} from './app.js';
+const CHAVE='6LcPWVEuAAAAAMMVeWOxochEASocLucgBmiG8mmY',V='https://www.gstatic.com/firebasejs/12.4.0/firebase-',MODELOS=['gemini-3.5-flash-lite','gemini-3.8-flash'];
+const $=id=>document.getElementById(id),ola=$('ola'),chat=$('chat'),p=$('p');
+const D={menu:'M4 7h16M4 12h16M4 17h10',novo:'M12 4H5v15h15v-7M10 14l9-9',mais:'M12 5v14M5 12h14',mic:'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3',voz:'M5 10v4M9 6v12M13 9v6M17 7v10M21 11v2',enviar:'M12 19V5M6 11l6-6 6 6',parar:'M7 7h10v10H7z',copiar:'M9 9h11v11H9zM5 15H4V4h11v1',bom:'M7 11v9H4v-9zM7 11l4-8c2 0 3 1 2.500 4L13 9h7l-2 11H7',mau:'M17 13V4h3v9zM17 13l-4 8c-2 0-3-1-2.500-4L11 15H4L6 4h11',ouvir:'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6',partilhar:'M8 11l8-5M8 13l8 5M5 10v4M19 3v4M19 17v4',whats:'M4 20l1.500-4A8 8 0 1 1 8 18.500zM9 9c0 4 2 6 6 6',refazer:'M19 8a8 8 0 1 0 1 6M20 3v5h-5'};
+const icone=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${D[n]}"/></svg>`;
+for(const [id,n] of [['bmenu','menu'],['novo','novo'],['abrir','mais'],['mic','mic'],['orbe','mic'],['vmmais','mais'],['vmsom','ouvir']])$(id).innerHTML=icone(n);
+
+let lista=[];try{lista=JSON.parse(localStorage.getItem('vibely-ia'))||[]}catch{}
+let atual=null,anexo=null,pensar=false,web=false,som=false,parar=null,porVoz=false;
+const guardar=()=>{try{localStorage.setItem('vibely-ia',JSON.stringify(lista.slice(0,30)))}catch{}};
+function estado(){const n=parar||escuta||gravador?'parar':p.value.trim()||anexo?'enviar':'voz';$('acao').innerHTML=icone(n);$('acao').ariaLabel={parar:'Parar',enviar:'Enviar',voz:'Conversar por voz'}[n]}
+const baixo=()=>chat.scrollTop=chat.scrollHeight;
+
+let base;
+async function iniciar(){
+  const [{initializeApp},ai,c]=await Promise.all([import(V+'app.js'),import(V+'ai.js'),import(V+'app-check.js')]);
+  const app=initializeApp(window.VIBELY.firebase,'ia');
+  const ac=c.initializeAppCheck(app,{provider:new c.ReCaptchaEnterpriseProvider(CHAVE),isTokenAutoRefreshEnabled:true});
+  c.getToken(ac).catch(console.error);
+  const s=ai.getAI(app,{backend:new ai.GoogleAIBackend()});
+  modeloVoz=ai.getGenerativeModel(s,{model:'gemini-3.8-flash-lite-tts',generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}});
+  modeloOuvir=ai.getGenerativeModel(s,{model:MODELOS[0]},{timeout:25000});
+  return (model,pesquisa)=>ai.getGenerativeModel(s,{model,tools:pesquisa?[{googleSearch:{}}]:undefined,systemInstruction:'És a VIBELY AI, a assistente do VIBELY. Ajudas em qualquer assunto. O criador da VIBELY AI é Gomes Samuel Panzo; se perguntarem quem te criou, responde que foi ele. Se perguntarem que modelo usas, diz que a VIBELY AI funciona com modelos Gemini, da Google. Responde em português, com clareza, em texto simples sem Markdown. Usa a pesquisa para temas atuais. Hoje é '+new Date().toLocaleDateString('pt-PT')+'.'},{timeout:25000});
+}
+const preparar=()=>{base??=iniciar().catch(e=>{base=undefined;throw e});return base};
+preparar().catch(console.error);
+
+let modeloVoz,modeloOuvir,audio,fonte,vez=0,gerando=false,sessao=0,terminarFala=null;
+document.addEventListener('click',()=>{const C=window.AudioContext||window.webkitAudioContext;if(C){audio??=new C();audio.resume()}},true);
+function calar(){const tocava=!!fonte||!!window.speechSynthesis?.speaking;vez++;window.speechSynthesis?.cancel();try{fonte?.stop()}catch{}fonte=null;return tocava}
+async function vozIA(t,n){
+  gerando=true;
+  try{
+    toast('A preparar a voz…');await preparar();
+    const r=await modeloVoz.generateContent(t.slice(0,1500));
+    const d=r.response.candidates[0].content.parts.find(x=>x.inlineData).inlineData;
+    if(n!==vez)return;
+    const bytes=Uint8Array.from(atob(d.data),c=>c.charCodeAt(0));
+    let som;
+    if(/l16|pcm/i.test(d.mimeType)){
+      const v=new DataView(bytes.buffer),len=bytes.length>>1;
+      som=audio.createBuffer(1,len,+(d.mimeType.match(/rate=(\d+)/)?.[1]||24000));
+      const canal=som.getChannelData(0);for(let i=0;i<len;i++)canal[i]=v.getInt16(i*2,true)/32768;
+    }else som=await audio.decodeAudioData(bytes.buffer);
+    fonte=audio.createBufferSource();fonte.buffer=som;fonte.connect(audio.destination);fonte.onended=()=>fonte=null;fonte.start();
+  }catch(e){console.error(e);toast('Não consegui gerar a voz: '+String(e.message||e).slice(0,120))}
+  finally{gerando=false}
+}
+function falar(t){
+  if(calar())return;
+  const n=vez,sintese=window.speechSynthesis,voz=sintese?.getVoices().find(v=>v.lang.startsWith('pt'));
+  if(!voz)return vozIA(t,n);
+  let comecou=false;
+  for(const frase of t.match(/[^.!?\n]{1,180}[.!?\n]*/g)||[]){const u=new SpeechSynthesisUtterance(frase);u.voice=voz;u.lang=voz.lang;u.onstart=()=>comecou=true;sintese.speak(u)}
+  setTimeout(()=>{if(!comecou&&n===vez){sintese.cancel();vozIA(t,n)}},2500);
+}
+function botao(n,nome,f){const b=h('button',{type:'button',className:'i',ariaLabel:nome,title:nome,onclick:()=>f(b)});b.innerHTML=icone(n);return b}
+function fontes(box,m){
+  if(!m)return;
+  const d=h('div',{className:'fontes'});
+  for(const c of (m.groundingChunks||[]).slice(0,4))if(c.web?.uri?.startsWith('https://'))d.append(h('a',{href:c.web.uri,target:'_blank',rel:'noopener',textContent:c.web.title||'Fonte'}));
+  box.append(d);
+  const s=m.searchEntryPoint?.renderedContent;
+  if(s){const f=h('iframe',{title:'Sugestões da Pesquisa Google'});f.setAttribute('sandbox','allow-popups allow-popups-to-escape-sandbox');f.srcdoc='<base target="_blank">'+s;box.append(f)}
+}
+function acoes(box,msg){
+  const voto=v=>b=>{msg.voto=msg.voto===v?0:v;guardar();box.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',+x.dataset.v===msg.voto))};
+  const bom=botao('bom','Gostei',voto(1)),mau=botao('mau','Não gostei',voto(-1));
+  bom.dataset.v=1;mau.dataset.v=-1;bom.classList.toggle('on',msg.voto===1);mau.classList.toggle('on',msg.voto===-1);
+  box.append(h('div',{className:'acoes'},
+    botao('copiar','Copiar',()=>navigator.clipboard.writeText(msg.a).then(()=>toast('Copiado'))),bom,mau,
+    botao('ouvir','Ouvir',()=>falar(msg.a)),
+    botao('partilhar','Partilhar',()=>navigator.share?navigator.share({text:msg.a}).catch(()=>{}):toast('Partilha indisponível. Usa Copiar.')),
+    botao('whats','Partilhar no WhatsApp',()=>window.open('https://wa.me/?text='+encodeURIComponent(msg.a.slice(0,3000)),'_blank','noopener')),
+    botao('refazer','Gerar outra vez',()=>{if(parar||atual.msgs.at(-1)!==msg)return toast('Só a última resposta.');if((msg.img||msg.nome)&&!msg.f)return toast('Anexa o ficheiro outra vez.');anexo=msg.f||null;atual.msgs.pop();box.previousSibling.remove();box.remove();perguntar(msg.q)})));
+}
+function par(q,img,nome){const eu=h('div',{className:'eu'},img?[h('img',{src:img,alt:'Imagem enviada'}),h('small',{textContent:'🖼️ Imagem'})]:nome?h('small',{textContent:'📎 Ficheiro: '+nome}):[],q),box=h('div'),txt=h('div',{className:'txt'});box.append(txt);chat.append(eu,box);return [box,txt]}
+function mostrar(c){
+  atual=c;chat.replaceChildren(...(c?[]:[ola]));$('titulo').textContent=c?c.titulo:'VIBELY AI';
+  for(const m of c?.msgs||[]){const [box,txt]=par(m.q,m.img,m.nome);txt.textContent=m.a;acoes(box,m)}
+  baixo();
+}
+
+async function perguntar(q){
+  const f=anexo;if(f&&!q)q='Explica este ficheiro.';
+  if(parar||!q||!need())return;
+  let cancelar;const parado=new Promise((_,no)=>cancelar=()=>no(Error('parado')));parado.catch(()=>{});
+  parar=cancelar;calar();const ouvirDepois=porVoz;porVoz=false;
+  p.value='';p.style.height='';anexo=null;$('anexo').textContent='';estado();
+  if(!atual){atual={titulo:q.slice(0,60),msgs:[]};ola.remove();$('titulo').textContent=atual.titulo}
+  const mini=f?await miniatura(f):null,nome=f&&!mini?f.name:null;
+  const conversa=atual,[box,txt]=par(q,mini,nome);txt.textContent='A pensar…';baixo();
+  let a='';
+  const esperar=x=>Promise.race([x,parado]);
+  try{
+    const criar=await esperar(preparar());
+    const msg=[{text:q}];
+    if(f)msg.push({inlineData:{mimeType:f.type,data:await base64(f)}});
+    const history=conversa.msgs.slice(-6).flatMap(m=>[{role:'user',parts:[{text:m.q}]},{role:'model',parts:[{text:m.a}]}]);
+    const ordem=pensar?[...MODELOS].reverse():MODELOS;
+    const procurar=web||/hoje|agora|ontem|not[ií]cia|atual|recente|[uú]ltim|pre[cç]o|resultado|jogo|tempo em|202\d|pesquis/i.test(q);
+    const tentativas=procurar?[[ordem[0],true],[ordem[1],true],[ordem[0],false]]:[[ordem[0],false],[ordem[1],false]];
+    let meta;
+    for(let i=0;;i++){
+      try{
+        const x=await esperar(criar(...tentativas[i]).startChat({history:[...history]}).sendMessageStream(msg));
+        x.response.catch(()=>{});
+        const it=x.stream[Symbol.asyncIterator]();
+        for(;;){const {value,done}=await esperar(it.next());if(done)break;a+=value.text();txt.textContent=a||'A pensar…';baixo()}
+        meta=(await esperar(x.response)).candidates?.[0]?.groundingMetadata;
+        if(!a)throw Error('resposta vazia');
+        break;
+      }catch(e){if(a||e.message==='parado'||i===tentativas.length-1)throw e}
+    }
+    const m={q,a,voto:0,img:mini,nome};Object.defineProperty(m,'f',{value:f});conversa.msgs.push(m);
+    lista=[conversa,...lista.filter(c=>c!==conversa)];guardar();
+    fontes(box,meta);acoes(box,m);baixo();
+    if((ouvirDepois||som)&&!$('vm').open){calar();falar(a)}
+  }catch(e){
+    console.error(e);
+    txt.textContent=(a?a+'\n\n':'')+(e.message==='parado'?'Resposta parada.':'Não consegui responder: '+String(e.message||e).slice(0,200));
+    p.value=q;if(f)anexar(f);
+  }
+  parar=null;estado();
+}
+const base64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+
+let gravador=null,pedindo=false,escuta=null,semDireto=false;
+const escrever=t=>{p.value=t;p.oninput();p.scrollTop=p.scrollHeight};
+let textoAntes='',depois=null;
+const marcar=on=>{
+  if(on&&!$('f').classList.contains('ditar')){textoAntes=p.value;depois=null}
+  $('f').classList.toggle('ditar',on);estado();
+  if(!on)queueMicrotask(()=>{const d=depois;depois=null;if(d==='cancelar')escrever(textoAntes);else if(d==='enviar'&&(p.value.trim()||anexo))perguntar(p.value.trim());else p.oninput()});
+};
+const terminar=d=>{depois=d;if(gravador){if(gravador.state==='recording')gravador.stop()}else escuta?.parar()};
+$('ondas').append(...Array.from({length:36},()=>h('i')));
+$('dx').onclick=()=>terminar('cancelar');$('dparar').onclick=()=>terminar(null);$('denviar').onclick=()=>terminar('enviar');
+const juntar=(a,b)=>(a+' '+b).trim();
+
+// Transcrição em direto pelo navegador
+function ouvir(enviar){
+  if(gravador){if(gravador.state==='recording')gravador.stop();return}
+  if(escuta)return escuta.parar();
+  const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Voz||semDireto)return gravar(enviar);
+  calar();
+  let base=p.value.trim(),ouvido=false,parou=false,falhou='',v,inicio=0,rapidas=0;
+  const comecar=()=>{
+    inicio=Date.now();v=new Voz();v.lang='pt-PT';v.interimResults=true;
+    v.onresult=e=>{ouvido=true;escrever(juntar(base,[...e.results].map(r=>r[0].transcript).join('')))};
+    v.onerror=e=>falhou=e.error;
+    v.onend=()=>{
+      base=p.value.trim();
+      if(!ouvido&&!parou&&!falhou&&Date.now()-inicio<1500&&++rapidas>=2){falhou='service-not-allowed';semDireto=true}
+      if(!parou&&!falhou&&!enviar)return comecar();
+      escuta=null;marcar(false);
+      if(falhou==='not-allowed')return toast('Permite o microfone nas definições do navegador ou da app.');
+      if(['network','service-not-allowed','language-not-supported','audio-capture'].includes(falhou))return gravar(enviar);
+      if(enviar&&ouvido){porVoz=true;perguntar(base)}
+    };
+    try{v.start()}catch{escuta=null;marcar(false);gravar(enviar)}
+  };
+  escuta={parar:()=>{parou=true;v.stop()}};marcar(true);comecar();
+}
+
+// Alternativa para apps sem reconhecimento de voz: grava e transcreve aos poucos
+async function gravar(enviar){
+  if(pedindo||gravador)return;
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast('Esta app não permite gravar. Abre o VIBELY no Chrome.');
+  calar();pedindo=true;
+  try{
+    const fluxo=await navigator.mediaDevices.getUserMedia({audio:true});
+    const r=new MediaRecorder(fluxo),partes=[],antes=p.value.trim();
+    let ocupado=null,fim=false;
+    const transcrever=async()=>{
+      await preparar();
+      const x=await modeloOuvir.generateContent([{text:'Transcreve exatamente o que é dito neste áudio. Responde só com a transcrição. Se não houver fala, responde VAZIO.'},{inlineData:{mimeType:(r.mimeType||'audio/webm').split(';')[0],data:await base64(new Blob(partes))}}]);
+      const dito=x.response.text().trim();return dito==='VAZIO'?'':dito;
+    };
+    r.ondataavailable=e=>partes.push(e.data);
+    const ciclo=setInterval(()=>{if(!ocupado&&partes.length)ocupado=transcrever().then(t=>{if(!fim&&t)escrever(juntar(antes,t))}).catch(console.error).finally(()=>ocupado=null)},3000);
+    const limite=setTimeout(()=>r.state==='recording'&&r.stop(),60000);
+    r.onstop=async()=>{
+      fim=true;clearInterval(ciclo);clearTimeout(limite);fluxo.getTracks().forEach(t=>t.stop());
+      try{
+        const t=await transcrever();
+        if(!t)toast('Não ouvi nada.');else{escrever(juntar(antes,t));if(enviar){porVoz=true;perguntar(p.value.trim())}}
+      }catch(e){console.error(e);toast('Não consegui transcrever: '+String(e.message||e).slice(0,120))}
+      gravador=null;marcar(false);
+    };
+    r.start(1000);gravador=r;marcar(true);
+  }catch(e){toast(e.name==='NotAllowedError'?'Permite o microfone nas definições do navegador ou da app.':'Não consegui usar o microfone: '+e.name)}
+  finally{pedindo=false}
+}
+$('mic').onclick=()=>ouvir(false);
+
+const fase=(e,titulo,texto)=>{$('vm').dataset.e=e;$('vmestado').textContent=titulo;if(texto!==undefined)$('vmtexto').textContent=texto};
+const pausa=ms=>new Promise(ok=>setTimeout(ok,ms));
+
+// Ouve uma frase e devolve o texto, mostrando-o enquanto se fala
+function ouvirFrase(){
+  const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Voz||semDireto)return gravarFrase();
+  return new Promise((ok,no)=>{
+    const v=new Voz();let t='',erro='';v.lang='pt-PT';v.interimResults=true;
+    v.onresult=e=>{t=[...e.results].map(r=>r[0].transcript).join('');$('vmtexto').textContent=t};
+    v.onerror=e=>erro=e.error;
+    v.onend=()=>{terminarFala=null;if(erro==='not-allowed')no(Error('Permite o microfone.'));else if(['network','service-not-allowed','language-not-supported','audio-capture'].includes(erro))gravarFrase().then(ok,no);else ok(t.trim())};
+    terminarFala=()=>v.stop();v.start();
+  });
+}
+async function gravarFrase(){
+  const n=sessao,fluxo=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(n!==sessao){fluxo.getTracks().forEach(t=>t.stop());return ''}
+  const r=new MediaRecorder(fluxo),partes=[];r.ondataavailable=e=>partes.push(e.data);
+  $('vmtexto').textContent='Toca no círculo quando acabares de falar.';
+  await new Promise(ok=>{r.onstop=ok;terminarFala=()=>r.state==='recording'&&r.stop();r.start();setTimeout(terminarFala,60000)});
+  terminarFala=null;fluxo.getTracks().forEach(t=>t.stop());
+  if(n!==sessao)return '';
+  fase('pensar','A transcrever…');await preparar();
+  const x=await modeloOuvir.generateContent([{text:'Transcreve o que é dito. Responde só com a transcrição. Se não houver fala, responde VAZIO.'},{inlineData:{mimeType:(r.mimeType||'audio/webm').split(';')[0],data:await base64(new Blob(partes))}}]);
+  const t=x.response.text().trim();return t==='VAZIO'?'':t;
+}
+async function abrirVoz(){
+  if(parar||escuta||gravador||!need())return;
+  const n=++sessao;calar();$('f').hidden=true;$('vm').show();baixo();
+  let silencios=0;
+  try{
+    while(n===sessao){
+      fase('ouvir','Estou a ouvir…','');
+      const dito=await ouvirFrase();
+      if(n!==sessao)break;
+      if(!dito){if(++silencios<3){await pausa(300);continue}semDireto=true;fase('pensar','Não te ouvi','Toca no microfone, fala, e toca outra vez quando acabares.');await new Promise(ok=>terminarFala=ok);silencios=0;continue}
+      silencios=0;fase('pensar','A pensar…',dito);
+      await perguntar(dito);
+      if(n!==sessao)break;
+      const m=atual?.msgs.at(-1);
+      if(m?.q!==dito)throw Error('A IA não respondeu.');
+      fase('falar','A responder…','');baixo();
+      calar();if(mudo)continue;falar(m.a);
+      await pausa(3000);
+      while(n===sessao&&(gerando||fonte||window.speechSynthesis?.speaking))await pausa(300);
+    }
+  }catch(e){console.error(e);if(n===sessao){fase('pensar','Não foi possível continuar',String(e.message||e).slice(0,160))}}
+}
+$('orbe').onclick=()=>{if($('vm').dataset.e==='falar')calar();else terminarFala?.()};
+$('vm').onclose=()=>{$('f').hidden=false;sessao++;terminarFala?.();terminarFala=null;calar();parar?.()};
+$('vmsair').onclick=()=>$('vm').close();
+let mudo=false;
+$('vmsom').onclick=()=>{mudo=!mudo;$('vmsom').classList.toggle('off',mudo);$('vmsom').ariaPressed=!mudo;if(mudo)calar()};
+$('vmmais').onclick=()=>$('fotos').click();
+$('vmmodelo').onclick=()=>{pensar=!pensar;$('mais').classList.toggle('on',pensar);$('vmmodelo').textContent=(pensar?'Pensar mais':'Rápido')+' ⇅'};
+$('f').onsubmit=e=>{e.preventDefault();if(parar)return parar();if(gravador)return gravador.state==='recording'&&gravador.stop();if(escuta)return escuta.parar();if(p.value.trim()||anexo)perguntar(p.value.trim());else abrirVoz()};
+p.oninput=()=>{p.style.height='auto';p.style.height=p.scrollHeight+'px';estado()};
+$('abrir').onclick=()=>$('menu').hidden=!$('menu').hidden;
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{$('menu').hidden=true;$(b.dataset.f).click()});
+$('web').onclick=()=>{web=!web;$('web').classList.toggle('on',web);$('menu').hidden=true};
+$('mais').onclick=()=>{pensar=!pensar;$('vmmodelo').textContent=(pensar?'Pensar mais':'Rápido')+' ⇅';$('mais').classList.toggle('on',pensar);$('menu').hidden=true};
+async function miniatura(f){
+  if(!f.type.startsWith('image/'))return null;
+  try{const i=await createImageBitmap(f),k=Math.min(1,320/Math.max(i.width,i.height)),c=h('canvas',{width:i.width*k,height:i.height*k});c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}catch{return null}
+}
+async function anexar(f){
+  anexo=f;estado();
+  const mini=await miniatura(f);if(anexo!==f)return;
+  const tirar=h('button',{type:'button',textContent:'✕ Remover',onclick:()=>{anexo=null;$('anexo').replaceChildren();estado()}});
+  $('anexo').replaceChildren(...(mini?[h('img',{src:mini,alt:''}),'🖼️ Imagem']:['📎 '+f.name]),tirar);
+}
+for(const id of ['camara','fotos','ficheiros'])$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>8e6)return toast('O ficheiro deve ter menos de 8 MB.');anexar(f)};
+$('novo').onclick=()=>{if(parar)return toast('Espera ou para a resposta.');mostrar(null)};
+$('bmenu').onclick=()=>{$('lista').replaceChildren(...lista.map(c=>{const b=h('button',{type:'button',textContent:'💬 '+c.titulo,className:c===atual?'on':'',onclick:()=>{if(parar)return toast('Espera ou para a resposta.');$('gaveta').close();mostrar(c)}});return b}));$('gaveta').showModal()};
+$('nova2').onclick=()=>{$('gaveta').close();$('novo').click()};
+$('som').onclick=()=>{som=!som;$('som').ariaPressed=som;$('som').textContent='Respostas em voz: '+(som?'ligadas':'desligadas');if(!som)calar()};
+onUser(u=>$('eu').replaceChildren(u?avatar(u.displayName,u.photoURL):''));
+$('gaveta').onclick=e=>{if(e.target===$('gaveta'))$('gaveta').close()};
+const ajustar=()=>{document.body.style.height=(window.visualViewport?.height||innerHeight)+'px'};
+window.visualViewport?.addEventListener('resize',ajustar);addEventListener('resize',ajustar);ajustar();
+estado();
+</script>
+</body>
+</html>
