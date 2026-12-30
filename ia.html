@@ -48,7 +48,7 @@ form.ditar>*{display:none}form.ditar>#ditado{display:flex}
 <header><button class="i" id="bmenu" aria-label="Conversas"></button><span id="titulo">VIBELY AI</span><button class="i" id="novo" aria-label="Nova conversa"></button></header>
 <dialog id="gaveta"><h2>VIBELY</h2>
 <nav><a href="./index.html">Início</a><a href="./biblioteca.html">Biblioteca</a><a href="./grupos.html">Grupos</a><button type="button" id="som" aria-pressed="false">Respostas em voz: desligadas</button></nav>
-<h3>Recentes</h3><div id="lista"></div>
+<h3>Recentes · versão 10</h3><div id="lista"></div>
 <div class="pe"><span id="eu"></span><button type="button" id="nova2">+ Nova conversa</button></div></dialog>
 <main id="chat">
 <div id="ola"><img src="./logo.svg" alt=""><h1>Como posso ajudar-te?</h1></div>
@@ -193,7 +193,7 @@ async function perguntar(q){
 }
 const base64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
 
-let gravador=null,pedindo=false,escuta=null;
+let gravador=null,pedindo=false,escuta=null,semDireto=false;
 const escrever=t=>{p.value=t;p.oninput();p.scrollTop=p.scrollHeight};
 let textoAntes='',depois=null;
 const marcar=on=>{
@@ -211,15 +211,16 @@ function ouvir(enviar){
   if(gravador){if(gravador.state==='recording')gravador.stop();return}
   if(escuta)return escuta.parar();
   const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Voz)return gravar(enviar);
+  if(!Voz||semDireto)return gravar(enviar);
   calar();
-  let base=p.value.trim(),ouvido=false,parou=false,falhou='',v;
+  let base=p.value.trim(),ouvido=false,parou=false,falhou='',v,inicio=0,rapidas=0;
   const comecar=()=>{
-    v=new Voz();v.lang='pt-PT';v.interimResults=true;
+    inicio=Date.now();v=new Voz();v.lang='pt-PT';v.interimResults=true;
     v.onresult=e=>{ouvido=true;escrever(juntar(base,[...e.results].map(r=>r[0].transcript).join('')))};
     v.onerror=e=>falhou=e.error;
     v.onend=()=>{
       base=p.value.trim();
+      if(!ouvido&&!parou&&!falhou&&Date.now()-inicio<1500&&++rapidas>=2){falhou='service-not-allowed';semDireto=true}
       if(!parou&&!falhou&&!enviar)return comecar();
       escuta=null;marcar(false);
       if(falhou==='not-allowed')return toast('Permite o microfone nas definições do navegador ou da app.');
@@ -268,7 +269,7 @@ const pausa=ms=>new Promise(ok=>setTimeout(ok,ms));
 // Ouve uma frase e devolve o texto, mostrando-o enquanto se fala
 function ouvirFrase(){
   const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Voz)return gravarFrase();
+  if(!Voz||semDireto)return gravarFrase();
   return new Promise((ok,no)=>{
     const v=new Voz();let t='',erro='';v.lang='pt-PT';v.interimResults=true;
     v.onresult=e=>{t=[...e.results].map(r=>r[0].transcript).join('');$('vmtexto').textContent=t};
@@ -298,7 +299,7 @@ async function abrirVoz(){
       fase('ouvir','Estou a ouvir…','');
       const dito=await ouvirFrase();
       if(n!==sessao)break;
-      if(!dito){if(++silencios<3){await pausa(300);continue}fase('pensar','Em pausa','Toca no círculo para continuar.');await new Promise(ok=>terminarFala=ok);silencios=0;continue}
+      if(!dito){if(++silencios<3){await pausa(300);continue}semDireto=true;fase('pensar','Não te ouvi','Toca no microfone, fala, e toca outra vez quando acabares.');await new Promise(ok=>terminarFala=ok);silencios=0;continue}
       silencios=0;fase('pensar','A pensar…',dito);
       await perguntar(dito);
       if(n!==sessao)break;
