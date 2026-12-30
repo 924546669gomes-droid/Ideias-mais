@@ -1,77 +1,171 @@
 <!doctype html>
 <html lang="pt">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>VIBELY AI</title><link rel="icon" href="./logo.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap"><link rel="stylesheet" href="./vibely.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#111015"><title>VIBELY AI</title><link rel="icon" href="./logo.svg">
 <style>
-body{margin:0;position:fixed;inset:0;display:flex;flex-direction:column;font-family:Outfit,sans-serif;background:var(--bg);color:var(--ink)}
-header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;gap:8px}
-header a,header button{margin:0;width:auto;text-decoration:none;font:600 .9rem Outfit;background:var(--soft);color:var(--pri);border:0;border-radius:30px;padding:10px 14px}
-.marca{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.25rem;color:#5b3df5}.marca img{width:34px;height:34px}.marca i{font-style:normal;color:#e4418f}
-main{flex:1;overflow:auto;padding:8px 14px;width:100%;max-width:720px;margin:auto;box-sizing:border-box}
-#ola{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end}#ola[hidden]{display:none}
-#ola button{display:flex;gap:16px;width:100%;margin:0;background:none;color:#eee;border:0;padding:12px 8px;text-align:left;font:400 1rem Outfit;justify-content:flex-start}
-.msg{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;padding:12px 16px;border-radius:20px;margin:10px 0;max-width:88%;width:fit-content;background:#fff;color:#1c1442}
-.msg.eu{margin-left:auto;background:linear-gradient(135deg,#6a3df5,#b044d8);color:#fff}
-form{position:relative;display:flex;gap:4px;align-items:center;margin:8px auto calc(10px + env(safe-area-inset-bottom));padding:6px;width:calc(100% - 20px);max-width:700px;box-sizing:border-box;background:#2a2a2a;border:1px solid #3a3a3a;border-radius:30px}
-textarea{flex:1;min-width:0;resize:none;margin:0;border:0;outline:0;background:none;color:#fff;padding:10px 4px;font:1rem Outfit;max-height:120px}
-form>button{margin:0;flex:none;width:42px;height:42px;padding:0;border-radius:50%;border:0;background:none;color:#fff;font-size:1.4rem}form>button[type=submit]{background:linear-gradient(135deg,#6a3df5,#e4418f)}form button:disabled{opacity:.5}
-#menu{position:absolute;bottom:62px;left:0;background:#2b2b2b;border:1px solid #3a3a3a;border-radius:24px;padding:8px;min-width:220px}#menu[hidden]{display:none}
-#menu button{display:flex;justify-content:flex-start;gap:14px;width:100%;margin:0;padding:13px;border:0;background:none;color:#fff;font:600 1rem Outfit}#menu button.on{background:#5b3df5;border-radius:16px}
-#anexo{color:#bbb;font-size:.85rem;text-align:center}
-body,header{background:#000;color:#fff}header a,header button{background:#222!important;color:#fff!important}.marca{color:#fff}.msg{background:#222;color:#f2f2f2}
-body,header{background:#262624;color:#ecebe6}header a,header button{background:transparent!important;color:#c9c7bf!important}.marca{color:#ecebe6;font-size:1.05rem}.marca img{width:26px;height:26px}
-#ola{justify-content:center;align-items:center;text-align:center}.saud img{width:52px;height:52px;filter:none}.saud h1{font:400 1.9rem/1.3 Georgia,serif;margin:14px 12px 26px}
-.chipsia{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#ola .chipsia button{width:auto;gap:8px;padding:10px 14px;border:1px solid #4a4944;border-radius:12px;font-size:.9rem;color:#d6d4cc}
-.msg{background:none;color:#ecebe6;max-width:100%;padding:8px 2px;font-size:1.02rem}.msg.eu{background:#1b1b19;color:#ecebe6;padding:12px 16px;max-width:85%}
-form{flex-wrap:wrap;background:#30302e;border-color:#45443f;border-radius:24px;padding:10px;box-shadow:0 8px 30px #0005}
-form textarea{order:-1;flex:0 0 100%;padding:8px 8px 14px;color:#ecebe6}#abrir{border:1px solid #55544e!important}#mic{margin-left:auto}
-form>button{width:38px;height:38px;font-size:1.15rem}form>button[type=submit]{background:#6a3df5;border-radius:12px}#menu{background:#30302e;bottom:calc(100% + 8px)}#anexo{color:#c9c7bf}
-.fontes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;white-space:normal}.fontes a{font-size:.8rem;color:#c9c7bf;border:1px solid #4a4944;border-radius:14px;padding:5px 10px;text-decoration:none}.msg iframe{display:block;width:80vw;max-width:100%;height:64px;border:0;margin-top:8px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#111015;color:#f2f0f7;font:16px/1.55 system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.i{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center}.i:active,.i.on{background:#34303f}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px}
+#titulo{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main,form,#anexo{width:100%;max-width:720px;margin-inline:auto}
+main{flex:1;overflow-y:auto;padding:0 14px}
+#ola{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+#ola img{width:60px}#ola h1{font-size:1.7rem;margin:6px 0 14px}
+#ola button{border:1px solid #34303f;border-radius:20px;padding:10px 16px}
+.eu{margin:14px 0 14px auto;width:fit-content;max-width:85%;background:#2b2736;border-radius:20px;padding:10px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.acoes{display:flex;margin-left:-10px}.acoes svg{width:19px;height:19px}.acoes{color:#b4aec4}
+.fontes{display:flex;flex-wrap:wrap;gap:8px}.fontes a{font-size:.8rem;color:#c5bfd4;border:1px solid #34303f;border-radius:14px;padding:4px 10px;text-decoration:none}
+iframe{width:100%;height:64px;border:0;margin-top:8px}
+#anexo{font-size:.85rem;color:#b4aec4;padding:0 20px}
+form{display:flex;align-items:flex-end;padding:6px;margin-block:8px calc(10px + env(safe-area-inset-bottom));width:calc(100% - 20px);background:#2a2831;border:1px solid #46424f;border-radius:28px;position:relative}
+textarea{flex:1;min-width:0;resize:none;border:0;outline:0;background:none;color:inherit;font:inherit;padding:9px 6px;max-height:130px}
+#acao{background:#6a45ff}
+.folha{position:absolute;bottom:calc(100% + 8px);left:0;background:#2a2831;border:1px solid #46424f;border-radius:20px;padding:6px;min-width:200px}
+.folha button,#lista button{display:block;width:100%;text-align:left;padding:11px 14px;border-radius:12px}
+.folha button.on{background:#6a45ff}
+dialog{margin:0;height:100%;max-height:100%;width:min(82vw,320px);border:0;background:#1c1a23;color:inherit;padding:16px 10px}
+dialog::backdrop{background:#0009}dialog a{display:block;color:inherit;padding:11px 14px;text-decoration:none}
+#lista button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;left:20px;right:20px;bottom:110px;background:#6a45ff;border-radius:20px;padding:10px;text-align:center}
 </style>
 </head>
 <body>
-<header><a href="./index.html">← Voltar</a><span class="marca"><img src="./logo.svg" alt="">VIBELY <i>AI</i></span><button id="novo" type="button">Nova</button></header>
-<main id="chat" aria-live="polite"><div id="ola"><div class="saud"><img src="./logo.svg" alt=""><h1>Como posso ajudar-te?</h1></div><div class="chipsia"><button type="button" data-p="Quero aprender algo novo. Sugere três temas.">🎓 Aprender algo</button><button type="button" data-f="fotos">🖼️ Explicar uma imagem</button><button type="button" data-p="Ajuda-me a escrever ou melhorar um texto.">✏️ Escrever ou editar</button></div></div></main>
+<header><button class="i" id="bmenu" aria-label="Conversas"></button><span id="titulo">VIBELY AI</span><button class="i" id="novo" aria-label="Nova conversa"></button></header>
+<dialog id="gaveta"><a href="./index.html">← Voltar ao VIBELY</a><div id="lista"></div></dialog>
+<main id="chat">
+<div id="ola"><img src="./logo.svg" alt=""><h1>Como posso ajudar-te?</h1>
+<button type="button">Quais são as notícias de hoje?</button><button type="button">Quero aprender algo novo</button><button type="button">Ajuda-me a escrever um texto</button></div>
+</main>
 <div id="anexo"></div>
-<form id="f"><div id="menu" hidden><button type="button" data-f="camara">📷 Câmara</button><button type="button" data-f="fotos">🖼️ Fotografias</button><button type="button" data-f="ficheiros">📎 Ficheiros</button><button type="button" id="mais">🧠 Pensar mais</button></div>
-<button type="button" id="abrir" aria-label="Anexar">+</button><textarea id="p" rows="1" placeholder="Perguntar à VIBELY AI" aria-label="Mensagem"></textarea><button type="button" id="mic" aria-label="Falar">🎤</button><button type="submit" aria-label="Enviar">↑</button></form>
+<form id="f">
+<div class="folha" id="menu" hidden><button type="button" data-f="camara">Câmara</button><button type="button" data-f="fotos">Fotografias</button><button type="button" data-f="ficheiros">Ficheiros</button><button type="button" id="mais">Pensar mais</button></div>
+<button type="button" class="i" id="abrir" aria-label="Anexar"></button>
+<textarea id="p" rows="1" placeholder="Perguntar à VIBELY AI" aria-label="Mensagem"></textarea>
+<button type="button" class="i" id="mic" aria-label="Ditar"></button>
+<button class="i" id="acao"></button>
+</form>
 <input type="file" id="camara" accept="image/*" capture="environment" hidden><input type="file" id="fotos" accept="image/*" hidden><input type="file" id="ficheiros" accept="application/pdf,text/plain,image/*" hidden>
 <script src="./config.js"></script>
 <script type="module">
 import {need,h,toast} from './app.js';
-const CHAVE_APPCHECK='6LcPWVEuAAAAAMMVeWOxochEASocLucgBmiG8mmY'; // chave pública do reCAPTCHA (App Check)
-const V='https://www.gstatic.com/firebasejs/12.4.0/firebase-',$=id=>document.getElementById(id),ola=$('ola'),send=document.querySelector('[type=submit]');
-let conversa,busy=false;
-async function iniciar(){const [{initializeApp},ai]=await Promise.all([import(V+'app.js'),import(V+'ai.js')]);
-const app=initializeApp(window.VIBELY.firebase,'ia');
-if(CHAVE_APPCHECK){const c=await import(V+'app-check.js');c.initializeAppCheck(app,{provider:new c.ReCaptchaEnterpriseProvider(CHAVE_APPCHECK),isTokenAutoRefreshEnabled:true})}
-return (nome,pesquisa)=>ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:nome,tools:pesquisa?[{googleSearch:{}}]:undefined,systemInstruction:'És a VIBELY AI, uma assistente de estudo. Responde em português, com clareza e de forma curta, em texto simples sem Markdown. Usa a pesquisa para temas atuais. Hoje é '+new Date().toLocaleDateString('pt-PT')+'.'},{timeout:25000})}
-async function fontes(r,x){const m=(await x.response).candidates?.[0]?.groundingMetadata;if(!m)return;
-const d=h('div',{className:'fontes'});for(const c of (m.groundingChunks||[]).slice(0,4))if(c.web?.uri?.startsWith('https://'))d.append(h('a',{href:c.web.uri,target:'_blank',rel:'noopener',textContent:c.web.title||'Fonte'}));r.append(d);
-const s=m.searchEntryPoint?.renderedContent;if(s){const f=h('iframe',{title:'Sugestões da Pesquisa Google'});f.setAttribute('sandbox','allow-popups allow-popups-to-escape-sandbox');f.srcdoc='<base target="_blank">'+s;r.append(f)}
-r.scrollIntoView({block:'end'})}
-let modelo;const MODELOS=['gemini-3.5-flash-lite','gemini-3.8-flash'];
-function balao(t,c=''){const e=h('div',{className:'msg '+c,textContent:t});$('chat').append(e);e.scrollIntoView({block:'end'});return e}
-async function perguntar(t){const f=anexo;if(f&&!t)t='Explica este ficheiro.';if(busy||!t||!need())return;busy=true;send.disabled=true;ola.hidden=true;$('p').value='';balao(t+(f?'\n📎 '+f.name:''),'eu');anexo=null;$('anexo').textContent='';const r=balao('A pensar…');
-try{modelo??=iniciar();const criar=await modelo;
-for(let i=0;;i++){try{const historico=conversa?await conversa.getHistory():[];const chat=conversa&&i===0?conversa:criar((pensar?[...MODELOS].reverse():MODELOS)[i%MODELOS.length],i<MODELOS.length).startChat({history:historico});const x=await chat.sendMessageStream(f?[{text:t},{inlineData:{mimeType:f.type,data:await base64(f)}}]:t);let s='';for await(const parte of x.stream){s+=parte.text();r.textContent=s;r.scrollIntoView({block:'end'})}conversa=chat;await fontes(r,x).catch(console.error);break}
-catch(e){if(i>=MODELOS.length||!/429|503|overloaded|abort|timeout|search|grounding|tool/i.test(e.message))throw e;r.textContent='A IA está ocupada, a tentar outra vez…';await new Promise(ok=>setTimeout(ok,2000))}}}
-catch(e){console.error(e);r.textContent=/429|503|overloaded|abort|timeout/i.test(e.message)?'A IA está muito ocupada neste momento. Espera um pouco e toca em enviar outra vez.':'Não consegui responder.\n'+(e.message||e);$('p').value=t;anexo=f}
-busy=false;send.disabled=false}
-modelo=iniciar();modelo.catch(()=>modelo=undefined);
-$('f').onsubmit=e=>{e.preventDefault();perguntar($('p').value.trim())};
-let anexo=null,pensar=false;
+const CHAVE='6LcPWVEuAAAAAMMVeWOxochEASocLucgBmiG8mmY',V='https://www.gstatic.com/firebasejs/12.4.0/firebase-',MODELOS=['gemini-3.5-flash-lite','gemini-3.8-flash'];
+const $=id=>document.getElementById(id),ola=$('ola'),chat=$('chat'),p=$('p');
+const D={menu:'M4 7h16M4 12h16M4 17h10',novo:'M12 4H5v15h15v-7M10 14l9-9',mais:'M12 5v14M5 12h14',mic:'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3',voz:'M5 10v4M9 6v12M13 9v6M17 7v10M21 11v2',enviar:'M12 19V5M6 11l6-6 6 6',parar:'M7 7h10v10H7z',copiar:'M9 9h11v11H9zM5 15H4V4h11v1',bom:'M7 11v9H4v-9zM7 11l4-8c2 0 3 1 2.500 4L13 9h7l-2 11H7',mau:'M17 13V4h3v9zM17 13l-4 8c-2 0-3-1-2.500-4L11 15H4L6 4h11',ouvir:'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6',partilhar:'M8 11l8-5M8 13l8 5M5 10v4M19 3v4M19 17v4',refazer:'M19 8a8 8 0 1 0 1 6M20 3v5h-5'};
+const icone=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${D[n]}"/></svg>`;
+for(const [id,n] of [['bmenu','menu'],['novo','novo'],['abrir','mais'],['mic','mic']])$(id).innerHTML=icone(n);
+
+let lista=[];try{lista=JSON.parse(localStorage.getItem('vibely-ia'))||[]}catch{}
+let atual=null,anexo=null,pensar=false,parar=null,porVoz=false;
+const guardar=()=>{try{localStorage.setItem('vibely-ia',JSON.stringify(lista.slice(0,30)))}catch{}};
+function estado(){const n=parar?'parar':p.value.trim()||anexo?'enviar':'voz';$('acao').innerHTML=icone(n);$('acao').ariaLabel={parar:'Parar',enviar:'Enviar',voz:'Falar com a IA'}[n]}
+const baixo=()=>chat.scrollTop=chat.scrollHeight;
+
+let base;
+async function iniciar(){
+  const [{initializeApp},ai,c]=await Promise.all([import(V+'app.js'),import(V+'ai.js'),import(V+'app-check.js')]);
+  const app=initializeApp(window.VIBELY.firebase,'ia');
+  c.initializeAppCheck(app,{provider:new c.ReCaptchaEnterpriseProvider(CHAVE),isTokenAutoRefreshEnabled:true});
+  const s=ai.getAI(app,{backend:new ai.GoogleAIBackend()});
+  return (model,pesquisa)=>ai.getGenerativeModel(s,{model,tools:pesquisa?[{googleSearch:{}}]:undefined,systemInstruction:'És a VIBELY AI, uma assistente de estudo. Responde em português, com clareza, em texto simples sem Markdown. Usa a pesquisa para temas atuais. Hoje é '+new Date().toLocaleDateString('pt-PT')+'.'},{timeout:25000});
+}
+const preparar=()=>{base??=iniciar().catch(e=>{base=undefined;throw e});return base};
+preparar().catch(console.error);
+
+function falar(t){if(!window.speechSynthesis)return toast('Este navegador não lê em voz alta.');if(speechSynthesis.speaking)return speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-PT';speechSynthesis.speak(u)}
+function botao(n,nome,f){const b=h('button',{type:'button',className:'i',ariaLabel:nome,title:nome,onclick:()=>f(b)});b.innerHTML=icone(n);return b}
+function fontes(box,m){
+  if(!m)return;
+  const d=h('div',{className:'fontes'});
+  for(const c of (m.groundingChunks||[]).slice(0,4))if(c.web?.uri?.startsWith('https://'))d.append(h('a',{href:c.web.uri,target:'_blank',rel:'noopener',textContent:c.web.title||'Fonte'}));
+  box.append(d);
+  const s=m.searchEntryPoint?.renderedContent;
+  if(s){const f=h('iframe',{title:'Sugestões da Pesquisa Google'});f.setAttribute('sandbox','allow-popups allow-popups-to-escape-sandbox');f.srcdoc='<base target="_blank">'+s;box.append(f)}
+}
+function acoes(box,msg){
+  const voto=v=>b=>{msg.voto=msg.voto===v?0:v;guardar();box.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',+x.dataset.v===msg.voto))};
+  const bom=botao('bom','Gostei',voto(1)),mau=botao('mau','Não gostei',voto(-1));
+  bom.dataset.v=1;mau.dataset.v=-1;bom.classList.toggle('on',msg.voto===1);mau.classList.toggle('on',msg.voto===-1);
+  box.append(h('div',{className:'acoes'},
+    botao('copiar','Copiar',()=>navigator.clipboard.writeText(msg.a).then(()=>toast('Copiado'))),bom,mau,
+    botao('ouvir','Ouvir',()=>falar(msg.a)),
+    botao('partilhar','Partilhar',()=>navigator.share?navigator.share({text:msg.a}).catch(()=>{}):toast('Partilha indisponível. Usa Copiar.')),
+    botao('refazer','Gerar outra vez',()=>{if(parar||atual.msgs.at(-1)!==msg)return toast('Só a última resposta.');atual.msgs.pop();box.previousSibling.remove();box.remove();perguntar(msg.q)})));
+}
+function par(q){const eu=h('div',{className:'eu',textContent:q}),box=h('div'),txt=h('div',{className:'txt'});box.append(txt);chat.append(eu,box);return [box,txt]}
+function mostrar(c){
+  atual=c;chat.replaceChildren(...(c?[]:[ola]));$('titulo').textContent=c?c.titulo:'VIBELY AI';
+  for(const m of c?.msgs||[]){const [box,txt]=par(m.q);txt.textContent=m.a;acoes(box,m)}
+  baixo();
+}
+
+async function perguntar(q){
+  const f=anexo;if(f&&!q)q='Explica este ficheiro.';
+  if(parar||!q||!need())return;
+  let cancelar;const parado=new Promise((_,no)=>cancelar=()=>no(Error('parado')));parado.catch(()=>{});
+  parar=cancelar;const ouvirDepois=porVoz;porVoz=false;
+  p.value='';p.style.height='';anexo=null;$('anexo').textContent='';estado();
+  if(!atual){atual={titulo:q.slice(0,60),msgs:[]};ola.remove();$('titulo').textContent=atual.titulo}
+  const conversa=atual,[box,txt]=par(q+(f?'\n📎 '+f.name:''));txt.textContent='A pensar…';baixo();
+  let a='';
+  const esperar=x=>Promise.race([x,parado]);
+  try{
+    const criar=await esperar(preparar());
+    const msg=[{text:q}];
+    if(f)msg.push({inlineData:{mimeType:f.type,data:await base64(f)}});
+    const history=conversa.msgs.flatMap(m=>[{role:'user',parts:[{text:m.q}]},{role:'model',parts:[{text:m.a}]}]);
+    const ordem=pensar?[...MODELOS].reverse():MODELOS;
+    const tentativas=[[ordem[0],true],[ordem[1],true],[ordem[0],false]];
+    let meta;
+    for(let i=0;;i++){
+      try{
+        const x=await esperar(criar(...tentativas[i]).startChat({history:[...history]}).sendMessageStream(msg));
+        x.response.catch(()=>{});
+        const it=x.stream[Symbol.asyncIterator]();
+        for(;;){const {value,done}=await esperar(it.next());if(done)break;a+=value.text();txt.textContent=a||'A pensar…';baixo()}
+        meta=(await esperar(x.response)).candidates?.[0]?.groundingMetadata;
+        if(!a)throw Error('resposta vazia');
+        break;
+      }catch(e){if(a||e.message==='parado'||i===tentativas.length-1)throw e}
+    }
+    const m={q,a,voto:0};conversa.msgs.push(m);
+    lista=[conversa,...lista.filter(c=>c!==conversa)];guardar();
+    fontes(box,meta);acoes(box,m);baixo();
+    if(ouvirDepois)falar(a);
+  }catch(e){
+    console.error(e);
+    txt.textContent=(a?a+'\n\n':'')+(e.message==='parado'?'Resposta parada.':'Não consegui responder: '+String(e.message||e).slice(0,200));
+    p.value=q;anexo=f;if(f)$('anexo').textContent='📎 '+f.name;
+  }
+  parar=null;estado();
+}
 const base64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+
+const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;
+function ouvir(enviar){
+  if(!Voz)return toast('Este navegador não reconhece voz.');
+  speechSynthesis?.cancel();
+  const v=new Voz();v.lang='pt-PT';
+  v.onresult=e=>{p.value=(p.value+' '+e.results[0][0].transcript).trim();estado();if(enviar){porVoz=true;perguntar(p.value)}};
+  v.onerror=()=>toast('Não consegui ouvir.');v.start();toast('A ouvir…');
+}
+$('mic').onclick=()=>ouvir(false);
+$('f').onsubmit=e=>{e.preventDefault();if(parar)return parar();if(p.value.trim()||anexo)perguntar(p.value.trim());else ouvir(true)};
+p.oninput=()=>{p.style.height='auto';p.style.height=p.scrollHeight+'px';estado()};
 $('abrir').onclick=()=>$('menu').hidden=!$('menu').hidden;
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{$('menu').hidden=true;$(b.dataset.f).click()});
-ola.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>perguntar(b.dataset.p));
-['camara','fotos','ficheiros'].forEach(id=>$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>8e6)return toast('O ficheiro deve ter menos de 8 MB.');anexo=f;$('anexo').textContent='📎 '+f.name+' pronto para enviar'});
-$('mais').onclick=()=>{pensar=!pensar;conversa&&toast('Vale a partir da próxima conversa.');$('mais').classList.toggle('on',pensar);$('menu').hidden=true};
-const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!Voz)$('mic').hidden=true;else $('mic').onclick=()=>{const v=new Voz();v.lang='pt-PT';v.onresult=e=>$('p').value+=e.results[0][0].transcript;v.onerror=()=>toast('Não consegui ouvir.');v.start();toast('A ouvir…')};
-$('novo').onclick=()=>{if(busy)return toast('Espera pela resposta.');conversa=undefined;anexo=null;$('anexo').textContent='';$('chat').replaceChildren(ola);ola.hidden=false};
+$('mais').onclick=()=>{pensar=!pensar;$('mais').classList.toggle('on',pensar);$('menu').hidden=true};
+for(const id of ['camara','fotos','ficheiros'])$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>8e6)return toast('O ficheiro deve ter menos de 8 MB.');anexo=f;$('anexo').textContent='📎 '+f.name;estado()};
+ola.querySelectorAll('button').forEach(b=>b.onclick=()=>perguntar(b.textContent));
+$('novo').onclick=()=>{if(parar)return toast('Espera ou para a resposta.');mostrar(null)};
+$('bmenu').onclick=()=>{$('lista').replaceChildren(...lista.map(c=>h('button',{type:'button',textContent:c.titulo,onclick:()=>{if(parar)return toast('Espera ou para a resposta.');$('gaveta').close();mostrar(c)}})));$('gaveta').showModal()};
+$('gaveta').onclick=e=>{if(e.target===$('gaveta'))$('gaveta').close()};
+estado();
 </script>
 </body>
 </html>
