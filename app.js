@@ -23,7 +23,7 @@ if(email&&r.user.email!==email)return toast('E-mail diferente: o Facebook não f
 try{await A.linkWithCredential(r.user,cred);toast('Facebook ligado à tua conta!')}catch(e){toast('Não foi possível ligar o Facebook.')}}}
 export function login(){if(!ready)return toast('O Firebase ainda não está configurado (ver GUIA.md).');
 const escolher=f=>()=>{d.close();entrar(f)};
-const d=sheet(h('img',{src:'./logo.svg',className:'biglogo',alt:''}),h('h2',{textContent:'Entra para continuar'}),h('p',{className:'muted',textContent:'Escolhe como queres entrar.'}),btn('login','Entrar com o Google',escolher('GoogleAuthProvider'),'wide'),btn('login','Entrar com o Facebook',escolher('FacebookAuthProvider'),'wide'))}
+const d=sheet(h('img',{src:'./logo.svg',className:'biglogo',alt:''}),h('h2',{textContent:'Entra para continuar'}),h('p',{className:'muted',textContent:'Escolhe como queres entrar.'}),btn('login','Entrar com o Google',escolher('GoogleAuthProvider'),'wide'),...(new URLSearchParams(location.search).has('fb')?[btn('login','Entrar com o Facebook',escolher('FacebookAuthProvider'),'wide')]:[]))}
 export const logout=()=>A.signOut(auth);
 export function need(){if(user)return user;login();return null}
 export const onUser=f=>{subs.push(f);f(user)};
