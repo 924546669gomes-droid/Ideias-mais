@@ -25,7 +25,13 @@ iframe{width:100%;height:64px;border:0;margin-top:8px}
 #anexo{font-size:.85rem;color:#b4aec4;padding:0 20px}
 form{flex:none;display:flex;align-items:flex-end;padding:6px;margin-block:8px calc(10px + env(safe-area-inset-bottom));width:calc(100% - 20px);background:#2a2831;border:1px solid #46424f;border-radius:28px;position:relative}
 textarea{flex:1;min-width:0;resize:none;border:0;outline:0;background:none;color:inherit;font:inherit;padding:9px 6px;max-height:130px}
-#acao{background:#6a45ff}
+#acao{background:#fff;color:#14121a}
+#vm{margin:0;width:100%;max-width:100%;height:100%;max-height:100%;border:0;background:#111015;color:inherit;padding:30px 20px calc(30px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;text-align:center}
+#vm[open]{display:flex;flex-direction:column}
+#orbe{width:150px;height:150px;border-radius:50%;background:linear-gradient(135deg,#6a45ff,#d84cc8)}
+#vm[data-e=ouvir] #orbe{animation:pulsar 1s ease-in-out infinite alternate}#vm[data-e=falar] #orbe{animation:pulsar .45s ease-in-out infinite alternate}#vm[data-e=pensar] #orbe{opacity:.45}
+@keyframes pulsar{to{transform:scale(1.15)}}@media(prefers-reduced-motion:reduce){#orbe{animation:none!important}}
+#vmtexto{color:#c5bfd4;max-height:30vh;overflow-y:auto;margin:0}#vmsair{background:#2a2831;border-radius:28px;padding:14px 30px}
 .folha{position:absolute;bottom:calc(100% + 8px);left:0;background:#2a2831;border:1px solid #46424f;border-radius:20px;padding:6px;min-width:200px}
 .folha button,#lista button{display:block;width:100%;text-align:left;padding:11px 14px;border-radius:12px}
 .folha button.on{background:#6a45ff}
@@ -62,6 +68,7 @@ nav{margin-bottom:12px}nav a,nav button{display:block;width:100%;text-align:left
 <button type="button" class="i" id="mic" aria-label="Ditar"></button>
 <button class="i" id="acao"></button>
 </form>
+<dialog id="vm" aria-label="Conversa por voz"><h2 id="vmestado" aria-live="polite"></h2><button type="button" id="orbe" aria-label="Terminar de falar ou interromper"></button><p id="vmtexto"></p><button type="button" id="vmsair">✕ Terminar</button></dialog>
 <input type="file" id="camara" accept="image/*" capture="environment" hidden><input type="file" id="fotos" accept="image/*" hidden><input type="file" id="ficheiros" accept="application/pdf,text/plain,image/*" hidden>
 <script src="./config.js"></script>
 <script type="module">
@@ -75,7 +82,7 @@ for(const [id,n] of [['bmenu','menu'],['novo','novo'],['abrir','mais'],['mic','m
 let lista=[];try{lista=JSON.parse(localStorage.getItem('vibely-ia'))||[]}catch{}
 let atual=null,anexo=null,pensar=false,web=false,som=false,parar=null,porVoz=false;
 const guardar=()=>{try{localStorage.setItem('vibely-ia',JSON.stringify(lista.slice(0,30)))}catch{}};
-function estado(){const n=parar||escuta||gravador?'parar':p.value.trim()||anexo?'enviar':'voz';$('acao').innerHTML=icone(n);$('acao').ariaLabel={parar:'Parar',enviar:'Enviar',voz:'Falar com a IA'}[n]}
+function estado(){const n=parar||escuta||gravador?'parar':p.value.trim()||anexo?'enviar':'voz';$('acao').innerHTML=icone(n);$('acao').ariaLabel={parar:'Parar',enviar:'Enviar',voz:'Conversar por voz'}[n]}
 const baixo=()=>chat.scrollTop=chat.scrollHeight;
 
 let base;
@@ -87,15 +94,16 @@ async function iniciar(){
   const s=ai.getAI(app,{backend:new ai.GoogleAIBackend()});
   modeloVoz=ai.getGenerativeModel(s,{model:'gemini-3.8-flash-lite-tts',generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}});
   modeloOuvir=ai.getGenerativeModel(s,{model:MODELOS[0]},{timeout:25000});
-  return (model,pesquisa)=>ai.getGenerativeModel(s,{model,tools:pesquisa?[{googleSearch:{}}]:undefined,systemInstruction:'És a VIBELY AI, a assistente do VIBELY. Ajudas em qualquer assunto. Responde em português, com clareza, em texto simples sem Markdown. Usa a pesquisa para temas atuais. Hoje é '+new Date().toLocaleDateString('pt-PT')+'.'},{timeout:25000});
+  return (model,pesquisa)=>ai.getGenerativeModel(s,{model,tools:pesquisa?[{googleSearch:{}}]:undefined,systemInstruction:'És a VIBELY AI, a assistente do VIBELY. Ajudas em qualquer assunto. O criador da VIBELY AI é Gomes Samuel Panzo; se perguntarem quem te criou, responde que foi ele. Se perguntarem que modelo usas, diz que a VIBELY AI funciona com modelos Gemini, da Google. Responde em português, com clareza, em texto simples sem Markdown. Usa a pesquisa para temas atuais. Hoje é '+new Date().toLocaleDateString('pt-PT')+'.'},{timeout:25000});
 }
 const preparar=()=>{base??=iniciar().catch(e=>{base=undefined;throw e});return base};
 preparar().catch(console.error);
 
-let modeloVoz,modeloOuvir,audio,fonte,vez=0;
+let modeloVoz,modeloOuvir,audio,fonte,vez=0,gerando=false,sessao=0,terminarFala=null;
 document.addEventListener('click',()=>{const C=window.AudioContext||window.webkitAudioContext;if(C){audio??=new C();audio.resume()}},true);
 function calar(){const tocava=!!fonte||!!window.speechSynthesis?.speaking;vez++;window.speechSynthesis?.cancel();try{fonte?.stop()}catch{}fonte=null;return tocava}
 async function vozIA(t,n){
+  gerando=true;
   try{
     toast('A preparar a voz…');await preparar();
     const r=await modeloVoz.generateContent(t.slice(0,1500));
@@ -110,6 +118,7 @@ async function vozIA(t,n){
     }else som=await audio.decodeAudioData(bytes.buffer);
     fonte=audio.createBufferSource();fonte.buffer=som;fonte.connect(audio.destination);fonte.onended=()=>fonte=null;fonte.start();
   }catch(e){console.error(e);toast('Não consegui gerar a voz: '+String(e.message||e).slice(0,120))}
+  finally{gerando=false}
 }
 function falar(t){
   if(calar())return;
@@ -179,7 +188,7 @@ async function perguntar(q){
     const m={q,a,voto:0,img:mini,nome};Object.defineProperty(m,'f',{value:f});conversa.msgs.push(m);
     lista=[conversa,...lista.filter(c=>c!==conversa)];guardar();
     fontes(box,meta);acoes(box,m);baixo();
-    if(ouvirDepois||som){calar();falar(a)}
+    if((ouvirDepois||som)&&!$('vm').open){calar();falar(a)}
   }catch(e){
     console.error(e);
     txt.textContent=(a?a+'\n\n':'')+(e.message==='parado'?'Resposta parada.':'Não consegui responder: '+String(e.message||e).slice(0,200));
@@ -249,7 +258,60 @@ async function gravar(enviar){
   finally{pedindo=false}
 }
 $('mic').onclick=()=>ouvir(false);
-$('f').onsubmit=e=>{e.preventDefault();if(parar)return parar();if(gravador)return gravador.state==='recording'&&gravador.stop();if(escuta)return escuta.parar();if(p.value.trim()||anexo)perguntar(p.value.trim());else ouvir(true)};
+
+const fase=(e,titulo,texto)=>{$('vm').dataset.e=e;$('vmestado').textContent=titulo;if(texto!==undefined)$('vmtexto').textContent=texto};
+const pausa=ms=>new Promise(ok=>setTimeout(ok,ms));
+
+// Ouve uma frase e devolve o texto, mostrando-o enquanto se fala
+function ouvirFrase(){
+  const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Voz)return gravarFrase();
+  return new Promise((ok,no)=>{
+    const v=new Voz();let t='',erro='';v.lang='pt-PT';v.interimResults=true;
+    v.onresult=e=>{t=[...e.results].map(r=>r[0].transcript).join('');$('vmtexto').textContent=t};
+    v.onerror=e=>erro=e.error;
+    v.onend=()=>{terminarFala=null;if(erro==='not-allowed')no(Error('Permite o microfone.'));else if(['network','service-not-allowed','language-not-supported','audio-capture'].includes(erro))gravarFrase().then(ok,no);else ok(t.trim())};
+    terminarFala=()=>v.stop();v.start();
+  });
+}
+async function gravarFrase(){
+  const n=sessao,fluxo=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(n!==sessao){fluxo.getTracks().forEach(t=>t.stop());return ''}
+  const r=new MediaRecorder(fluxo),partes=[];r.ondataavailable=e=>partes.push(e.data);
+  $('vmtexto').textContent='Toca no círculo quando acabares de falar.';
+  await new Promise(ok=>{r.onstop=ok;terminarFala=()=>r.state==='recording'&&r.stop();r.start();setTimeout(terminarFala,60000)});
+  terminarFala=null;fluxo.getTracks().forEach(t=>t.stop());
+  if(n!==sessao)return '';
+  fase('pensar','A transcrever…');await preparar();
+  const x=await modeloOuvir.generateContent([{text:'Transcreve o que é dito. Responde só com a transcrição. Se não houver fala, responde VAZIO.'},{inlineData:{mimeType:(r.mimeType||'audio/webm').split(';')[0],data:await base64(new Blob(partes))}}]);
+  const t=x.response.text().trim();return t==='VAZIO'?'':t;
+}
+async function abrirVoz(){
+  if(parar||escuta||gravador||!need())return;
+  const n=++sessao;calar();$('vm').showModal();
+  let silencios=0;
+  try{
+    while(n===sessao){
+      fase('ouvir','Estou a ouvir…','');
+      const dito=await ouvirFrase();
+      if(n!==sessao)break;
+      if(!dito){if(++silencios<3){await pausa(300);continue}fase('pensar','Em pausa','Toca no círculo para continuar.');await new Promise(ok=>terminarFala=ok);silencios=0;continue}
+      silencios=0;fase('pensar','A pensar…',dito);
+      await perguntar(dito);
+      if(n!==sessao)break;
+      const m=atual?.msgs.at(-1);
+      if(m?.q!==dito)throw Error('A IA não respondeu.');
+      fase('falar','A responder…',m.a);
+      calar();falar(m.a);
+      await pausa(3000);
+      while(n===sessao&&(gerando||fonte||window.speechSynthesis?.speaking))await pausa(300);
+    }
+  }catch(e){console.error(e);if(n===sessao){fase('pensar','Não foi possível continuar',String(e.message||e).slice(0,160))}}
+}
+$('orbe').onclick=()=>{if($('vm').dataset.e==='falar')calar();else terminarFala?.()};
+$('vm').onclose=()=>{sessao++;terminarFala?.();terminarFala=null;calar();parar?.()};
+$('vmsair').onclick=()=>$('vm').close();
+$('f').onsubmit=e=>{e.preventDefault();if(parar)return parar();if(gravador)return gravador.state==='recording'&&gravador.stop();if(escuta)return escuta.parar();if(p.value.trim()||anexo)perguntar(p.value.trim());else abrirVoz()};
 p.oninput=()=>{p.style.height='auto';p.style.height=p.scrollHeight+'px';estado()};
 $('abrir').onclick=()=>$('menu').hidden=!$('menu').hidden;
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{$('menu').hidden=true;$(b.dataset.f).click()});
