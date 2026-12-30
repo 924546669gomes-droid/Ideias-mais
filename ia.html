@@ -39,6 +39,10 @@ nav{margin-bottom:12px}nav a,nav button{display:block;width:100%;text-align:left
 #nova2{background:#fff;color:#14121a;border-radius:24px;padding:11px 18px;font-weight:600}
 #lista button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #toast{position:fixed;left:20px;right:20px;bottom:110px;background:#6a45ff;border-radius:20px;padding:10px;text-align:center}
+#anexo{display:flex;align-items:center;gap:10px}#anexo:empty{display:none}
+#anexo img{width:64px;height:64px;object-fit:cover;border-radius:12px}
+.eu img{display:block;max-width:220px;max-height:220px;border-radius:12px}.eu small{display:block;color:#b4aec4;margin-bottom:6px}
+#mic.on{background:#c0345c}
 </style>
 </head>
 <body>
@@ -81,15 +85,39 @@ async function iniciar(){
   const ac=c.initializeAppCheck(app,{provider:new c.ReCaptchaEnterpriseProvider(CHAVE),isTokenAutoRefreshEnabled:true});
   c.getToken(ac).catch(console.error);
   const s=ai.getAI(app,{backend:new ai.GoogleAIBackend()});
+  modeloVoz=ai.getGenerativeModel(s,{model:'gemini-3.8-flash-lite-tts',generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}});
+  modeloOuvir=ai.getGenerativeModel(s,{model:MODELOS[0]},{timeout:25000});
   return (model,pesquisa)=>ai.getGenerativeModel(s,{model,tools:pesquisa?[{googleSearch:{}}]:undefined,systemInstruction:'És a VIBELY AI, uma assistente de estudo. Responde em português, com clareza, em texto simples sem Markdown. Usa a pesquisa para temas atuais. Hoje é '+new Date().toLocaleDateString('pt-PT')+'.'},{timeout:25000});
 }
 const preparar=()=>{base??=iniciar().catch(e=>{base=undefined;throw e});return base};
 preparar().catch(console.error);
 
+let modeloVoz,modeloOuvir,audio,fonte,vez=0;
+document.addEventListener('click',()=>{const C=window.AudioContext||window.webkitAudioContext;if(C){audio??=new C();audio.resume()}},true);
+function calar(){const tocava=!!fonte||!!window.speechSynthesis?.speaking;vez++;window.speechSynthesis?.cancel();try{fonte?.stop()}catch{}fonte=null;return tocava}
+async function vozIA(t,n){
+  try{
+    toast('A preparar a voz…');await preparar();
+    const r=await modeloVoz.generateContent(t.slice(0,1500));
+    const d=r.response.candidates[0].content.parts.find(x=>x.inlineData).inlineData;
+    if(n!==vez)return;
+    const bytes=Uint8Array.from(atob(d.data),c=>c.charCodeAt(0));
+    let som;
+    if(/l16|pcm/i.test(d.mimeType)){
+      const v=new DataView(bytes.buffer),len=bytes.length>>1;
+      som=audio.createBuffer(1,len,+(d.mimeType.match(/rate=(\d+)/)?.[1]||24000));
+      const canal=som.getChannelData(0);for(let i=0;i<len;i++)canal[i]=v.getInt16(i*2,true)/32768;
+    }else som=await audio.decodeAudioData(bytes.buffer);
+    fonte=audio.createBufferSource();fonte.buffer=som;fonte.connect(audio.destination);fonte.onended=()=>fonte=null;fonte.start();
+  }catch(e){console.error(e);toast('Não consegui gerar a voz: '+String(e.message||e).slice(0,120))}
+}
 function falar(t){
-  if(!window.speechSynthesis)return toast('Este navegador não lê em voz alta.');
-  if(speechSynthesis.speaking)return speechSynthesis.cancel();
-  for(const frase of t.match(/[^.!?\n]{1,180}[.!?\n]*/g)||[]){const u=new SpeechSynthesisUtterance(frase);u.lang='pt-PT';speechSynthesis.speak(u)}
+  if(calar())return;
+  const n=vez,sintese=window.speechSynthesis,voz=sintese?.getVoices().find(v=>v.lang.startsWith('pt'));
+  if(!voz)return vozIA(t,n);
+  let comecou=false;
+  for(const frase of t.match(/[^.!?\n]{1,180}[.!?\n]*/g)||[]){const u=new SpeechSynthesisUtterance(frase);u.voice=voz;u.lang=voz.lang;u.onstart=()=>comecou=true;sintese.speak(u)}
+  setTimeout(()=>{if(!comecou&&n===vez){sintese.cancel();vozIA(t,n)}},2500);
 }
 function botao(n,nome,f){const b=h('button',{type:'button',className:'i',ariaLabel:nome,title:nome,onclick:()=>f(b)});b.innerHTML=icone(n);return b}
 function fontes(box,m){
@@ -108,12 +136,12 @@ function acoes(box,msg){
     botao('copiar','Copiar',()=>navigator.clipboard.writeText(msg.a).then(()=>toast('Copiado'))),bom,mau,
     botao('ouvir','Ouvir',()=>falar(msg.a)),
     botao('partilhar','Partilhar',()=>navigator.share?navigator.share({text:msg.a}).catch(()=>{}):toast('Partilha indisponível. Usa Copiar.')),
-    botao('refazer','Gerar outra vez',()=>{if(parar||atual.msgs.at(-1)!==msg)return toast('Só a última resposta.');atual.msgs.pop();box.previousSibling.remove();box.remove();perguntar(msg.q)})));
+    botao('refazer','Gerar outra vez',()=>{if(parar||atual.msgs.at(-1)!==msg)return toast('Só a última resposta.');if((msg.img||msg.nome)&&!msg.f)return toast('Anexa o ficheiro outra vez.');anexo=msg.f||null;atual.msgs.pop();box.previousSibling.remove();box.remove();perguntar(msg.q)})));
 }
-function par(q){const eu=h('div',{className:'eu',textContent:q}),box=h('div'),txt=h('div',{className:'txt'});box.append(txt);chat.append(eu,box);return [box,txt]}
+function par(q,img,nome){const eu=h('div',{className:'eu'},img?[h('img',{src:img,alt:'Imagem enviada'}),h('small',{textContent:'🖼️ Imagem'})]:nome?h('small',{textContent:'📎 Ficheiro: '+nome}):[],q),box=h('div'),txt=h('div',{className:'txt'});box.append(txt);chat.append(eu,box);return [box,txt]}
 function mostrar(c){
   atual=c;chat.replaceChildren(...(c?[]:[ola]));$('titulo').textContent=c?c.titulo:'VIBELY AI';
-  for(const m of c?.msgs||[]){const [box,txt]=par(m.q);txt.textContent=m.a;acoes(box,m)}
+  for(const m of c?.msgs||[]){const [box,txt]=par(m.q,m.img,m.nome);txt.textContent=m.a;acoes(box,m)}
   baixo();
 }
 
@@ -121,10 +149,11 @@ async function perguntar(q){
   const f=anexo;if(f&&!q)q='Explica este ficheiro.';
   if(parar||!q||!need())return;
   let cancelar;const parado=new Promise((_,no)=>cancelar=()=>no(Error('parado')));parado.catch(()=>{});
-  parar=cancelar;window.speechSynthesis?.cancel();const ouvirDepois=porVoz;porVoz=false;
+  parar=cancelar;calar();const ouvirDepois=porVoz;porVoz=false;
   p.value='';p.style.height='';anexo=null;$('anexo').textContent='';estado();
   if(!atual){atual={titulo:q.slice(0,60),msgs:[]};ola.remove();$('titulo').textContent=atual.titulo}
-  const conversa=atual,[box,txt]=par(q+(f?'\n📎 '+f.name:''));txt.textContent='A pensar…';baixo();
+  const mini=f?await miniatura(f):null,nome=f&&!mini?f.name:null;
+  const conversa=atual,[box,txt]=par(q,mini,nome);txt.textContent='A pensar…';baixo();
   let a='';
   const esperar=x=>Promise.race([x,parado]);
   try{
@@ -147,39 +176,68 @@ async function perguntar(q){
         break;
       }catch(e){if(a||e.message==='parado'||i===tentativas.length-1)throw e}
     }
-    const m={q,a,voto:0};conversa.msgs.push(m);
+    const m={q,a,voto:0,img:mini,nome};Object.defineProperty(m,'f',{value:f});conversa.msgs.push(m);
     lista=[conversa,...lista.filter(c=>c!==conversa)];guardar();
     fontes(box,meta);acoes(box,m);baixo();
-    if(ouvirDepois||som){window.speechSynthesis?.cancel();falar(a)}
+    if(ouvirDepois||som){calar();falar(a)}
   }catch(e){
     console.error(e);
     txt.textContent=(a?a+'\n\n':'')+(e.message==='parado'?'Resposta parada.':'Não consegui responder: '+String(e.message||e).slice(0,200));
-    p.value=q;anexo=f;if(f)$('anexo').textContent='📎 '+f.name;
+    p.value=q;if(f)anexar(f);
   }
   parar=null;estado();
 }
 const base64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
 
-const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;
-function ouvir(enviar){
-  if(!Voz)return toast('Este navegador não reconhece voz.');
-  speechSynthesis?.cancel();
-  const v=new Voz();v.lang='pt-PT';
-  v.onresult=e=>{p.value=(p.value+' '+e.results[0][0].transcript).trim();estado();if(enviar){porVoz=true;perguntar(p.value)}};
-  v.onerror=()=>toast('Não consegui ouvir.');v.start();toast('A ouvir…');
+let gravador=null,pedindo=false;
+async function ouvir(enviar){
+  if(gravador)return gravador.stop();
+  if(pedindo)return;
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast('Esta app não permite gravar. Abre o VIBELY no Chrome.');
+  calar();pedindo=true;
+  try{
+    const fluxo=await navigator.mediaDevices.getUserMedia({audio:true});
+    const r=new MediaRecorder(fluxo),partes=[];
+    r.ondataavailable=e=>partes.push(e.data);
+    r.onstop=async()=>{
+      clearTimeout(limite);gravador=null;$('mic').classList.remove('on');fluxo.getTracks().forEach(t=>t.stop());
+      try{
+        toast('A transcrever…');await preparar();
+        const tipo=(r.mimeType||'audio/webm').split(';')[0];
+        const x=await modeloOuvir.generateContent([{text:'Transcreve exatamente o que é dito neste áudio. Responde só com a transcrição. Se não houver fala, responde VAZIO.'},{inlineData:{mimeType:tipo,data:await base64(new Blob(partes))}}]);
+        const dito=x.response.text().trim();
+        if(!dito||dito==='VAZIO')return toast('Não ouvi nada.');
+        p.value=(p.value+' '+dito).trim();p.oninput();
+        if(enviar){porVoz=true;perguntar(p.value)}
+      }catch(e){console.error(e);toast('Não consegui transcrever: '+String(e.message||e).slice(0,120))}
+    };
+    r.start();gravador=r;$('mic').classList.add('on');toast('A gravar. Toca no microfone para terminar.');
+    const limite=setTimeout(()=>r.state==='recording'&&r.stop(),60000);
+  }catch(e){toast(e.name==='NotAllowedError'?'Permite o microfone nas definições do navegador ou da app.':'Não consegui usar o microfone: '+e.name)}
+  finally{pedindo=false}
 }
 $('mic').onclick=()=>ouvir(false);
-$('f').onsubmit=e=>{e.preventDefault();if(parar)return parar();if(p.value.trim()||anexo)perguntar(p.value.trim());else ouvir(true)};
+$('f').onsubmit=e=>{e.preventDefault();if(parar)return parar();if(gravador)return gravador.stop();if(p.value.trim()||anexo)perguntar(p.value.trim());else ouvir(true)};
 p.oninput=()=>{p.style.height='auto';p.style.height=p.scrollHeight+'px';estado()};
 $('abrir').onclick=()=>$('menu').hidden=!$('menu').hidden;
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{$('menu').hidden=true;$(b.dataset.f).click()});
 $('web').onclick=()=>{web=!web;$('web').classList.toggle('on',web);$('menu').hidden=true};
 $('mais').onclick=()=>{pensar=!pensar;$('mais').classList.toggle('on',pensar);$('menu').hidden=true};
-for(const id of ['camara','fotos','ficheiros'])$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>8e6)return toast('O ficheiro deve ter menos de 8 MB.');anexo=f;$('anexo').textContent='📎 '+f.name;estado()};
+async function miniatura(f){
+  if(!f.type.startsWith('image/'))return null;
+  try{const i=await createImageBitmap(f),k=Math.min(1,320/Math.max(i.width,i.height)),c=h('canvas',{width:i.width*k,height:i.height*k});c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}catch{return null}
+}
+async function anexar(f){
+  anexo=f;estado();
+  const mini=await miniatura(f);if(anexo!==f)return;
+  const tirar=h('button',{type:'button',textContent:'✕ Remover',onclick:()=>{anexo=null;$('anexo').replaceChildren();estado()}});
+  $('anexo').replaceChildren(...(mini?[h('img',{src:mini,alt:''}),'🖼️ Imagem']:['📎 '+f.name]),tirar);
+}
+for(const id of ['camara','fotos','ficheiros'])$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>8e6)return toast('O ficheiro deve ter menos de 8 MB.');anexar(f)};
 $('novo').onclick=()=>{if(parar)return toast('Espera ou para a resposta.');mostrar(null)};
 $('bmenu').onclick=()=>{$('lista').replaceChildren(...lista.map(c=>{const b=h('button',{type:'button',textContent:'💬 '+c.titulo,className:c===atual?'on':'',onclick:()=>{if(parar)return toast('Espera ou para a resposta.');$('gaveta').close();mostrar(c)}});return b}));$('gaveta').showModal()};
 $('nova2').onclick=()=>{$('gaveta').close();$('novo').click()};
-$('som').onclick=()=>{som=!som;$('som').ariaPressed=som;$('som').textContent='Respostas em voz: '+(som?'ligadas':'desligadas');if(!som)window.speechSynthesis?.cancel()};
+$('som').onclick=()=>{som=!som;$('som').ariaPressed=som;$('som').textContent='Respostas em voz: '+(som?'ligadas':'desligadas');if(!som)calar()};
 onUser(u=>$('eu').replaceChildren(u?avatar(u.displayName,u.photoURL):''));
 $('gaveta').onclick=e=>{if(e.target===$('gaveta'))$('gaveta').close()};
 const ajustar=()=>{document.body.style.height=(window.visualViewport?.height||innerHeight)+'px'};
