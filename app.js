@@ -9,10 +9,13 @@ export const safe=u=>/^(https:\/\/|\.\/)/.test(u||'')?u:'#';
 export function toast(m){document.querySelector('#toast')?.remove();const t=h('div',{id:'toast',role:'status',textContent:m});(document.querySelector('dialog[open]')||document.body).append(t);setTimeout(()=>t.remove(),3500)}
 export function avatar(name,photo,cls=''){return photo?h('img',{className:'avatar '+cls,src:safe(photo),alt:'',referrerPolicy:'no-referrer'}):h('span',{className:'avatar '+cls,textContent:(name||'?')[0].toUpperCase()})}
 export function sheet(...kids){const d=h('dialog',{},btn('close','',()=>d.close(),'x'),...kids);d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
-export async function login(){if(!ready)return toast('O Firebase ainda não está configurado (ver GUIA.md).');
-try{await A.signInWithPopup(auth,new A.GoogleAuthProvider())}catch(e){toast('Não foi possível entrar. Tenta novamente.')}}
+async function entrar(Fornecedor){
+try{await A.signInWithPopup(auth,new A[Fornecedor]())}catch(e){const erros={'auth/account-exists-with-different-credential':'Este e-mail já tem conta. Entra com o Google.','auth/operation-not-allowed':'Este tipo de entrada ainda não está ligado.','auth/popup-blocked':'O navegador bloqueou a janela de entrada.'};toast(erros[e.code]||'Não foi possível entrar. Tenta novamente.')}}
+export function login(){if(!ready)return toast('O Firebase ainda não está configurado (ver GUIA.md).');
+const escolher=f=>()=>{d.close();entrar(f)};
+const d=sheet(h('img',{src:'./logo.svg',className:'biglogo',alt:''}),h('h2',{textContent:'Entra para continuar'}),h('p',{className:'muted',textContent:'Escolhe como queres entrar.'}),btn('login','Entrar com o Google',escolher('GoogleAuthProvider'),'wide'),btn('login','Entrar com o Facebook',escolher('FacebookAuthProvider'),'wide'))}
 export const logout=()=>A.signOut(auth);
-export function need(){if(user)return user;const d=sheet(h('img',{src:'./logo.svg',className:'biglogo',alt:''}),h('h2',{textContent:'Entra para continuar'}),h('p',{className:'muted',textContent:'Usa a tua conta Google para participar.'}),btn('login','Entrar com o Google',()=>{d.close();login()},'wide'));return null}
+export function need(){if(user)return user;login();return null}
 export const onUser=f=>{subs.push(f);f(user)};
 export function log(type,detail){if(user)F.addDoc(F.collection(db,'activity'),{uid:user.uid,name:user.displayName,type,detail,at:F.serverTimestamp()}).catch(()=>{})}
 export function notify(to,type,detail,link=''){if(!ready||!user||!to||to===user.uid)return Promise.resolve();return F.addDoc(F.collection(db,'notifications'),{to,from:user.uid,fromName:user.displayName||'Utilizador VIBELY',fromPhoto:user.photoURL||'',type,detail:String(detail||'').slice(0,180),link,read:false,at:F.serverTimestamp()}).catch(()=>{})}
