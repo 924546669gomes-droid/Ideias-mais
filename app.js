@@ -9,8 +9,18 @@ export const safe=u=>/^(https:\/\/|\.\/)/.test(u||'')?u:'#';
 export function toast(m){document.querySelector('#toast')?.remove();const t=h('div',{id:'toast',role:'status',textContent:m});(document.querySelector('dialog[open]')||document.body).append(t);setTimeout(()=>t.remove(),3500)}
 export function avatar(name,photo,cls=''){return photo?h('img',{className:'avatar '+cls,src:safe(photo),alt:'',referrerPolicy:'no-referrer'}):h('span',{className:'avatar '+cls,textContent:(name||'?')[0].toUpperCase()})}
 export function sheet(...kids){const d=h('dialog',{},btn('close','',()=>d.close(),'x'),...kids);d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d}
+let pendente=null;
 async function entrar(Fornecedor){
-try{await A.signInWithPopup(auth,new A[Fornecedor]())}catch(e){const erros={'auth/account-exists-with-different-credential':'Este e-mail já tem conta. Entra com o Google.','auth/operation-not-allowed':'Este tipo de entrada ainda não está ligado.','auth/popup-blocked':'O navegador bloqueou a janela de entrada.'};toast(erros[e.code]||'Não foi possível entrar. Tenta novamente.')}}
+let r;
+try{r=await A.signInWithPopup(auth,new A[Fornecedor]())}catch(e){
+if(e.code==='auth/account-exists-with-different-credential'&&Fornecedor==='FacebookAuthProvider'){
+pendente={cred:A.FacebookAuthProvider.credentialFromError(e),email:e.customData?.email};
+toast('Entra com o Google para ligar o Facebook.');login();return}
+const erros={'auth/account-exists-with-different-credential':'Este e-mail já tem conta. Entra com o Google.','auth/operation-not-allowed':'Este tipo de entrada ainda não está ligado.','auth/popup-blocked':'O navegador bloqueou a janela de entrada.'};toast(erros[e.code]||'Não foi possível entrar. Tenta novamente.');return}
+if(pendente&&Fornecedor==='GoogleAuthProvider'){
+const {cred,email}=pendente;pendente=null;
+if(email&&r.user.email!==email)return toast('E-mail diferente: o Facebook não foi ligado.');
+try{await A.linkWithCredential(r.user,cred);toast('Facebook ligado à tua conta!')}catch(e){toast('Não foi possível ligar o Facebook.')}}}
 export function login(){if(!ready)return toast('O Firebase ainda não está configurado (ver GUIA.md).');
 const escolher=f=>()=>{d.close();entrar(f)};
 const d=sheet(h('img',{src:'./logo.svg',className:'biglogo',alt:''}),h('h2',{textContent:'Entra para continuar'}),h('p',{className:'muted',textContent:'Escolhe como queres entrar.'}),btn('login','Entrar com o Google',escolher('GoogleAuthProvider'),'wide'),btn('login','Entrar com o Facebook',escolher('FacebookAuthProvider'),'wide'))}
