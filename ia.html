@@ -75,7 +75,7 @@ for(const [id,n] of [['bmenu','menu'],['novo','novo'],['abrir','mais'],['mic','m
 let lista=[];try{lista=JSON.parse(localStorage.getItem('vibely-ia'))||[]}catch{}
 let atual=null,anexo=null,pensar=false,web=false,som=false,parar=null,porVoz=false;
 const guardar=()=>{try{localStorage.setItem('vibely-ia',JSON.stringify(lista.slice(0,30)))}catch{}};
-function estado(){const n=parar?'parar':p.value.trim()||anexo?'enviar':'voz';$('acao').innerHTML=icone(n);$('acao').ariaLabel={parar:'Parar',enviar:'Enviar',voz:'Falar com a IA'}[n]}
+function estado(){const n=parar||escuta||gravador?'parar':p.value.trim()||anexo?'enviar':'voz';$('acao').innerHTML=icone(n);$('acao').ariaLabel={parar:'Parar',enviar:'Enviar',voz:'Falar com a IA'}[n]}
 const baixo=()=>chat.scrollTop=chat.scrollHeight;
 
 let base;
@@ -87,7 +87,7 @@ async function iniciar(){
   const s=ai.getAI(app,{backend:new ai.GoogleAIBackend()});
   modeloVoz=ai.getGenerativeModel(s,{model:'gemini-3.8-flash-lite-tts',generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}});
   modeloOuvir=ai.getGenerativeModel(s,{model:MODELOS[0]},{timeout:25000});
-  return (model,pesquisa)=>ai.getGenerativeModel(s,{model,tools:pesquisa?[{googleSearch:{}}]:undefined,systemInstruction:'És a VIBELY AI, uma assistente de estudo. Responde em português, com clareza, em texto simples sem Markdown. Usa a pesquisa para temas atuais. Hoje é '+new Date().toLocaleDateString('pt-PT')+'.'},{timeout:25000});
+  return (model,pesquisa)=>ai.getGenerativeModel(s,{model,tools:pesquisa?[{googleSearch:{}}]:undefined,systemInstruction:'És a VIBELY AI, a assistente do VIBELY. Ajudas em qualquer assunto. Responde em português, com clareza, em texto simples sem Markdown. Usa a pesquisa para temas atuais. Hoje é '+new Date().toLocaleDateString('pt-PT')+'.'},{timeout:25000});
 }
 const preparar=()=>{base??=iniciar().catch(e=>{base=undefined;throw e});return base};
 preparar().catch(console.error);
@@ -189,35 +189,67 @@ async function perguntar(q){
 }
 const base64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
 
-let gravador=null,pedindo=false;
-async function ouvir(enviar){
-  if(gravador)return gravador.stop();
-  if(pedindo)return;
+let gravador=null,pedindo=false,escuta=null;
+const escrever=t=>{p.value=t;p.oninput();p.scrollTop=p.scrollHeight};
+const marcar=on=>{$('mic').classList.toggle('on',on);p.placeholder=on?'Estou a ouvir…':'Perguntar à VIBELY AI';estado()};
+const juntar=(a,b)=>(a+' '+b).trim();
+
+// Transcrição em direto pelo navegador
+function ouvir(enviar){
+  if(gravador){if(gravador.state==='recording')gravador.stop();return}
+  if(escuta)return escuta.parar();
+  const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Voz)return gravar(enviar);
+  calar();
+  let base=p.value.trim(),ouvido=false,parou=false,falhou='',v;
+  const comecar=()=>{
+    v=new Voz();v.lang='pt-PT';v.interimResults=true;
+    v.onresult=e=>{ouvido=true;escrever(juntar(base,[...e.results].map(r=>r[0].transcript).join('')))};
+    v.onerror=e=>falhou=e.error;
+    v.onend=()=>{
+      base=p.value.trim();
+      if(!parou&&!falhou&&!enviar)return comecar();
+      escuta=null;marcar(false);
+      if(falhou==='not-allowed')return toast('Permite o microfone nas definições do navegador ou da app.');
+      if(['network','service-not-allowed','language-not-supported','audio-capture'].includes(falhou))return gravar(enviar);
+      if(enviar&&ouvido){porVoz=true;perguntar(base)}
+    };
+    try{v.start()}catch{escuta=null;marcar(false);gravar(enviar)}
+  };
+  escuta={parar:()=>{parou=true;v.stop()}};marcar(true);comecar();
+}
+
+// Alternativa para apps sem reconhecimento de voz: grava e transcreve aos poucos
+async function gravar(enviar){
+  if(pedindo||gravador)return;
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast('Esta app não permite gravar. Abre o VIBELY no Chrome.');
   calar();pedindo=true;
   try{
     const fluxo=await navigator.mediaDevices.getUserMedia({audio:true});
-    const r=new MediaRecorder(fluxo),partes=[];
-    r.ondataavailable=e=>partes.push(e.data);
-    r.onstop=async()=>{
-      clearTimeout(limite);gravador=null;$('mic').classList.remove('on');fluxo.getTracks().forEach(t=>t.stop());
-      try{
-        toast('A transcrever…');await preparar();
-        const tipo=(r.mimeType||'audio/webm').split(';')[0];
-        const x=await modeloOuvir.generateContent([{text:'Transcreve exatamente o que é dito neste áudio. Responde só com a transcrição. Se não houver fala, responde VAZIO.'},{inlineData:{mimeType:tipo,data:await base64(new Blob(partes))}}]);
-        const dito=x.response.text().trim();
-        if(!dito||dito==='VAZIO')return toast('Não ouvi nada.');
-        p.value=(p.value+' '+dito).trim();p.oninput();
-        if(enviar){porVoz=true;perguntar(p.value)}
-      }catch(e){console.error(e);toast('Não consegui transcrever: '+String(e.message||e).slice(0,120))}
+    const r=new MediaRecorder(fluxo),partes=[],antes=p.value.trim();
+    let ocupado=null,fim=false;
+    const transcrever=async()=>{
+      await preparar();
+      const x=await modeloOuvir.generateContent([{text:'Transcreve exatamente o que é dito neste áudio. Responde só com a transcrição. Se não houver fala, responde VAZIO.'},{inlineData:{mimeType:(r.mimeType||'audio/webm').split(';')[0],data:await base64(new Blob(partes))}}]);
+      const dito=x.response.text().trim();return dito==='VAZIO'?'':dito;
     };
-    r.start();gravador=r;$('mic').classList.add('on');toast('A gravar. Toca no microfone para terminar.');
+    r.ondataavailable=e=>partes.push(e.data);
+    const ciclo=setInterval(()=>{if(!ocupado&&partes.length)ocupado=transcrever().then(t=>{if(!fim&&t)escrever(juntar(antes,t))}).catch(console.error).finally(()=>ocupado=null)},3000);
     const limite=setTimeout(()=>r.state==='recording'&&r.stop(),60000);
+    r.onstop=async()=>{
+      fim=true;clearInterval(ciclo);clearTimeout(limite);fluxo.getTracks().forEach(t=>t.stop());
+      try{
+        const t=await transcrever();
+        if(!t)toast('Não ouvi nada.');else{escrever(juntar(antes,t));if(enviar){porVoz=true;perguntar(p.value.trim())}}
+      }catch(e){console.error(e);toast('Não consegui transcrever: '+String(e.message||e).slice(0,120))}
+      gravador=null;marcar(false);
+    };
+    r.start(1000);gravador=r;marcar(true);
   }catch(e){toast(e.name==='NotAllowedError'?'Permite o microfone nas definições do navegador ou da app.':'Não consegui usar o microfone: '+e.name)}
   finally{pedindo=false}
 }
 $('mic').onclick=()=>ouvir(false);
-$('f').onsubmit=e=>{e.preventDefault();if(parar)return parar();if(gravador)return gravador.stop();if(p.value.trim()||anexo)perguntar(p.value.trim());else ouvir(true)};
+$('f').onsubmit=e=>{e.preventDefault();if(parar)return parar();if(gravador)return gravador.state==='recording'&&gravador.stop();if(escuta)return escuta.parar();if(p.value.trim()||anexo)perguntar(p.value.trim());else ouvir(true)};
 p.oninput=()=>{p.style.height='auto';p.style.height=p.scrollHeight+'px';estado()};
 $('abrir').onclick=()=>$('menu').hidden=!$('menu').hidden;
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{$('menu').hidden=true;$(b.dataset.f).click()});
