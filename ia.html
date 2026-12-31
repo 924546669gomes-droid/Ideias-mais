@@ -42,20 +42,27 @@ form.ditar>*{display:none}form.ditar>#ditado{display:flex}
 #ondas i{flex:none;width:3px;height:100%;border-radius:2px;background:#f2f0f7;animation:onda .6s ease-in-out infinite alternate;transform:scaleY(.2)}
 #ondas i:nth-child(3n){animation-delay:-.2s}#ondas i:nth-child(3n+1){animation-delay:-.45s}#ondas i:nth-child(5n){animation-duration:.4s}
 @keyframes onda{to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){#ondas i{animation:none;transform:scaleY(.6)}}
+.folha{position:fixed;z-index:20;left:0;right:0;bottom:0;max-width:720px;max-height:80%;overflow-y:auto;margin:0 auto;background:#1f1d25;border-radius:26px 26px 0 0;box-shadow:0 0 0 100vmax #0009;padding:16px 14px calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.folha h2{grid-column:1/-1;margin:0;font-size:1rem;text-align:center;position:relative}
+.folha #fechar{position:absolute;left:0;top:-6px;width:36px;height:36px}
+.folha button[data-f]{background:#2a2831;border-radius:18px;padding:22px 4px;font-size:.85rem}
+.folha #mais,.folha #web{grid-column:1/-1;display:flex;justify-content:space-between;background:#2a2831;border-radius:16px;padding:16px}
+.folha #mais.on,.folha #web.on{background:#3b2f73}
+.folha #mais.on::after,.folha #web.on::after{content:"✓"}
 </style>
 </head>
 <body>
 <header><button class="i" id="bmenu" aria-label="Conversas"></button><span id="titulo">VIBELY AI</span><button class="i" id="novo" aria-label="Nova conversa"></button></header>
 <dialog id="gaveta"><h2>VIBELY</h2>
 <nav><a href="./index.html">Início</a><a href="./biblioteca.html">Biblioteca</a><a href="./grupos.html">Grupos</a><button type="button" id="som" aria-pressed="false">Respostas em voz: desligadas</button></nav>
-<h3>Recentes · versão 11</h3><div id="lista"></div>
+<h3>Recentes · versão 12</h3><div id="lista"></div>
 <div class="pe"><span id="eu"></span><button type="button" id="nova2">+ Nova conversa</button></div></dialog>
 <main id="chat">
 <div id="ola"><img src="./logo.svg" alt=""><h1>Como posso ajudar-te?</h1></div>
 </main>
 <div id="anexo"></div>
 <form id="f">
-<div class="folha" id="menu" hidden><button type="button" data-f="camara">Câmara</button><button type="button" data-f="fotos">Fotografias</button><button type="button" data-f="ficheiros">Ficheiros</button><button type="button" id="mais">Pensar mais</button><button type="button" id="web">Pesquisar na web</button></div>
+<div class="folha" id="menu" hidden><h2><button type="button" id="fechar" aria-label="Fechar">✕</button>Adicionar à conversa</h2><button type="button" data-f="camara">Câmara</button><button type="button" data-f="fotos">Fotografias</button><button type="button" data-f="ficheiros">Ficheiros</button><button type="button" id="mais">Pensar mais</button><button type="button" id="web">Pesquisar na web</button></div>
 <button type="button" class="i" id="abrir" aria-label="Anexar"></button>
 <textarea id="p" rows="1" placeholder="Perguntar à VIBELY AI" aria-label="Mensagem"></textarea>
 <button type="button" class="i" id="mic" aria-label="Ditar"></button>
@@ -323,6 +330,8 @@ $('vmmodelo').onclick=()=>{pensar=!pensar;$('mais').classList.toggle('on',pensar
 $('f').onsubmit=e=>{e.preventDefault();if(parar)return parar();if(gravador)return gravador.state==='recording'&&gravador.stop();if(escuta)return escuta.parar();if(p.value.trim()||anexo)perguntar(p.value.trim());else abrirVoz()};
 p.oninput=()=>{p.style.height='auto';p.style.height=p.scrollHeight+'px';estado()};
 $('abrir').onclick=()=>$('menu').hidden=!$('menu').hidden;
+$('fechar').onclick=()=>$('menu').hidden=true;
+document.addEventListener('click',e=>{if(!$('menu').hidden&&!e.target.closest('#menu,#abrir')){e.preventDefault();e.stopPropagation();$('menu').hidden=true}},true);
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{$('menu').hidden=true;$(b.dataset.f).click()});
 $('web').onclick=()=>{web=!web;$('web').classList.toggle('on',web);$('menu').hidden=true};
 $('mais').onclick=()=>{pensar=!pensar;$('vmmodelo').textContent=(pensar?'Pensar mais':'Rápido')+' ⇅';$('mais').classList.toggle('on',pensar);$('menu').hidden=true};
