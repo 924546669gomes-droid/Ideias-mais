@@ -1,0 +1,27 @@
+<!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VIBELY · Live no YouTube</title><link rel="stylesheet" href="vibely.css"></head><body>
+<header class="bar-top"><a class="back" href="./index.html">←</a><b>Live no YouTube</b></header>
+<main><div class="card">
+<video id="preview" autoplay muted playsinline style="width:100%;max-height:60vh;background:#000;border-radius:12px"></video>
+<input id="key" type="password" placeholder="Chave de stream do YouTube" autocomplete="off">
+<button id="start" class="wide">Iniciar Live no YouTube</button>
+<button id="stop" class="wide secondary" disabled>Terminar</button>
+<p id="status" class="meta">Pronto.</p>
+</div></main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.15.7/dist/livekit-client.umd.js"></script>
+<script type="module">
+import {user,login} from './app.js';
+const API='https://vibely-youtube.924546669gomes.workers.dev';
+const $=id=>document.getElementById(id),say=t=>$('status').textContent=t;
+let room;
+async function api(path,body){const r=await fetch(API+path,{method:'POST',headers:{Authorization:'Bearer '+await user.getIdToken(),'Content-Type':'application/json'},body:JSON.stringify(body||{})});const d=await r.json();if(!r.ok)throw new Error(d.erro);return d}
+async function leave(){if(room)await room.disconnect();room=null;$('preview').srcObject=null;$('start').disabled=false;$('stop').disabled=true}
+$('start').onclick=async()=>{if(!user)return login();const key=$('key').value.trim();if(!key)return say('Cola a chave de stream.');
+$('start').disabled=true;say('A ligar…');
+try{const {url,token}=await api('/token');room=new LivekitClient.Room();await room.connect(url,token);
+await room.localParticipant.enableCameraAndMicrophone();
+const cam=room.localParticipant.getTrackPublication(LivekitClient.Track.Source.Camera);cam.track.attach($('preview'));
+await api('/start',{key});$('stop').disabled=false;say('A enviar para o YouTube. Aparece em cerca de 30 segundos.')}
+catch(e){await leave();say('Erro: '+e.message)}};
+$('stop').onclick=async()=>{$('stop').disabled=true;try{await api('/stop');say('Live terminada.')}catch(e){say('Erro: '+e.message)}await leave()};
+</script></body></html>
